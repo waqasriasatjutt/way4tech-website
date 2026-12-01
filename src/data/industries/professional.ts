@@ -27,7 +27,7 @@ export const PROFESSIONAL_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'legal practice',
     metaTitle: 'Odoo for Law Firms: rollout plan, modules, and what to prepare',
     metaDescription:
-      'How a law firm actually rolls out Odoo: conflict checks and matter opening, time recording that fee earners will use, client money kept apart from office money, and the sequence that gets there.',
+      'How a law firm rolls out Odoo: conflict checks and matter opening, time recording fee earners will use, client money kept apart from office money.',
     summary:
       'Solicitors, chambers and in-house teams. Matter opening and conflict checks, time that gets recorded, client money kept separate, and bills that stand up to assessment.',
     intro:
@@ -371,7 +371,7 @@ export const PROFESSIONAL_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'freight forwarding',
     metaTitle: 'Odoo for Freight Forwarders: rollout plan, modules, and gross profit per file',
     metaDescription:
-      'How a freight forwarder or customs broker rolls out Odoo: the job file across air, sea and road, cost and sell on every charge line, disbursements kept out of profit, and lane margin reporting.',
+      'How a freight forwarder rolls out Odoo: the job file across air, sea and road, cost and sell on every charge line, disbursements kept out of profit.',
     summary:
       'Forwarders, NVOCCs and customs brokers. One job file across modes, two-sided charge lines, disbursements kept out of gross profit, and margin by lane and salesperson.',
     intro:
@@ -457,7 +457,7 @@ export const PROFESSIONAL_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'facility management',
     metaTitle: 'Odoo for Facility Management: CAFM rollout plan, modules, and asset data',
     metaDescription:
-      'How a facilities team or maintenance contractor rolls out Odoo as a CAFM system: the space and asset register, SLA clocks that survive a client review, planned maintenance, permits and cost per asset.',
+      'How a facilities team runs Odoo as a CAFM system: the space and asset register, SLA clocks that survive a client review, permits and cost per asset.',
     summary:
       'In-house teams, managing agents and TFM contractors. The space and asset register, response and resolution clocks that hold up in a client review, permits, and lifetime cost per asset.',
     intro:

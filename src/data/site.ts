@@ -9,9 +9,28 @@ export const SITE = {
   phone: '+92 315 411 4748',
   whatsapp: 'https://wa.me/923154114748',
   locations: ['Pakistan', 'United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain', 'United Kingdom', 'United States', 'Canada', 'Australia', 'Germany'],
+  /* The registered locality. A Google Business Profile already exists under the
+     name 'Way4tech Odoo Partner', and a profile only ranks where the website it
+     points at carries the same name, address and phone. The site carried no
+     address at all, so there was nothing for the profile to agree with.
+
+     street is deliberately empty: the one line I cannot derive from anything in
+     this repo is the street address on the profile, and a NAP that does not
+     match the profile character for character is worse than none. Fill street
+     with exactly what the Business Profile shows and the schema will emit it. */
+  address: {
+    street: '',
+    locality: 'Lahore',
+    region: 'Punjab',
+    country: 'PK',
+  },
   social: {
     linkedin: 'https://linkedin.com/in/waqasriasatjutt',
     github: 'https://github.com/waqasriasatjutt',
+    /* The founder's own site. Its Person node points back here, and the author
+       page points at it, so the two resolve to one entity instead of two people
+       with the same name. Both directions are required; one is not enough. */
+    personal: 'https://waqasriasat.com',
   },
 };
 

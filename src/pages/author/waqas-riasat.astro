@@ -208,6 +208,9 @@ const socialRaw = (SITE.social ?? {}) as Record<string, string | undefined>;
 const profiles = ([
   { label: 'GitHub', href: (socialRaw.github ?? '').trim() },
   { label: 'LinkedIn', href: (socialRaw.linkedin ?? '').trim() },
+  /* Listed here so it lands in sameAs AND as a crawlable link in the markup.
+     A sameAs with no visible counterpart is a weaker signal than both. */
+  { label: 'Personal site', href: (socialRaw.personal ?? '').trim() },
 ] as { label: string; href: string }[])
   .filter(p => p.href.startsWith('http'))
   .map(p => ({ ...p, handle: p.href.replace(/^https?:\/\//, '').replace(/\/+$/, '') }));
@@ -234,7 +237,14 @@ const personSchema = {
   description: `Builds and maintains Odoo modules listed on the Odoo apps store, and writes about Odoo implementation, localization and compliance on ${SITE.url}.`,
   ...(profiles.length > 0 ? { sameAs: profiles.map(p => p.href) } : {}),
   ...(knowsAbout.length > 0 ? { knowsAbout } : {}),
-  worksFor: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  /* @id, not just a name: this resolves to the Organization node Base.astro
+     already emits, whose founder points back at this Person. */
+  worksFor: {
+    '@type': 'Organization',
+    '@id': new URL('/#organization', SITE.url).toString(),
+    name: SITE.name,
+    url: SITE.url,
+  },
 };
 
 const breadcrumbSchema = {

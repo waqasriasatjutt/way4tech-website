@@ -247,7 +247,7 @@ const CORE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'healthcare',
     metaTitle: 'Odoo for Healthcare: rollout plan, modules, and data preparation',
     metaDescription:
-      'How hospitals, clinic groups and pharmacies plan an Odoo rollout: patient identity, pharmacy stock, payer billing, the modules involved, and the phased sequence that protects clinical operations.',
+      'How hospitals, clinic groups and pharmacies plan an Odoo rollout: patient identity, pharmacy stock, payer billing, and a phase order that protects care.',
     summary:
       'Hospitals, clinic groups and pharmacies. Patient identity, pharmacy stock, payer billing, and a phased sequence that keeps clinical work running.',
     intro:

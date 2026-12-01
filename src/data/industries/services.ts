@@ -29,7 +29,7 @@ export const SERVICES_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'gym and fitness',
     metaTitle: 'Odoo for Gyms: rollout plan, modules, and membership data preparation',
     metaDescription:
-      'How a gym, studio or multi-site fitness chain rolls out Odoo: recurring membership billing, contract freezes, door access, class capacity, the modules involved, and what to clean up before kickoff.',
+      'How a gym, studio or multi-site fitness chain rolls out Odoo: recurring membership billing, contract freezes, door access and class capacity.',
     summary:
       'Health clubs, boutique studios and multi-site chains. Recurring billing, contract freezes, door access, and the member data that has to be true before go-live.',
     intro:
@@ -114,7 +114,7 @@ export const SERVICES_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'veterinary',
     metaTitle: 'Odoo for Veterinary Clinics: rollout plan, modules, and patient data preparation',
     metaDescription:
-      'How a small animal clinic, mixed practice or pet resort rolls out Odoo: pet and owner identity, dispensing that moves stock, vaccination recalls, insurance claims, and a sequence that protects the consulting room.',
+      'How a small animal clinic or mixed practice rolls out Odoo: pet and owner records, dispensing that moves stock, vaccination recalls, insurance claims.',
     summary:
       'Small animal clinics, mixed practices and pet resorts. Pet and owner identity, dispensing that moves stock, vaccination recalls, and claims that actually get paid.',
     intro:
@@ -199,7 +199,7 @@ export const SERVICES_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'laundry and dry cleaning',
     metaTitle: 'Odoo for Laundry and Dry Cleaning: rollout plan, modules, and piece-level tracking',
     metaDescription:
-      'How a dry cleaner, wash and fold shop or hotel linen plant rolls out Odoo: piece-level tagging, plant stages, collection routes, contract billing, the modules involved, and what to prepare before kickoff.',
+      'How a dry cleaner, wash and fold shop or linen plant rolls out Odoo: piece-level tagging, plant stages, collection routes and contract billing.',
     summary:
       'High street shops, wash and fold, linen plants and collection routes. Piece-level tagging, plant stages, rack locations, and contract billing that stops being rebuilt by hand.',
     intro:
@@ -285,7 +285,7 @@ export const SERVICES_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'car wash',
     metaTitle: 'Odoo for Car Wash Operators: rollout plan, modules, and forecourt setup',
     metaDescription:
-      'How a car wash or detailing operator rolls out Odoo: bay allocation, wash packages and monthly plans, staff commission, fleet accounts, the modules involved, and what to prepare before kickoff.',
+      'How a car wash or detailing operator rolls out Odoo: bay allocation, wash packages and monthly plans, staff commission and fleet accounts.',
     summary:
       'Single sites, forecourt washes and detailing chains. Bay allocation, monthly wash plans, staff commission, and fleet accounts billed from real jobs.',
     intro:
@@ -371,7 +371,7 @@ export const SERVICES_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'coworking',
     metaTitle: 'Odoo for Coworking Operators: rollout plan, modules, and the monthly billing run',
     metaDescription:
-      'How a coworking or serviced office operator rolls out Odoo: desk and room inventory, membership plans with credits, company accounts, one monthly invoice per payer, occupancy, and what to prepare first.',
+      'How a coworking or serviced office operator rolls out Odoo: desk and room inventory, membership credits, company accounts, one invoice per payer.',
     summary:
       'Coworking floors, serviced offices and managed workspace. Desk and room inventory, plans with credits, company accounts, and one monthly invoice per payer.',
     intro:

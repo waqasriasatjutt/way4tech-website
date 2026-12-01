@@ -197,7 +197,7 @@ export const TRADE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'commercial print',
     metaTitle: 'Odoo for Printing Presses: rollout plan, modules, and job costing',
     metaDescription:
-      'How a commercial printer rolls out Odoo: estimating and imposition, job tickets from prepress to despatch, spoilage booked by reason, press time on the job, and estimated against actual cost.',
+      'How a commercial printer rolls out Odoo: estimating and imposition, job tickets from prepress to despatch, spoilage by reason, estimate against actual.',
     summary:
       'Litho, digital and mixed shops. Estimating, job tickets, spoilage and the estimated against actual number, sequenced so the pressroom is never left waiting.',
     intro:

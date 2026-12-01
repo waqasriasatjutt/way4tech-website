@@ -3874,7 +3874,7 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
  },
  "united-kingdom": {
   "einvoicing": {
-   "scheme": "Mandatory e-invoicing for VAT invoices, run over Peppol (no local-language name, the UK operates in English)",
+   "scheme": "No B2B e-invoicing mandate. Public-sector e-invoicing runs over Peppol against EN 16931 (no local-language name, the UK operates in English)",
    "authority": "HM Revenue and Customs (HMRC), jointly with the Department for Business and Trade (DBT)",
    "status": "No B2B e-invoicing mandate is in force. Public-sector obligations already exist: UK contracting authorities must be able to receive and process EN 16931-compliant e-invoices, and NHS England requires Peppol.",
    "appliesTo": "Businesses are not obliged to issue e-invoices to each other. If you sell to the public sector, your buyer is already required to be able to receive a compliant e-invoice, so Peppol capability is a practical requirement on B2G contracts.",
@@ -4202,7 +4202,7 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
    "scheme": "E-Rechnung. B2B sits in section 14 UStG; federal B2G runs on XRechnung under the E-Rechnungsverordnung (ERechV)",
    "seoToken": "E-Rechnung",
    "authority": "Bundesministerium der Finanzen and the Land tax offices for B2B. For federal public contracts, the Bund's central invoice receipt platforms (ZRE and OZG-RE)",
-   "status": "Every German business has had to be able to receive structured e-invoices since 1 January 2025. Issuing is still in transition: 2026 is the last full year in which paper or PDF is allowed with the buyer's agreement.",
+   "status": "Every German business has had to be able to receive structured e-invoices since 1 January 2025. Issuing is the part still phasing in. From 1 January 2027 a business whose total turnover in the previous calendar year was above 800,000 euro must issue structured e-invoices for domestic B2B supplies. From 1 January 2028 the obligation reaches every business, and legacy EDI that does not meet the European standard stops being allowed at the end of 2027. Paper and PDF survive only inside those transition windows, and only with the recipient's consent.",
    "appliesTo": "Domestic B2B supplies where both the supplier and the customer are established in Germany. Supplies exempt under section 4 nos. 8 to 29 UStG are out of scope and B2C is not covered. Separately, suppliers to federal contracting authorities have had to send e-invoices since 27 November 2020 for orders above 1,000 euro net.",
    "requirements": [
     "A structured electronic format that is issued, sent and received electronically and meets the European standard under Directive 2014/55/EU. XRechnung (pure XML) and ZUGFeRD (PDF with embedded XML) both qualify. Parties may also agree another format if the required data can be extracted correctly and interoperably.",
@@ -5851,7 +5851,127 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
    ]
   },
   "openQuestions": 23
- }
+ },
+ "poland": {
+  "einvoicing": {
+   "scheme": "KSeF, the Krajowy System e-Faktur (National e-Invoicing System)",
+   "seoToken": "KSeF",
+   "authority": "Ministerstwo Finansow (Ministry of Finance), which publishes the system, the FA schema and the taxpayer guidance at podatki.gov.pl/ksef",
+   "status": "KSeF is live. The Ministry of Finance describes it as the platform for issuing, sending, receiving and storing invoices, and publishes it as KSeF 2.0. The obligation was phased in by taxpayer size, with the smallest taxpayers given a later start than large ones: the Ministry runs a separate guidance track for businesses invoicing up to 10,000 zloty a month. Published phase dates have moved more than once in this regime, so confirm the date that binds your own entity against the Ministry's current timetable rather than planning a cutover around a date read anywhere else.",
+   "appliesTo": "VAT taxpayers issuing invoices in Poland. Which phase an entity falls into turns on turnover, and the smallest taxpayers were given the latest start. Treat the phase boundary as something to confirm per entity with the Ministry, not to infer from turnover alone.",
+   "requirements": [
+    "Structured XML against the Ministry's FA schema. FA(3) is the current version and replaced FA(2). A PDF is not the invoice under this regime: at most it is a human-readable rendering of one.",
+    "Clearance rather than post-audit. The invoice is issued into KSeF, which assigns it a reference number and a date. That reference is what makes the document an invoice, so it has to be stored against the record rather than discarded after sending.",
+    "Authentication per entity through the KSeF environment, using the certificates or tokens it issues. Plan who holds them and what happens when the holder leaves.",
+    "A test environment exists and is separate from production. Validate the XML there before the first live document, because a structure KSeF rejects means no invoice was issued at all.",
+    "Odoo covers this inside the Polish localization rather than as a custom build. The KSeF integration module is l10n_pl_edi, switched on in the company settings, and Odoo documents the localization as also fetching vendor bills back out of KSeF on a schedule.",
+    "Confirm the current schema version, the phase date for your entity, and the penalty position with the Ministry of Finance before a go-live. This is the part of the regime that has changed most often, and it is the part worth a direct answer rather than a secondary one."
+   ],
+   "verified": false
+  },
+  "tax": [],
+  "payroll": [],
+  "accounting": [],
+  "payments": [],
+  "shipping": [],
+  "odoo": {
+   "modules": [
+    "Polish fiscal localization package (l10n_pl), with the Polish chart of accounts",
+    "KSeF e-invoicing integration (l10n_pl_edi), enabled in the company settings"
+   ],
+   "native": [
+    "Polish chart of accounts and tax configuration in the standard fiscal localization",
+    "KSeF integration for issuing invoices, documented by Odoo as part of the Polish localization rather than sold separately",
+    "Inbound vendor bills pulled from KSeF on a schedule, so purchase invoices arrive as records instead of as email attachments someone keys in"
+   ],
+   "custom": [
+    "JPK reporting beyond what the localization exports. Confirm per project which JPK structures your accountant actually needs and which of them Odoo produces today.",
+    "Carrying the KSeF reference number into downstream documents and payment references, where a bank or a customer asks for it.",
+    "Split payment handling, which is a banking workflow rather than an invoicing one and sits outside the e-invoicing module."
+   ]
+  },
+  "openQuestions": 12
+ },
+ "belgium": {
+  "einvoicing": {
+   "scheme": "Structured electronic invoicing over the Peppol network, against the European standard EN 16931",
+   "seoToken": "Peppol",
+   "authority": "FPS Finance (SPF Finances, FOD Financien)",
+   "status": "Belgium moved to mandatory structured e-invoicing for domestic business-to-business supplies between VAT-registered companies from the start of 2026. It is an exchange mandate, not a clearance one: there is no government platform in the middle of the invoice. A separate near-real-time tax reporting step has been discussed for later in the decade but is not a published obligation, so treat it as a watch item and confirm the current position with FPS Finance before planning around it.",
+   "appliesTo": "Domestic B2B supplies where both parties are VAT-registered and established in Belgium. B2C is out of scope. Confirm the treatment of exempt supplies and of small enterprises under the VAT exemption scheme for your own entity, since those are the edges where the scope question actually bites.",
+   "requirements": [
+    "A structured electronic format meeting EN 16931. Peppol BIS Billing is the default route, and parties remain free to agree another format that meets the standard and can be processed properly on both sides.",
+    "Exchange over the Peppol network through an access point, which means being registered and discoverable on it. A PDF emailed to a customer does not satisfy a structured invoicing obligation.",
+    "Post-audit. There is no clearance step and no government portal issuing a reference number, so the invoice is valid on issue and the authority sees it only on inspection.",
+    "Both directions matter. Being able to receive and process a structured invoice is as much part of the obligation as issuing one, and inbound is the half that is usually left until last.",
+    "Odoo ships Peppol access itself rather than requiring a third-party connector, which makes Belgium one of the cheaper markets to get compliant in on this stack.",
+    "Confirm your own start date, the treatment of your exempt or small-scheme supplies, and the status of any reporting phase with FPS Finance before a go-live."
+   ],
+   "verified": false
+  },
+  "tax": [],
+  "payroll": [],
+  "accounting": [],
+  "payments": [],
+  "shipping": [],
+  "odoo": {
+   "modules": [
+    "Belgian fiscal localization package (l10n_be), with the Belgian chart of accounts",
+    "Peppol e-invoicing, available in Odoo Community with Odoo acting as the access point"
+   ],
+   "native": [
+    "Belgian chart of accounts, VAT configuration and the statutory VAT return structure in the standard localization",
+    "Peppol BIS Billing 3.0 among the standard e-invoicing formats, with Odoo operating as its own Peppol access point and registration free of charge",
+    "Inbound and outbound structured invoices over Peppol, so the receive side of the obligation is configuration rather than a build"
+   ],
+   "custom": [
+    "Intervat submission. Odoo produces the VAT return figures but confirm per project what is filed by hand and what is exported.",
+    "Belgian payroll, which is complex enough that it is usually left with a social secretariat rather than run inside Odoo. Confirm the split before scoping anything.",
+    "Structured communication on payment references, where your customers or bank expect the Belgian OGM or VCS format."
+   ]
+  },
+  "openQuestions": 12
+ },
+ "malaysia": {
+  "einvoicing": {
+   "scheme": "MyInvois, the LHDN e-Invoice system",
+   "seoToken": "MyInvois",
+   "authority": "Lembaga Hasil Dalam Negeri Malaysia (LHDN), the Inland Revenue Board of Malaysia (IRBM)",
+   "status": "MyInvois is live and has been rolling out in phases by annual turnover since 2024, largest taxpayers first, with the smallest bands last. LHDN has extended its relaxation period for the later phases more than once, and published turnover bands and exemption thresholds disagree between secondary sources, so confirm which phase and which relaxation apply to your own entity with LHDN before planning a cutover. The direction of travel is not in doubt; the band your business sits in is what needs checking.",
+   "appliesTo": "Businesses carrying on a trade in Malaysia, phased by annual turnover. Smaller businesses below the published threshold have been treated as out of scope, and that threshold has moved, so take the current figure from LHDN rather than from a summary.",
+   "requirements": [
+    "Submission of each invoice to MyInvois for validation. A validated document comes back with its own unique identifier and a validation link, and that is what makes it a valid e-invoice.",
+    "A QR code on the document carrying the validation link, so a buyer or an officer can check the invoice against LHDN's record.",
+    "Two integration routes: the MyInvois portal by hand, or the API for system-to-system submission. The API route needs registration and OAuth 2.0 credentials, so it is an integration project rather than a setting.",
+    "Consolidated invoicing has been allowed for some taxpayers during the relaxation periods, with single transactions above the published ceiling still needing their own e-invoice. Both the allowance and the ceiling are LHDN policy that has changed, so confirm them rather than designing around a remembered figure.",
+    "Self-billed e-invoices for the cases LHDN specifies, including certain payments to foreign suppliers. These are easy to miss in scoping because nothing in the sales process triggers them.",
+    "On Odoo, confirm the submission path per project. A Malaysian fiscal localization exists, but whether MyInvois submission is covered by the standard localization or needs a partner module on your version is the question to settle before quoting, not after."
+   ],
+   "verified": false
+  },
+  "tax": [],
+  "payroll": [],
+  "accounting": [],
+  "payments": [],
+  "shipping": [],
+  "odoo": {
+   "modules": [
+    "Malaysian fiscal localization package (l10n_my), with the Malaysian chart of accounts",
+    "MyInvois submission, which depending on version is covered either by the localization or by a partner module. Confirm against your own version before quoting."
+   ],
+   "native": [
+    "Malaysian chart of accounts and tax configuration in the standard fiscal localization",
+    "Invoice and credit note documents with the fields an e-invoice submission needs, so the data model rarely has to change",
+    "Standard e-invoicing framework in Odoo accounting, which is where a MyInvois format plugs in rather than bolting on beside it"
+   ],
+   "custom": [
+    "The MyInvois API integration itself where the shipped localization does not cover it on your version: OAuth 2.0 credentials, submission, validation responses stored against the invoice, and the QR code on the printed document.",
+    "Self-billed e-invoice flows, which have to be triggered from purchases and payments rather than from sales.",
+    "SST reporting beyond what the localization produces. Confirm per project what your tax agent needs filed and in what form."
+   ]
+  },
+  "openQuestions": 12
+ },
 };
 
 /*

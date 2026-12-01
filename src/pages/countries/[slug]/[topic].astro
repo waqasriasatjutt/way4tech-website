@@ -117,6 +117,84 @@ const TITLE_BUDGET = 60 - ' | Way4Tech'.length;
 const fullTokenSuffix = seoToken ? ` (${seoToken})` : '';
 const tokenPrefix = seoToken ? `${seoToken}: ` : '';
 
+/* Trailing full stop without doubling one that is already there. The data file
+   ends some fields with a period and some without, and both get concatenated
+   into FAQ answers below. */
+const sentence = (s: string) => `${String(s || '').trim().replace(/\.+$/, '')}.`;
+
+/*
+ * FAQ for the e-invoicing topic, assembled from this country's own record in
+ * country-detail.ts rather than written here.
+ *
+ * Two constraints shaped this. First, the rule at the top of this file: no
+ * rate, scheme, mandate or threshold may be authored in the template, so every
+ * regulatory answer below is printed verbatim from the data file and this
+ * function invents nothing. Second, these pages were measured at 13-24% unique
+ * text (see src/data/index-policy.json), and that number is why 98 of them are
+ * noindexed. Seven identical delivery questions bolted onto every country would
+ * have pushed the shared share UP and made the problem worse, so five of the
+ * seven answers are country-specific by construction and only two are generic.
+ *
+ * Gated on einvoicing.verified. An unverified record still renders its facts in
+ * the page body with the verification state shown, but it does not get to make
+ * a claim inside FAQPage structured data, where the caveat cannot travel.
+ */
+function buildEiFaqs(
+  d: CountryDetail | undefined,
+  name: string,
+  token: string,
+): { q: string; a: string }[] {
+  const out: { q: string; a: string }[] = [];
+  const e = d?.einvoicing;
+  const label = token || 'e-invoicing';
+
+  if (e && e.verified) {
+    if (e.scheme) {
+      out.push({
+        q: `Which e-invoicing scheme applies in ${name}?`,
+        a: `${sentence(e.scheme)}${e.authority ? ` The authority responsible is ${sentence(e.authority)}` : ''}`,
+      });
+    }
+    if (e.status) {
+      out.push({ q: `What is the current status of ${label} in ${name}?`, a: sentence(e.status) });
+    }
+    if (e.appliesTo) {
+      out.push({ q: `Who has to comply with e-invoicing in ${name}?`, a: sentence(e.appliesTo) });
+    }
+    if (e.requirements?.length) {
+      out.push({
+        q: `What does ${label} require an Odoo system to do?`,
+        a: e.requirements.slice(0, 3).map(sentence).join(' '),
+      });
+    }
+  }
+
+  /* Odoo coverage, also printed from the country's own record: what is
+     configuration and what is a priced build is the question buyers actually
+     ask, and getting it wrong is what makes a quote collapse later. */
+  const native = d?.odoo?.native || [];
+  const custom = d?.odoo?.custom || [];
+  if (native.length || custom.length) {
+    const parts: string[] = [];
+    if (native.length) parts.push(`Shipped with Odoo for this market: ${native.slice(0, 2).map(sentence).join(' ')}`);
+    if (custom.length) parts.push(`Scoped and priced as a build rather than configuration: ${custom.slice(0, 2).map(sentence).join(' ')}`);
+    out.push({ q: `Does Odoo handle ${name} e-invoicing out of the box?`, a: parts.join(' ') });
+  }
+
+  /* The two generic ones. Delivery only, and both name the market so no answer
+     on the site is byte-identical to another. */
+  out.push({
+    q: `How long does an Odoo e-invoicing go-live take in ${name}?`,
+    a: `Three to six weeks for a single entity already running Odoo, counted from the day we have your registration details and a sample of every document type you issue. Longer where the invoice numbering has to be unpicked first, which is the step that most often sets the date. The ${name} requirements above are configured and tested inside that window, not bolted on after it.`,
+  });
+  out.push({
+    q: `What happens when a submission fails?`,
+    a: `Submission runs from a queue with retries, idempotency keys and the authority's own response stored against the invoice. A failure becomes a ticket with evidence attached, not an invoice someone discovers is missing at month end. You keep an audit trail that shows what was sent, when, and what came back.`,
+  });
+
+  return out;
+}
+
 /* Copy per topic. Delivery process only: no rate, scheme, mandate or threshold
    is written here. Every regulatory line on the page comes out of
    country-detail.ts verbatim. */
@@ -131,6 +209,10 @@ interface TopicCopy {
   build: { t: string; d: string }[];
   need: string[];
   services: string[];
+  /* Only the e-invoicing topic carries these today. The other four topics are
+     noindexed, so FAQPage markup there would buy nothing and would add the
+     shared text this file is trying to keep down. */
+  faqs?: { q: string; a: string }[];
 }
 
 const TOPIC_COPY: Record<TopicKey, TopicCopy> = {
@@ -157,6 +239,7 @@ const TOPIC_COPY: Record<TopicKey, TopicCopy> = {
       'Any registration, certificate or portal credential the authority has already issued you.',
     ],
     services: ['odoo-e-invoicing', 'odoo-localization', 'odoo-integration', 'odoo-implementation'],
+    faqs: buildEiFaqs(detail, plainName, seoToken),
   },
   'accounting-tax': {
     h1: `Odoo accounting and tax in ${plainName}`,
@@ -343,10 +426,19 @@ const reviewedOn = Number.isNaN(reviewedStamp.getTime())
 const regionSubtag = String(country.lang || '').split('-')[1] || '';
 const hreflangAlternates = regionSubtag ? [{ lang: `en-${regionSubtag.toUpperCase()}`, href: pageUrl }] : [];
 
-/* Structured data: breadcrumbs plus a Service node. The Service description is
-   deliberately free of rates, scheme names and mandates. Structured data is the
-   wrong place to assert a regulatory claim, so those stay in the page body.
-   No FAQPage on these pages. */
+/* Structured data: breadcrumbs, a Service node, and FAQPage where the topic
+   carries questions.
+ *
+ * The Service description stays deliberately free of rates, scheme names and
+ * mandates. A description is read out of context, carries no verification state
+ * and cannot be qualified, so it is the wrong place for a regulatory claim.
+ *
+ * FAQPage is a different case and the rule is narrower, not abandoned. Every
+ * answer is rendered visibly on this page, is printed verbatim from
+ * country-detail.ts, and buildEiFaqs only emits a regulatory answer when that
+ * country's record is marked verified. An unverified record contributes its
+ * delivery questions and nothing else. */
+const topicFaqs = copy?.faqs || [];
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -377,6 +469,17 @@ const schema = [
       availableLanguage: ['English', 'Arabic', 'Urdu'],
     },
   },
+  ...(topicFaqs.length
+    ? [{
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: topicFaqs.map(f => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      }]
+    : []),
 ];
 ---
 <Base
@@ -671,7 +774,7 @@ const schema = [
                   </a>
                 ))}
               </div>
-              <a href="/countries/" class="mt-5 inline-block text-sm font-semibold text-brand-600 hover:text-brand-700">All 18 countries →</a>
+              <a href="/countries/" class="mt-5 inline-block text-sm font-semibold text-brand-600 hover:text-brand-700">All {COUNTRIES.length} countries →</a>
             </div>
           )}
         </div>
@@ -720,7 +823,7 @@ const schema = [
                     <li><a class="text-sm text-ink-700 hover:text-brand-600" href={`/countries/${c.slug}/${topic}/`}>{c.flag} {c.title}</a></li>
                   ))}
                 </ul>
-                <a href="/countries/" class="mt-4 inline-block text-sm font-semibold text-brand-600 hover:text-brand-700">All 18 countries →</a>
+                <a href="/countries/" class="mt-4 inline-block text-sm font-semibold text-brand-600 hover:text-brand-700">All {COUNTRIES.length} countries →</a>
               </div>
             )}
           </div>
@@ -728,6 +831,34 @@ const schema = [
       </div>
     </div>
   </section>
+
+  {topicFaqs.length > 0 && (
+    <section class="section">
+      <div class="container-site">
+        <div class="grid gap-10 lg:grid-cols-3">
+          <div>
+            <div class="eyebrow">Questions</div>
+            <h2 class="h2 mt-3">{topicLabel} in {plainName}</h2>
+            <p class="lede mt-4">
+              The scheme, who it binds, and what it changes in an Odoo build. Still stuck?
+              {' '}<a href={contactHref} class="text-brand-600 underline">Ask us directly</a>.
+            </p>
+          </div>
+          <div class="lg:col-span-2 space-y-3">
+            {topicFaqs.map(f => (
+              <details class="group rounded-xl border border-ink-200 bg-white open:bg-brand-50/30 open:border-brand-200">
+                <summary class="flex cursor-pointer items-center justify-between gap-4 p-5 font-semibold">
+                  <span>{f.q}</span>
+                  <span class="text-brand-600 transition group-open:rotate-45">+</span>
+                </summary>
+                <p class="px-5 pb-5 text-ink-700">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
 
   <section class="section bg-ink-50">
     <div class="container-site">

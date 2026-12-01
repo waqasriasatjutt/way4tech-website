@@ -345,7 +345,164 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     ],
     countries: ["saudi-arabia", "uae", "pakistan", "india", "united-kingdom", "germany", "united-states", "canada"],
     countryNote: "Custom work often has a local reason behind it. The country pages set out what is already handled without code.",
-    related: ["odoo-implementation", "hire-odoo-developer", "odoo-integration", "odoo-migration", "odoo-audit"],
+    related: ["odoo-development", "odoo-implementation", "hire-odoo-developer", "odoo-integration", "odoo-audit"],
+  },
+
+  "odoo-development": {
+    metaTitle: "Odoo Development Company: Modules Built to Last",
+    metaDescription: "How Odoo development is done here: module architecture, automated tests, code review and a real upgrade path, so custom code survives the next release.",
+    lede: "Most Odoo code is written once and discovered twice: at the next upgrade, and by whoever inherits it. It is worth writing for both.",
+    intro: [
+      "Odoo development is not the same work as configuring Odoo, and the difference is worth being clear about before anyone quotes you. Configuration is settings, views and rules inside what Odoo already does. Development starts where that runs out: a model Odoo does not have, a calculation nobody can express as a rule, a document that has to leave the system in a shape somebody else specified. That boundary is the single most useful thing to establish early, because work on the wrong side of it is the most expensive work on any project.",
+      "The part that gets underpriced is not writing the code. It is keeping it alive. Odoo ships a major version every year and removes things in them: attrs and states went in 17, name_get became a computed display name, tree views became list views, the frontend widget framework was replaced. Code written without that in view works perfectly and then fails on an upgrade nobody budgeted for, which is how a cheap module turns into an expensive one. We write against the current release with the deprecations in mind, in a module of its own, so an upgrade is a known job rather than an archaeology exercise.",
+      "So the method is unglamorous and deliberate. Custom logic goes in its own module and never into core files. Anything with a number attached to it gets an automated test, because a test is the only thing that still works after everyone involved has forgotten the requirement. Every change arrives as reviewable history rather than a folder of files. And you get the repository, the tests and a written handover at the end, because code you cannot read, test or hand to someone else is a dependency on us, and that is not something we want to sell.",
+    ],
+    phases: [
+      {
+        name: "Scope the engineering, not the wish",
+        goal: "Separate what is configuration from what is genuinely code, and price only the second.",
+        work: [
+          "Walk the requirement against a current Odoo instance and establish what already does it",
+          "Name the models, fields and flows each requirement actually touches",
+          "Decide, per item: configure, install an existing module, write one, or change the process",
+          "Flag anything that fights the Odoo data model, because those are the items that cost multiples of their estimate",
+          "Write the acceptance condition for each item before any code exists",
+        ],
+        deliverable: "A written scope where every line is marked configure, install, build or drop, with an estimate against the build items only.",
+      },
+      {
+        name: "Build in its own module",
+        goal: "Get working code in front of you early, in a shape that survives an upgrade.",
+        work: [
+          "One module per concern, depending on core rather than editing it",
+          "Python business logic in the ORM rather than in raw SQL, so record rules and audit trails still apply",
+          "OWL components and QWeb reports where the interface or the document is the requirement",
+          "Deprecated patterns avoided on purpose, with the current API used even where an older one still works",
+          "Pushed in small reviewable commits against a branch, so progress is visible without a status call",
+        ],
+        deliverable: "Installable modules on a branch, with the commit history that produced them.",
+      },
+      {
+        name: "Test it properly",
+        goal: "Prove the thing works now, and make it provable again after the next release.",
+        work: [
+          "Unit tests on the calculations, which is where silent wrongness lives",
+          "Integration tests across the flow, because most real bugs sit between two correct pieces",
+          "Tour tests on the interface where a user journey is the requirement",
+          "A run with demo data and a run without it, since the default install loads neither the same way",
+          "Edge cases written down from the scope rather than invented at the end",
+        ],
+        deliverable: "A test suite that runs green on a clean database, and the command to run it yourself.",
+      },
+      {
+        name: "Review and hand over",
+        goal: "Leave you able to maintain, extend or replace us.",
+        work: [
+          "Code review against the Odoo development guidelines before anything is called done",
+          "Install tested on a clean database, not only on the one it was written against",
+          "Upgrade notes: what in this code is version-sensitive and what to check at the next release",
+          "A written handover covering the modules, the tests, the data model and the known limits",
+          "Repository access transferred, with history intact",
+        ],
+        deliverable: "Reviewed modules, a green test suite, upgrade notes and a handover document you own.",
+      },
+    ],
+    clientProvides: [
+      "Access to a test database that resembles production, or the data to build one.",
+      "One person who can answer requirement questions and whose answer is final.",
+      "The documents, formats or specifications any output has to match, in their real form rather than described.",
+      "Your Odoo version and edition, and whether an upgrade is planned inside the next year.",
+      "Any existing custom modules, including the ones nobody remembers commissioning.",
+    ],
+    decisions: [
+      {
+        title: "Build it, or change the process.",
+        body: "Every requirement that fights the Odoo data model is a candidate for being a process question instead of a code question. Sometimes the process is load-bearing and the code is the right answer. Often it is habit from the previous system. This gets asked explicitly rather than assumed, because the cheapest module is the one that turned out not to be needed.",
+      },
+      {
+        title: "Upgrade before, or after.",
+        body: "If you are on an older release and an upgrade is coming, writing new code against the old one means writing it twice. Sometimes that is still right, when the need is urgent. The decision belongs to you, but it belongs at the start, not after the code exists.",
+      },
+      {
+        title: "Who owns the code afterwards.",
+        body: "We default to you owning it: your repository, full history, tests included. Some clients would rather we hold it and maintain it. Both work, and the difference matters for your own continuity planning, so it is settled in writing rather than left to assumption.",
+      },
+      {
+        title: "Existing module, or new code.",
+        body: "A fair share of requests are already solved by something installable, and installing it is cheaper than writing it even after a licence. Where that is true we will say so and the item leaves the build estimate, which is the outcome we would want as the buyer.",
+      },
+    ],
+    failureModes: [
+      {
+        title: "Core files edited directly.",
+        body: "The fastest way to make something work and the fastest way to make the system unupgradeable. The next update overwrites it, or refuses to apply. Everything we write lives in its own module and extends core through the mechanisms built for it, which is slower to write once and cheaper every year after.",
+      },
+      {
+        title: "Code with no tests on calculated values.",
+        body: "Logic without tests does not fail loudly, it fails quietly and correctly-looking, usually in a total somebody trusts. Months later nobody can say what the rule was supposed to be. Anything that computes a number gets a test asserting what it should produce, and that test is the specification once memory has gone.",
+      },
+      {
+        title: "Written against a deprecated API.",
+        body: "It passes, it ships, and it breaks at the next major version, by which time the budget is closed. The current API is used even where the old one still works, and anything genuinely version-sensitive is written down in the upgrade notes instead of discovered later.",
+      },
+      {
+        title: "Delivered as files instead of history.",
+        body: "A zip of modules tells you what the code is and nothing about why. The next developer reverse-engineers intent from syntax and gets it wrong somewhere. Work arrives as reviewable commits, so the reasoning is recoverable.",
+      },
+      {
+        title: "Scope that grows one small request at a time.",
+        body: "No single addition is worth arguing about and the sum is a different project. Items found after sign-off are quoted as changes rather than absorbed, which is the only way a fixed price stays fixed and the only way the date holds.",
+      },
+    ],
+    outOfScope: [
+      "Server administration, hosting and backups, unless the hosting service is engaged separately.",
+      "Maintaining third-party modules we did not write, beyond making our own work coexist with them.",
+      "Guaranteeing that another vendor's custom code survives an upgrade. We can audit it and quote the fix.",
+      "Odoo Enterprise licence costs, which are paid to Odoo and sit outside our fee.",
+      "Functional training on standard Odoo, which is its own engagement.",
+    ],
+    pricingNote: "Development is quoted per build item off the written scope, not per hour against an open backlog, so you approve a number before anything is written. Items found later are quoted as changes. Where the work is a steady stream rather than a defined piece, a dedicated developer is usually the cheaper shape and that is a different page.",
+    faqs: [
+      {
+        q: "How is this different from your Odoo customization service?",
+        a: "Customization is about making Odoo fit how you work: views, rules, reports and the modules that close a workflow gap. This page is about the engineering underneath it: how a module is structured, tested, reviewed and kept working across versions. Most projects want both, and they are quoted together. If your question is really which features you need, start on the customization page.",
+      },
+      {
+        q: "Should I hire a developer instead?",
+        a: "If you have a backlog that keeps producing work and somebody internal to prioritise it, a dedicated developer is usually cheaper and faster than quoting each piece. If you have a defined thing to build and a date, project development is the better shape. The honest test is whether you can name the next three months of work. If you can, hire. If you cannot, build the piece in front of you.",
+      },
+      {
+        q: "Will the custom code survive an Odoo upgrade?",
+        a: "Code in its own module, written against the current API and covered by tests, upgrades as a known job: run the tests on the new version, fix what the removals broke, done. Code in core files or written against deprecated patterns does not upgrade so much as get rewritten. That is the whole reason for the method on this page, and it is why upgrade notes are part of the handover.",
+      },
+      {
+        q: "Do we get the source code?",
+        a: "Yes, by default: your repository, full commit history, tests included, plus a handover document covering the data model and the known limits. You can take it to any other Odoo developer. Code you cannot read or hand on is a dependency on your supplier, and that is not a thing worth selling you.",
+      },
+      {
+        q: "Can you work on Odoo Community, or only Enterprise?",
+        a: "Both, and most of this work is edition-independent since it is Python, the ORM, OWL and QWeb either way. The edition matters for what you get for free before any code is written, which changes the scope rather than the method. We will tell you when a requirement is already an Enterprise feature, because buying it is usually cheaper than building it.",
+      },
+      {
+        q: "What if we already have custom modules from another developer?",
+        a: "That is the common case. We read them before touching anything, because the fastest way to break a system is to extend code whose assumptions you have not read. Where what is there is sound we build alongside it. Where it is the reason something keeps breaking, we will say so, quote the repair separately, and let you decide. An audit is the cheaper first step when nobody is sure which it is.",
+      },
+      {
+        q: "How long does a module take?",
+        a: "A single well-defined module is usually one to three weeks including tests and review. A set of them, or anything touching accounting or stock valuation, runs longer because the testing is where the time goes rather than the writing. The scope phase gives you a number per item before the build starts, which is the point of doing it first.",
+      },
+    ],
+    modules: [
+      { slug: "wt-audit-log", why: "Most requests for a record of who changed what are a configuration job, not a build. Worth installing before anyone writes tracking code." },
+      { slug: "wt-approval-workflow", why: "Approval chains are among the most commonly requested custom builds and among the most commonly already solved." },
+      { slug: "wt-dashboard-builder", why: "A large share of development requests are reporting requests wearing a different hat. A configurable dashboard answers many with no code." },
+      { slug: "wt-migration-base", why: "Data loading is usually the hidden half of a development project, and a tested migration base beats a one-off script." },
+      { slug: "wt-db-backup-cloud", why: "Before anyone develops against a database, there should be a restorable copy of it. This is the cheapest insurance on the project." },
+      { slug: "wt-debrand-odoo", why: "White-labelling by hand leaves traces in places nobody remembers to check, and it comes up on almost every client-facing build." },
+    ],
+    countries: ["saudi-arabia", "uae", "pakistan", "india", "united-kingdom", "germany", "poland", "united-states"],
+    countryNote: "A good share of development requests have a local requirement behind them. The country pages set out what the localization already handles before anything is written.",
+    related: ["odoo-customization", "hire-odoo-developer", "odoo-implementation", "odoo-audit", "odoo-migration"],
   },
 
   "odoo-support": {
@@ -579,7 +736,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     ],
     countries: ["saudi-arabia", "uae", "pakistan", "united-kingdom", "united-states", "canada", "germany", "australia"],
     countryNote: "Overlap hours drive who can be offered. The country pages show where we already run delivery teams.",
-    related: ["odoo-customization", "odoo-support", "odoo-implementation", "odoo-integration", "odoo-consultancy"],
+    related: ["odoo-development", "odoo-customization", "odoo-support", "odoo-implementation", "odoo-integration"],
   },
 
   "odoo-integration": {

@@ -1,0 +1,153 @@
+---
+title: "Barcodes and fields on Odoo labels: EAN-13, Code 128, QR, Data Matrix and custom field paths"
+metaTitle: "Label Barcodes, Fields and Field Paths"
+description: "What an Odoo 19 label can show: the five element kinds, every field it prints, the seven barcode symbologies and their checks, and custom field paths."
+targetQuery: "odoo label barcode qr code custom field"
+category: "Operations"
+summary: "The label designer in depth: text, barcode, image, line and box elements, the twenty things an element can show, EAN, UPC, Code 128, Code 39, QR and Data Matrix with the checks on each, custom field paths, the keyboard, the Elements tab and saving."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-label-printing"
+seriesOrder: 2
+modules:
+  - name: "Label Designer"
+    technical: "wt_label_designer"
+    note: "USD 59, Odoo 19 Community, needs Inventory"
+related: ["odoo-label-printing", "odoo-print-labels-receipt-per-unit", "odoo-zebra-zpl-labels-odoo"]
+faqs:
+  - q: "Can Odoo print a QR code or Data Matrix on a label?"
+    a: "Yes, with the Label Designer. A barcode element can be EAN-13, EAN-8, UPC-A, Code 128, Code 39, QR code or Data Matrix. QR and Data Matrix are always drawn square, in the smaller of the element's width and height."
+  - q: "What happens if a product barcode has a wrong check digit?"
+    a: "For EAN and UPC the designer refuses a wrong check digit and names the right one. A number one digit short gets its check digit added. The reason shows on the canvas instead of bars, so you see it while designing."
+  - q: "Can a label print a field that is not in the list?"
+    a: "Yes, with Custom field path. Type a dotted path from the record the template prints for, such as categ_id.name for the product category. Every step must be a real field and every step but the last a relation."
+  - q: "Can any user change a label design?"
+    a: "No. Only template managers can save a design. A user with print rights only can open the designer to look but cannot save."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+A label in the Label Designer is built from five kinds of element (text, barcode, image, line and box), and each text or barcode element shows one value: a product field from a list of twenty, fixed text, or any field Odoo holds through a dotted custom field path. Barcodes can be EAN-13, EAN-8, UPC-A, Code 128, Code 39, QR code or Data Matrix, and the designer checks the value against the symbology while you design, not at the printer.
+
+The [label printing overview](/odoo-guides/odoo-label-printing/) walks the designer from start to finish. This chapter is the reference behind it: every element, every value, every barcode rule, and the shortcuts that make a layout quick to build.
+
+## Before you start
+
+- Templates live under **Inventory > Configuration > Label Templates**. Open one and press **Open Designer**.
+- Saving a design needs the template manager right. A user who can only print can open the designer to look.
+- Give products their **Barcode** and **Internal Reference** first. An empty field prints nothing; the element is simply left off that label.
+
+## The designer screen
+
+<Shot src="/odoo-guides/odoo-label-designer-barcodes-fields/designer-price-tag.webp" alt="Odoo label designer with the Add list of text, barcode, logo or image, line and box, the Fields list down the left, a 70 by 37 mm price tag on the canvas with a logo, product name, barcode, price and internal reference, and the selected price element's settings on the right" width={1440} height={494} caption="The designer: elements to add on the left, the label to scale in the middle, the selected element on the right." />
+
+- **Left**: **Add** (Text, Barcode, Logo or image, Line, Box) and **Fields**. One click on a field adds a text element already showing it.
+- **Middle**: the label to scale, with the real data of one of your records on it. Under the label the designer names the record it is showing.
+- **Right**: the selected element's settings.
+- **Top**: **Back to template**, **Save**, **Preview PDF**, **Preview ZPL**, the template's name, size and dpi, and the zoom in pixels per millimetre with minus and plus.
+
+### Moving things
+
+| Action | How |
+|---|---|
+| Select | Click the element; click the grey area to select nothing |
+| Move | Drag it, or arrow keys to nudge by 0.5 mm |
+| Move further | Shift and an arrow key, 5 mm |
+| Resize | Drag the corner |
+| Delete | The Delete key, or **Remove** in the panel |
+| Copy | **Duplicate** in the panel |
+
+The panel shows **Kind**, **Shows**, **Caption in front** (for example "Lot:" or "Exp:"), **Left**, **Top**, **Width** and **Height** in mm, and for text **Font size**, **Bold** and **Alignment**.
+
+## The five kinds of element
+
+| Kind | Use it for | Settings |
+|---|---|---|
+| **Text** | Fixed words or the value of a field | Shows, caption, font size, bold, alignment left, centre or right |
+| **Barcode** | A product, lot, package or location code as bars or a square code | Shows, symbology, print the digits |
+| **Image** | The company logo or the product image | Shows (logo or image only) |
+| **Line** | A rule across the label | Thickness in mm |
+| **Box** | A frame around a block | Thickness in mm |
+
+## What an element can show
+
+| Shows | What prints |
+|---|---|
+| Fixed text | The element's own text |
+| Product name, Product name with variant | The name, or the name with the variant values |
+| Internal reference, Product barcode | The product's reference and its barcode number |
+| Sales price, Sales price with currency, Currency code | The price with the currency's decimals, the price with the symbol, or the code such as USD |
+| Lot / serial number, Expiry date | The lot, and its expiry date when the product has expiry dates (Odoo's Expiration Dates setting) |
+| Package, Location, Location barcode | The package name, the full location name, and the location's barcode (the name when it has none) |
+| Quantity, Unit of measure | The quantity of the transfer line and its unit |
+| Company name, Company logo | Of the template's company, or the current one |
+| Product image | The product photo |
+| Print date | The date the label is printed |
+| Custom field path | Any field, by a dotted path (below) |
+
+What makes sense depends on what the template **Prints for**. Quantity and unit come from a transfer line, so they print when labels are made from a receipt or delivery. A lot label can show the lot's product fields because a lot points at its product.
+
+## Barcodes and the checks on them
+
+| Symbology | Carries | What the designer checks |
+|---|---|---|
+| **EAN-13**, **EAN-8**, **UPC-A** | Digits only, 13, 8 or 12 long | Digits only. One digit short gets its check digit added. A wrong check digit is refused and the right one named |
+| **Code 128** | Any plain ASCII text | Other characters are refused, with a suggestion to use a QR code |
+| **Code 39** | Capitals, digits and - . space $ / + % | Lower case prints as capitals. Other characters are refused, with a suggestion to use Code 128 |
+| **QR code**, **Data Matrix** | Any text, square | Always drawn square, in the smaller of width and height |
+
+<Shot src="/odoo-guides/odoo-label-designer-barcodes-fields/designer-data-matrix.webp" alt="Odoo label designer with a 60 by 40 mm lot label for a yogurt product showing the product name, lot number, expiry date, a selected Data Matrix code and a Code 128 barcode, with the element panel set to lot serial number and Data Matrix" width={1440} height={540} caption="A lot label: the lot as a Data Matrix and as Code 128, with the expiry date as text." />
+
+A barcode that cannot be drawn shows the reason on the canvas instead of bars. With **Print the digits** ticked, a line of digits prints under the bars; QR and Data Matrix have no digits line.
+
+Which to pick:
+
+- **Retail products** with GS1 numbers: EAN-13 (or UPC-A in North America), from **Product barcode**.
+- **Internal codes, lots, locations**: Code 128. It carries letters and digits and is compact.
+- **Long text or small labels**: Data Matrix or QR. They hold more in less space.
+- **Code 39** only if an older scanner or customer insists on it.
+
+<Callout title="Scan before you print a roll">Print one label and scan it with the scanner your team uses. It proves the size and the quiet space round the bars are right. A barcode that is too narrow for its digits prints but does not scan.</Callout>
+
+## Custom field paths
+
+Pick **Custom field path** in **Shows** and type a dotted path from the record the template prints for:
+
+| Template prints for | Path | Prints |
+|---|---|---|
+| Product | `categ_id.name` | The product category |
+| Lot / serial number | `product_id.weight` | The product's weight |
+
+The rules:
+
+- Every step must be a real field, and every step except the last must be a relation.
+- Dates print in the user's date format, true and false as Yes and No, and a selection as its label.
+- A wrong path stops with a message naming the field that does not exist.
+- Reading goes through Odoo's normal access rights, so a field the user may not read is not printed.
+
+That makes the designer usable for fields you added yourself, such as a country of origin or an allergen note on the product, without a developer.
+
+## The Elements tab
+
+Every element the designer places is also a line on the template's **Elements** tab. Typing exact positions there is quicker than dragging when you copy a layout from a label supplier's spec sheet.
+
+<Shot src="/odoo-guides/odoo-label-designer-barcodes-fields/elements-tab.webp" alt="Elements tab of an Odoo label template listing an image for the company logo, text for product name with variant, text for sales price with currency, a barcode for the product barcode in EAN-13, and text for the internal reference, with left, top, width, height in mm, font size, bold and symbology" width={1440} height={339} caption="The same price tag as rows: kind, what it shows, position and size in mm, font and symbology." />
+
+The columns are Kind, Shows, Text, Left, Top, Width and Height in mm, Font size, Bold and Symbology. Field path, Alignment, Print the digits and Line thickness can be added from the column picker. Drag the handle to change which element is drawn on top.
+
+The checks on an element:
+
+| When | Odoo says |
+|---|---|
+| Width or height zero or less | An element needs a width and a height above zero |
+| Left or top below zero | An element cannot start outside the label |
+| Font outside 1 to 200 pt | A font size is between 1 and 200 points |
+| Custom field with no path | A custom field element needs a field path |
+| Logo or product image on a non-image element, or the reverse | The company logo and the product image go in an image element |
+| A barcode with no symbology | Choose the barcode symbology |
+
+## Saving
+
+**Save** writes the design back to the template; the button reads **Saved** until you change something again. Elements you removed are deleted, new ones are created, and the order on the canvas becomes the order on the Elements tab. **Back to template** returns to the form. **Preview PDF** and **Preview ZPL** open in a new tab using the most complete record Odoo can find, for example a product with both a barcode and an internal reference.
+
+Once the design is saved, [printing labels from a receipt](/odoo-guides/odoo-print-labels-receipt-per-unit/) covers how many labels come out, and [Zebra ZPL labels](/odoo-guides/odoo-zebra-zpl-labels-odoo/) covers sizes and printer resolution.

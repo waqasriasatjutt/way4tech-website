@@ -1,0 +1,166 @@
+---
+title: "Odoo direct print agent: pairing, printers, workstations, the print queue and fixes"
+metaTitle: "Direct Print Agent, Queue and Fixes"
+description: "Run Odoo 19 Direct Print day to day: pair or revoke a print agent, printer languages and checks, workstations, the print queue, retries and fixes."
+targetQuery: "odoo direct print agent print queue failed"
+category: "Operations"
+summary: "The operating side of Direct Print: installing and pairing the print agent, revoking a lost computer, printer languages and the checks on them, workstations and personal preferences, the print queue with its states and retries, how it is kept safe, and the fixes for the usual problems."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-label-printing"
+seriesOrder: 5
+modules:
+  - name: "Direct Print"
+    technical: "w4_direct_print"
+    note: "USD 79, Odoo 19 Community, prints any report without the preview"
+related: ["odoo-direct-print-without-preview", "odoo-label-printing", "odoo-zebra-zpl-labels-odoo"]
+faqs:
+  - q: "Why does a printer show Agent offline in Odoo?"
+    a: "The print agent on the computer serving it is not running or cannot reach Odoo. Run python -m wt_print_agent run --verbose on that computer and read the output. Jobs for the printer wait in the queue until the agent is back."
+  - q: "What happens when a print job fails?"
+    a: "It goes back to the queue after 30 seconds, then 2 minutes, then 10 minutes, and fails for good after three attempts. The reason shows on the job and on the printer. Fix the cause and press Send again."
+  - q: "Does the print agent need a port opened on the firewall?"
+    a: "No. The agent fetches its jobs from Odoo over HTTPS, so nothing has to be opened inbound."
+  - q: "What do I do if a computer with the agent is lost or rebuilt?"
+    a: "Open the agent in Odoo and press Revoke. Its token stops working at once. To put a new computer in its place, press Pair again and use the new code on it."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Direct Print sends Odoo reports and labels to a printer without a preview by putting each one in a print queue, where either a small print agent on a computer next to the printers or the Odoo server itself picks it up. Day to day that means four things to look after: the agents (paired once with a one time code), the printers (each with a language and a connection), the workstations people choose, and the queue, which says what printed, what failed and why.
+
+[Direct print without the preview](/odoo-guides/odoo-direct-print-without-preview/) is the setup walk-through and covers printing rules. This chapter is the operating manual: what each screen holds, what the states mean, and how to fix what goes wrong.
+
+## Before you start
+
+- **Rights.** The Printing menu's configuration is for print managers. People who print need the Direct Printing user right, and see only their own jobs in the queue.
+- **Settings.** **Printing > Configuration > Settings** opens the Direct Print section of Odoo's settings.
+
+<Shot src="/odoo-guides/odoo-direct-print-agent-queue-troubleshooting/settings.webp" alt="Direct Print settings in Odoo with a Download the agent link for Windows, Linux or macOS, the allowed printer ports 9100-9109 and 6101 for network printers reached by the Odoo server, and keep printed jobs set to 30 days" width={1440} height={450} caption="Settings: the agent download, the ports the server may open, and how long printed jobs are kept." />
+
+| Setting | What it does | Default |
+|---|---|---|
+| **Download the agent** | Downloads the agent as a zip, built from the copy inside the module, so it always matches your Odoo | |
+| **Allowed printer ports** | The only ports the Odoo server may open to a network printer, as ranges and single ports separated by commas | 9100-9109,6101 |
+| **Keep printed jobs** | Printed and cancelled jobs, with their content, are deleted after this many days (at least one) | 30 days |
+
+## The print agent
+
+The agent is a small Python program for Windows, Linux or macOS, including a Raspberry Pi next to a Zebra. It needs Python 3.10 or newer. It prints PDFs through the printer's own driver at 100 percent, sends ZPL and ESC/POS as raw bytes to a printer installed on the computer, and sends ZPL and ESC/POS straight to a network printer on port 9100. There is no cloud print service in between and no monthly fee.
+
+### Pair it
+
+1. In **Printing > Configuration > Print Agents**, press **New** and name it after the computer, such as Warehouse PC.
+2. Press **Pair**. A dialog shows a one time code, the time it is valid until (30 minutes), the Odoo address, the database and the full command with a copy button.
+3. Run the command in the agent's folder on that computer, then press **Done**.
+
+<Shot src="/odoo-guides/odoo-direct-print-agent-queue-troubleshooting/pair-agent.webp" alt="Pair Warehouse PC dialog in Odoo showing a one time code, the time it is valid until, the Odoo address, the database and the pairing command with a copy button, and a Done button" width={1008} height={420} caption="Pairing: one code, valid once and for 30 minutes. The agent gets its own token in exchange." />
+
+The code works once. Odoo keeps only a fingerprint of the token the agent receives, so nobody can read it back. On Windows the install script makes the agent start with Windows, either for the signed in user (who sees every printer that user sees, shared office printers included) or at boot before anyone signs in.
+
+### What the agent form shows
+
+Once paired, the status moves from **Waiting to pair** to **Paired**. The **Connection** group shows **Online**, **Last seen** and **Check for jobs every (s)**, from 2 to 60 seconds (5 by default). The **Computer** group shows the computer name, its system, the agent version and when it was paired. The **Printers on this computer** tab lists what the operating system reports: name, default, driver, port and status.
+
+| Button | What it does |
+|---|---|
+| **Pair** | While waiting to pair: makes a new code |
+| **Pair again** | On a paired agent, after a confirmation. The current token stops working until the new code is used. This is how you replace a stolen or rebuilt computer |
+| **Revoke** | After a confirmation, the agent stops printing at once and must be paired again |
+
+### Everyday agent commands
+
+| Command | What it does |
+|---|---|
+| `python -m wt_print_agent printers` | Lists the printers this computer has |
+| `python -m wt_print_agent status` | Shows where the agent points |
+| `python -m wt_print_agent test-socket --host 192.168.1.50` | Sends a ZPL test label to a network printer |
+| `python -m wt_print_agent run --verbose` | Runs in the foreground so you can watch it work |
+| `python -m wt_print_agent version` | Prints the agent version |
+
+The agent's log, `agent.log`, and its settings are in `C:\ProgramData\WTPrintAgent\` on Windows and in `/etc/wt-print-agent/` or `~/.config/wt-print-agent/` on Linux. To test without paper, map a printer name to a folder under `file_printers` in the agent's `config.json`; jobs for that printer are written to the folder as PDF files.
+
+## Printers: languages and checks
+
+Each printer in **Printing > Configuration > Printers** has a language and a connection.
+
+| Language | For | Accepts |
+|---|---|---|
+| **Documents (PDF)** | Office and laser printers | PDF reports and PDF labels |
+| **ZPL** | Zebra and compatible label printers | ZPL and raw text reports |
+| **ESC/POS** | Receipt printers | ESC/POS and raw text reports |
+| **Raw** | Anything else; the bytes go as they are | Raw, ZPL and ESC/POS |
+
+The status badge reads **Ready**, **Agent offline**, **Last job failed** or **Not used yet**. Odoo refuses a printer set up in a way that cannot work:
+
+| When | Odoo says |
+|---|---|
+| Agent connection with no agent | choose the print agent that serves this printer |
+| Server connection to a printer by name | the Odoo server can only reach a network printer by its IP address |
+| Installed printer with no name | type the printer name as the computer shows it, or pick it from the agent |
+| A server printer on a port not allowed | names the port; add it under Allowed printer ports |
+| A PDF to a network port | most printers print a PDF sent to their port as pages of code; print it through an agent, or tick **Printer reads PDF directly** once a test page proved it does |
+
+**Print a test page** queues a one page PDF for a document printer, a small ZPL label for a label printer, or a short ticket with a paper cut for a receipt printer. Moving a printer to another agent moves its waiting jobs with it.
+
+## Workstations and personal preferences
+
+A workstation names a desk, counter or packing station, so a rule can say "invoices printed at the front office go to the front office printer", whoever is sitting there. Create them in **Printing > Configuration > Workstations** with a name and an optional code; the list can be edited in place.
+
+Each person sets their own in their avatar menu, **Preferences**, tab **Printing**:
+
+- **My workstation**: where they work now. Only workstations of their companies are accepted. A clerk who moves from receiving to packing changes it there, and their labels follow them to the next printer.
+- **Print without preview**: ticked by default. Untick it and their reports download as usual, even when a rule matches.
+
+An administrator can set both for anyone on the user form, under its **Printing** tab. The workstation form shows **People here now**.
+
+## The print queue
+
+Every page Odoo sends to a printer is a job in **Printing > Print Queue** first.
+
+| State | Meaning |
+|---|---|
+| **Queued** | Waiting for its agent or for the server sender |
+| **Sending** | Claimed by exactly one sender, which is printing it |
+| **Printed** | The printer took it |
+| **Failed** | Every attempt failed; the reason is on the job and on the printer |
+| **Cancelled** | Stopped by a manager |
+
+The list shows the number, when it was queued, the document, the printer, the content type (PDF, ZPL, ESC/POS, Raw), its origin (Printed by a user, Automatic, Labels, Test page), who sent it, the error and the state. Failed jobs are red, waiting ones blue, cancelled grey.
+
+<Shot src="/odoo-guides/odoo-direct-print-agent-queue-troubleshooting/failed-job.webp" alt="Failed print job in Odoo with Send again, Cancel and Download buttons, the error cannot reach the printer at a network address connection timed out, and blocks for where, what, when and attempts showing three of three attempts made" width={1394} height={630} caption="A failed job: the reason in red, where it was going, and three attempts used." />
+
+Open a job to see **Where** (printer, connection, agent, the rule that sent it, copies), **What** (report, content type, size), **When** (queued, sent by, origin, claimed, printed) and **Attempts**. **Send again** appears on failed and cancelled jobs, **Cancel** on queued and failed ones, and **Download** saves the exact bytes that were sent.
+
+### Retries
+
+- A failed attempt goes back to the queue after 30 seconds, then 2 minutes, then 10 minutes, and fails for good after three attempts.
+- A job an agent took and did not answer for within 10 minutes goes back to the queue as a failed attempt.
+- A scheduled action sends jobs to network printers every minute, and is also woken as soon as a job is queued. Another runs every five minutes to requeue stalled jobs and delete printed and cancelled jobs older than **Keep printed jobs**.
+- A single job is limited to 25 MB.
+
+## How it is kept safe
+
+| Concern | How it is handled |
+|---|---|
+| Who may print what | Reports render as the person printing, with their own access rights. Automatic rules render as the person who validated or confirmed |
+| Agent secrets | The pairing code works once, for 30 minutes. Odoo stores only fingerprints; revoking stops an agent at once |
+| The firewall | Agents fetch work over HTTPS. Nothing has to be opened inbound |
+| The server reaching your network | Only the ports in Allowed printer ports |
+| Printing twice | A job is claimed by exactly one sender, even with several agents or workers |
+| A failed print undoing work | Never. The transfer or invoice is saved first; a failure only leaves a chatter note |
+
+## Fixes for the usual problems
+
+| Symptom | What to do |
+|---|---|
+| Print still opens a PDF | No rule matches that report, person and workstation; or Print without preview is off in Preferences; or the person lacks the Direct Printing user right |
+| A printer shows Agent offline | The agent is not running or cannot reach Odoo. Run `python -m wt_print_agent run --verbose` on it and read the output |
+| A job failed with Cannot reach the printer | The IP address or port is wrong, or the printer is off. Fix it and press **Send again** |
+| PDF pages print as lines of code | A PDF went to a network port of a printer that does not read PDF. Print it through an agent |
+| The computer with the agent was lost | Open the agent and press **Revoke** |
+| A printer at another site | Run an agent at that site. Each site runs its own |
+
+<Callout title="Start with the queue">When someone says "it did not print", open the Print Queue, filter by their name or Today, and open the job. The state and the error almost always say which of the fixes above applies.</Callout>
+
+The label side of printing is covered in [Zebra ZPL labels](/odoo-guides/odoo-zebra-zpl-labels-odoo/), and the [label printing overview](/odoo-guides/odoo-label-printing/) lists the modules and prices.

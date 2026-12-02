@@ -1,0 +1,160 @@
+---
+title: "Garage parts in Odoo: drawing parts for a job card, buying in and returns"
+metaTitle: "Garage Parts and Stock for Job Cards"
+description: "How parts move in an Odoo 19 workshop: parts lines on the job card, Draw the Parts, the stock transfer, buying in a missing part, returns and Parts Used."
+targetQuery: "odoo garage parts stock job card"
+category: "Industry"
+summary: "How a part travels from the shelf to the customer's invoice in Garage Management: the parts line, Draw the Parts, the storekeeper's transfer, buying in a part you do not stock, returns and the Parts Used report."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-garage-management"
+seriesOrder: 5
+modules:
+  - name: "Garage Management"
+    technical: "w4t_garage_management"
+    note: "USD 199, Odoo 19 Community, needs Inventory and Accounting"
+demo:
+  url: "https://garage-guide.way4tech.com/"
+  label: "Garage Management demo"
+related: ["odoo-garage-management", "odoo-garage-job-card-estimate-approval", "odoo-garage-invoice-payment"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does a garage job card take parts off the shelf in Odoo?"
+    a: "Yes, through the Draw the Parts button. It creates one stock transfer from the workshop's parts store for every stock tracked part on the job, with the job number as the source document, and reserves the stock. The stock goes down when the transfer is validated."
+  - q: "Can I draw parts twice on the same job?"
+    a: "No. Draw the Parts works once per job. Parts needed later are issued with a second delivery made in Inventory with the job number in Source Document, and added to the job card as parts lines so they are invoiced."
+  - q: "How do I cancel a job after its parts were issued?"
+    a: "Return the parts first. Open the validated transfer, press Return to put the parts back on the shelf, then cancel the job. A transfer that was never validated is cancelled together with the job."
+  - q: "Does Garage Management need the Purchase app?"
+    a: "No. A part you do not stock can be received with an Inventory receipt and the supplier's bill entered in Invoicing. If you have Purchase installed you can use purchase orders as normal, but the job card does not create them."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+In Garage Management a part is sold on the job card and taken off the shelf with one button, **Draw the Parts**, which raises a normal Odoo stock transfer from the workshop's parts store. The storekeeper validates that transfer, the stock goes down, and the same part lands in the Parts section of the customer's invoice.
+
+This chapter follows a part from the advisor's parts line to the invoice, then covers what happens when the part is not in stock, when more parts are needed later, and when a job is cancelled after its parts went out. The job card itself, from estimate to invoice, is in [the job card chapter](/odoo-guides/odoo-garage-job-card-estimate-approval/).
+
+## Before you start
+
+Two fields on the workshop decide whether parts can be drawn at all. Open **Garage > Configuration > Workshops** and fill in:
+
+- **Parts Issue Operation**: the Inventory operation type used for the transfer, usually your delivery orders.
+- **Parts Store**: the stock location the parts come from.
+
+Without both, **Draw the Parts** cannot run. Parts themselves are ordinary products in **Inventory > Products > Products**. For a part to be drawn it must be goods with **Track Inventory** ticked. Fill in the **Internal Reference** (your part code, shown in brackets on the job card), the **Sales Price**, the **Cost** and the **Customer Taxes**. The sales price fills the job line, the cost drives the parts cost and profit on the job, and the tax is copied to the invoice.
+
+### Who does what
+
+| Step | Who |
+|---|---|
+| Parts lines on the job card | Service advisor |
+| Draw the Parts | Service advisor or workshop manager |
+| Validating the transfer, receipts, counts | Parts person (Inventory: User) |
+| Supplier bills | Parts person or accounts |
+| Parts Used report | Workshop manager |
+
+The storekeeper does not need the Garage app at all. Every parts issue raised from a job card arrives in Inventory as a delivery. If your storekeeper wants to see which car a part is for, give their login the Garage Technician or Service Advisor level as well.
+
+## Step 1: Put the parts on the job card
+
+On the job card's **Parts** tab the advisor adds one line per part: the product, the quantity and the price. The **On Hand** column shows the stock figure from Inventory as the line is added, so the advisor knows at the counter whether the part is in.
+
+Each parts line can also carry a **Supplier Ref** and **Warranty Months**. The system works out **Warranty Until** from them. That date matters later: if the car comes back with that part failed while it is still inside its warranty, the comeback is marked as a parts failure for you (see [comebacks and warranty work](/odoo-guides/odoo-garage-comebacks-warranty-rework/)).
+
+<Callout title="Add every part before you draw">Draw the Parts can be pressed once per job. Put every part on the job first, including extras the customer agreed on the phone, then draw. It saves a second delivery made by hand.</Callout>
+
+## Step 2: Draw the Parts
+
+**Draw the Parts** is available on approved and in progress jobs that have a parts list. In practice the advisor puts the car in a bay, presses **Start Work**, then draws.
+
+When pressed, the system:
+
+1. creates one stock transfer from the workshop's parts store to the customer, covering every part on the job that is a stock tracked product;
+2. writes the job number into the transfer's **Source Document**;
+3. confirms the transfer and reserves the stock;
+4. adds a **Parts Issue** smart button to the job card that opens the transfer.
+
+Parts that are not stock tracked, such as a consumable you set up as a service, stay on the job and on the invoice without a stock move.
+
+<Shot src="/odoo-guides/odoo-garage-parts-stock-job-card/parts-transfers.webp" alt="Transfers list in Odoo Inventory with delivery references, contacts, scheduled dates, source documents that are garage job numbers, and statuses of Ready, Waiting and Done" width={1440} height={540} caption="Deliveries raised from job cards carry the job number as their source document, so the storekeeper can find them." />
+
+## Step 3: The storekeeper hands the parts over
+
+1. Open **Inventory > Operations > Transfers**, or the delivery card on the **Inventory Overview**.
+2. Search for the job number. Open the delivery.
+3. Pick the parts from the shelf. If a part is short, change the **Quantity** to what you are actually handing over.
+4. Click **Validate**.
+
+<Shot src="/odoo-guides/odoo-garage-parts-stock-job-card/parts-issue.webp" alt="A completed parts issue transfer in Odoo for a primed front bumper cover, showing the delivery address, operation type, the job number as source document and the done status" width={1180} height={468} caption="A parts issue for a bodywork job: the part, the quantity and the job it went to." />
+
+The stock goes down and the job card shows **Parts Issued** ticked. The **Parts Issue** button on the job opens the done transfer.
+
+<Shot src="/odoo-guides/odoo-garage-parts-stock-job-card/job-parts-issued.webp" alt="Garage job card in Odoo in progress with a Parts Issue smart button at the top, customer and vehicle details, the bay, job kind, service advisor and lead technician" width={1440} height={558} caption="Back on the job card, the Parts Issue button links to the transfer." />
+
+<Callout title="Why it goes through a transfer">A part handed over the counter without a delivery is a part the stock count will be short of at the end of the month. When every part goes out through a transfer, the shelf, the On Hand figure the advisor reads and the accounts all agree.</Callout>
+
+## When the technician needs more parts later
+
+Because **Draw the Parts** runs once per job, extra parts take two small steps:
+
+1. The advisor adds the extra parts lines to the job card, so they are on the invoice. If the extra pushes the job over what the customer authorised, the job has to go back for more authority first.
+2. The storekeeper makes a second delivery in **Inventory > Operations > Transfers** with the job number typed in **Source Document**, and validates it.
+
+## Buying in a part you do not stock
+
+When **On Hand** shows 0 on the job card:
+
+1. Set **Waiting For** to **Parts** on the job card. The Workshop Board then shows the job as waiting, and the job appears under the **Waiting on Parts** filter in **Garage > Workshop > Job Cards**.
+2. Open **Inventory > Operations > Transfers > Receipts** and press **New**. Pick the supplier, add the part and quantity, and press **Mark as Todo**.
+3. When the parts arrive, check them against the delivery note, type the quantities received and press **Validate**. Stock goes up.
+4. Enter the supplier's bill in **Invoicing > Vendors > Bills**: supplier, their bill reference, the part, quantity and price. Confirm it once it is checked.
+5. Set **Waiting For** back to **Nothing** on the job card and tell the advisor the job can carry on.
+
+<Shot src="/odoo-guides/odoo-garage-parts-stock-job-card/supplier-receipt.webp" alt="A done receipt in Odoo Inventory from a parts supplier for two primed front bumper covers, with the receipts operation type and a source document note" width={1440} height={540} caption="A supplier receipt, validated. The stock is now on the shelf for the waiting job." />
+
+The garage modules do not create purchase orders or vendor bills. If you run the Purchase app, use it as normal; the job card simply reads the stock once it has arrived. Technicians who are standing by while a part comes in should clock that time with the activity **Waiting on Parts**, so it is not counted against the job's efficiency.
+
+## Cancelling a job after the parts went out
+
+A job cannot be cancelled once its parts have been issued. To cancel it:
+
+1. Open the validated parts transfer from the job's **Parts Issue** button.
+2. Press **Return**, confirm the quantities going back, and validate the return. The parts are back on the shelf.
+3. The advisor can now cancel the job.
+
+If the transfer was never validated, it is cancelled together with the job, with no return needed.
+
+## Keeping the shelf right
+
+The rest is standard Odoo Inventory, used the garage way:
+
+| Menu | Use it to |
+|---|---|
+| **Inventory > Reporting > Stock** | See what is on hand, part by part and location by location |
+| **Inventory > Reporting > Moves History** | Find every movement of a part, with the job number |
+| **Inventory > Operations > Physical Inventory** | Count a shelf and correct the quantities |
+| **Inventory > Operations > Replenishment** | See parts below their minimum and what to order |
+
+Set a minimum stock rule on fast moving parts such as oil filters, engine oil and wiper blades. Odoo then suggests a purchase before the shelf is empty, and the advisor stops promising cars back on parts that are not there.
+
+## The Parts Used report
+
+**Garage > Reporting > Parts Used** lists every parts line on every job: the job, the vehicle, the part, the supplier reference, the quantity, the sale price, the cost and the parts warranty end date.
+
+<Shot src="/odoo-guides/odoo-garage-parts-stock-job-card/parts-used.webp" alt="Parts Used list in Odoo with job numbers, vehicles, parts such as oil filters, engine oil, brake pads and a headlamp unit, supplier references, quantities, price subtotals, costs, warranty end dates and job states" width={1440} height={900} caption="Parts Used: every part fitted, on which car, for how much and until when it is under warranty." />
+
+Two filters are worth knowing. **Not Charged** shows parts given away on warranty or goodwill jobs. **On a Paid Invoice** shows parts already billed. Group by **Part** to find your fastest movers, or by **Vehicle** to answer "when did we last fit a battery to this car?". The report is for the workshop manager; technicians never see prices or costs.
+
+## Quick reference
+
+| I want to | Do this |
+|---|---|
+| Find the parts issue for a job | **Inventory > Operations > Transfers**, search the job number, or the job's **Parts Issue** button |
+| See which jobs wait for parts | **Garage > Workshop > Job Cards**, filter **Waiting on Parts** |
+| Issue more parts after the first draw | Add lines on the job, then a second delivery in Inventory with the job number as source |
+| Return parts from a job | Open the validated delivery, press **Return** |
+| Count a shelf | **Inventory > Operations > Physical Inventory** |
+
+Once the parts are on the job and the work is done, the parts go onto the customer's bill in their own section. [Invoicing a garage job and taking payment](/odoo-guides/odoo-garage-invoice-payment/) covers that step, and the [garage management overview](/odoo-guides/odoo-garage-management/) shows where parts sit in the whole workshop.

@@ -1,0 +1,122 @@
+---
+title: "Zebra ZPL labels from Odoo: label size, roll or sheet, printer dpi and testing without a printer"
+metaTitle: "Zebra ZPL Labels from Odoo 19"
+description: "Set up Odoo 19 label templates for a Zebra: size in mm, roll or sheet, 203, 300 or 600 dpi, what the ZPL holds, and checking a label without a printer."
+targetQuery: "odoo zebra zpl label template dpi"
+category: "Operations"
+summary: "The label template for a thermal printer: every field on the form, roll and sheet layouts, the size checks, the ZPL resolution, how the PDF and the ZPL are built from one design, checking ZPL in a viewer, and the fixes for labels that print too big or drift."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-label-printing"
+seriesOrder: 4
+modules:
+  - name: "Label Designer"
+    technical: "wt_label_designer"
+    note: "USD 59, Odoo 19 Community, needs Inventory"
+related: ["odoo-label-printing", "odoo-print-labels-receipt-per-unit", "odoo-direct-print-agent-queue-troubleshooting"]
+faqs:
+  - q: "Can Odoo Community print ZPL labels for a Zebra printer?"
+    a: "Yes, with the Label Designer. Every template prints both ways from the same design: a PDF for any printer and ZPL for Zebra and compatible thermal printers. The ZPL can be downloaded as a .zpl file, shown on screen, or sent to the printer with Direct Print."
+  - q: "Why do my Zebra labels print too big or too small?"
+    a: "The template's ZPL resolution does not match the printer. A 203 dpi printer fed a 300 dpi label prints it about half as big again. Set the template to the printer's dpi: 203, 300 or 600."
+  - q: "Can I check a ZPL label without a Zebra printer?"
+    a: "Yes. Press Show ZPL in the print wizard and paste the text into an online ZPL viewer such as labelary.com, set to the same dpi and label size as the template."
+  - q: "How big can a label be?"
+    a: "Above zero and up to 1,000 mm in each direction. Odoo will not save a template that cannot print, and it says exactly why."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+In the Label Designer a Zebra label is an ordinary label template with **Layout** set to **Roll**, its size typed in millimetres, and **ZPL resolution** set to the printer's dots per inch: 203, 300 or 600. The same design then prints two ways: as a PDF sized exactly to the label for any printer, and as ZPL, the language Zebra and compatible thermal printers read, with text and barcodes drawn by the printer itself.
+
+This chapter covers the template form field by field, the checks Odoo makes, what goes into the PDF and the ZPL, and how to prove a label is right before it reaches a roll. Laying out the label is in [barcodes and fields on labels](/odoo-guides/odoo-label-designer-barcodes-fields/).
+
+## Before you start
+
+- **Measure your label stock** with a ruler: label width and height, and for sheets the margins and gaps. Decimal millimetres are kept exactly.
+- **Know the printer's resolution.** It is printed on the model plate and in the printer's settings, often in the driver name, for example ZDesigner ZD421-203dpi.
+- Templates are under **Inventory > Configuration > Label Templates**.
+
+## The template form
+
+<Shot src="/odoo-guides/odoo-zebra-zpl-labels-odoo/template-form.webp" alt="Odoo label template form for an A4 price tag sheet with Open Designer, Preview PDF and Preview ZPL buttons, prints for product variant, size 70 by 37 mm, sheet layout, 203 dpi ZPL resolution, a default printer, and a sheet block with A4 page format, 3 across and 8 down, margins and spacing" width={1440} height={494} caption="A sheet template: label size, layout, ZPL resolution and the sheet's columns, rows and margins." />
+
+| Field | What to enter | Notes |
+|---|---|---|
+| **Name** | What people see in the print wizard, for example Shelf label 50 x 25 | Can be translated |
+| **Prints for** | Product, Product variant, Lot / serial number, Package or Location | Decides where the template is offered and where a custom field path starts |
+| **Size (mm)** | Width x height of one label, two decimals | A 2 inch roll label is 50.80 mm |
+| **Layout** | **Roll**: one label after another. **Sheet**: several per page | A roll prints one label per PDF page, sized to the label |
+| **ZPL resolution** | 203 dpi (8 dots/mm), 300 dpi (12 dots/mm) or 600 dpi (24 dots/mm) | Must match the printer |
+| **Default printer** | With the Print Suite, the printer offered first | A ZPL printer gets ZPL, a document printer the PDF. A receipt printer is refused |
+| **Company** | Empty shares the template with every company | Shown with several companies |
+| **Page format** (sheet) | A4 (210 x 297 mm) or US Letter (215.9 x 279.4 mm) | |
+| **Labels** (sheet) | Columns across and rows down | Labels per page is columns times rows |
+| **Top margin**, **Left margin** (sheet) | From the page edge to the first label | Measure on the stock |
+| **Space between columns**, **rows** (sheet) | The gap between labels | Zero where labels touch |
+
+The header has **Open Designer**, **Preview PDF** and **Preview ZPL**. The previews use the most complete record Odoo can find: a product with both a barcode and an internal reference, a lot with an expiry date, an internal location with a barcode. Use the **Notes** tab for the label stock and printer, for the next person.
+
+## The checks on the size
+
+Odoo will not save a template that cannot print. The messages name the template and say what is wrong:
+
+| When | Odoo says |
+|---|---|
+| Width or height zero or less | a label needs a width and a height above zero |
+| Width or height over 1000 mm | a label larger than one metre is not a label |
+| A margin or gap is negative | margins and spacing cannot be negative |
+| A sheet with no columns or rows | a sheet needs at least one column and one row |
+| The labels do not fit the page | names the labels, the space they need and the page, for example 3 x 8 labels of 70 x 37 mm need 210.0 x 296.0 mm, the page is 210.0 x 297.0 mm |
+
+## How the PDF is built
+
+- A **roll** template prints one label per page, with the page set to the label's size to a tenth of a millimetre and no margins. The printer driver prints at 100 percent and nothing is shrunk.
+- A **sheet** template prints on A4 or Letter, filling positions left to right and top to bottom with your margins and gaps.
+- Barcodes are drawn at 300 dpi, sharp on a laser and more than a thermal printer needs.
+
+<Shot src="/odoo-guides/odoo-zebra-zpl-labels-odoo/pdf-lot.webp" alt="PDF lot label at 60 by 40 mm showing a yogurt product name, lot number, expiry date, a Data Matrix code and a Code 128 barcode" width={934} height={649} caption="The PDF: a 60 x 40 mm lot label, one label per page at true size." />
+
+## How the ZPL is built
+
+- Each label is one ZPL block. Identical copies are printed by the printer itself with a print quantity, so 24 copies of a label cost the network one label's worth of data.
+- Millimetres become dots at the template's resolution: 8, 12 or 24 dots per mm.
+- Text uses the printer's scalable font.
+- EAN, UPC, Code 128, Code 39, QR and Data Matrix are sent as the printer's own barcode commands, so the printer draws them at full sharpness.
+- Images such as a logo are sent as a graphic.
+
+<Shot src="/odoo-guides/odoo-zebra-zpl-labels-odoo/zpl-viewer-lot.webp" alt="The same lot label drawn from its ZPL in an online ZPL viewer, with the lot, the expiry date, the Data Matrix and the Code 128 barcode in printer fonts" width={479} height={318} caption="The same label from its ZPL, drawn by a ZPL viewer: positions and barcodes computed in printer dots." />
+
+## Getting ZPL to the printer
+
+There are two ways:
+
+1. **Download ZPL** in the print wizard and send the .zpl file to the printer, for example by copying it to the printer's network share.
+2. With Direct Print and the Print Suite, **Send to printer**: Odoo queues the job and a small print agent on a computer next to the printer sends it, or the Odoo server sends it straight to a network printer on its port. See [the print agent and the print queue](/odoo-guides/odoo-direct-print-agent-queue-troubleshooting/).
+
+## Check a label before you own a Zebra
+
+Press **Show ZPL** in the print wizard, copy the text, and paste it into an online ZPL viewer such as labelary.com. Set the viewer to the same dpi and label size as the template. What the viewer draws is what the printer will print, which is how you settle the layout before buying a printer or a roll.
+
+<Callout title="One dpi per template">If you have a 203 dpi printer at receiving and a 300 dpi printer at dispatch, make two templates with the same layout and a different ZPL resolution, and set each one's default printer. Sending a 300 dpi label to a 203 dpi printer prints it half as big again.</Callout>
+
+## Before you go live
+
+| Check | Why |
+|---|---|
+| Set width, height, margins and gaps from the measured stock | Labels 1 mm off drift across a sheet |
+| Set the ZPL resolution to the printer's | A wrong dpi prints too big or too small |
+| Print one PDF at 100 percent, never "fit to page" | Driver scaling is the usual cause of labels that do not line up |
+| Scan one printed barcode with your own scanner | Proves the size and the quiet zones are right |
+| Give products barcodes and internal references | Empty fields print nothing |
+
+## Fixes for the usual problems
+
+| Symptom | Cause and fix |
+|---|---|
+| Labels too big or too small on the Zebra | The template's ZPL resolution does not match the printer. Set 203, 300 or 600 dpi |
+| PDF labels drift across an A4 sheet | The driver is scaling. Print at 100 percent and check margins and gaps against the stock |
+| A barcode shows a message instead of bars | The value does not fit the symbology: digits only for EAN and UPC, a correct check digit, plain ASCII for Code 128 |
+| The lot label has no expiry date | It prints only when the Expiration Dates setting is on and the lot has one |
+
+The counts and buttons of the print wizard are covered in [printing labels from a receipt](/odoo-guides/odoo-print-labels-receipt-per-unit/), and the [label printing overview](/odoo-guides/odoo-label-printing/) has the modules and prices.

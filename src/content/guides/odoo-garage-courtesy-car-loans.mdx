@@ -1,0 +1,153 @@
+---
+title: "Courtesy cars in Odoo: lending a loan car while the customer's car is in the workshop"
+metaTitle: "Courtesy Car Loans for a Garage"
+description: "Run courtesy cars in Odoo 19: set up the loan fleet, book a loan against a job, hand the keys over, book it back in and put the hire charge on the invoice."
+targetQuery: "odoo garage courtesy car loan"
+category: "Industry"
+summary: "How Garage Management handles loan cars: the courtesy fleet with its daily rate, free days, distance allowance and insurance, booking a loan against a job, hand over and return with readings and fuel, the hire charge and the overdue check."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-garage-management"
+seriesOrder: 7
+modules:
+  - name: "Garage Management"
+    technical: "w4t_garage_management"
+    note: "USD 199, Odoo 19 Community, needs Inventory and Accounting"
+demo:
+  url: "https://garage-guide.way4tech.com/"
+  label: "Garage Management demo"
+related: ["odoo-garage-management", "odoo-vehicle-health-check-service-reminders", "odoo-garage-invoice-payment"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "How is the courtesy car hire charge worked out?"
+    a: "Days out are counted, with any part of a day counting as a day. The free days that come with a job are taken off and the rest are charged at the car's daily rate. Any distance over the daily allowance across the loan is added at the excess rate per unit."
+  - q: "Can the same courtesy car be booked to two customers?"
+    a: "No. A loan that overlaps another loan of the same car is refused when you save it."
+  - q: "Does Odoo charge for fuel when a courtesy car comes back short?"
+    a: "No. The loan is ticked Came Back Short and the chatter says to charge it on the job invoice, but no fuel line is added for you. Add a part or service line for the fuel to the job before you invoice."
+  - q: "Can I invoice the job while the customer still has the courtesy car?"
+    a: "No. Invoice is refused while a courtesy car lent against the job is still out. Book the car back in first so the hire charge can be added."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Garage Management keeps courtesy cars as a small loan fleet tied to job cards. You book a loan against the job the customer's own car is on, press **Hand the Keys Over** when they drive off, and **Book It Back In** when they return; the system records readings and fuel both ways, refuses double bookings and cars with lapsed insurance, and adds any hire charge to the job's invoice.
+
+This chapter sets up the fleet, then walks one loan from booking to the bill. It is a handful of loaners for workshop customers, not a rental or fleet management system.
+
+## Before you start
+
+- **Rights.** Loans and the courtesy fleet are for the Garage **Service Advisor** level and above. Technicians do not see courtesy cars. The driver's licence number is personal data and sits behind the advisor group.
+- **A hire product.** Create a service product such as "Courtesy Car Hire" with the right income account and tax. The charge is invoiced on this product.
+- **The grace period.** **Garage > Configuration > Settings** has a **Courtesy Car Grace (hours)** setting in its Courtesy Cars block, 2 hours by default. A car later than its due time plus the grace counts as overdue.
+
+## Step 1: Put the car on the courtesy fleet
+
+A courtesy car is first a vehicle like any other, so it keeps its own odometer history, certificates and service reminders.
+
+1. In **Garage > Vehicles > Vehicles**, create the car as a vehicle owned by your own company, with the courtesy box ticked.
+2. Open **Garage > Courtesy Cars > Courtesy Fleet** and press **New**.
+3. Pick the **Vehicle** and the **Workshop**, and set the **Status** to In Service.
+4. Fill in the hire terms and the insurance.
+
+| Field | What it does |
+|---|---|
+| **Hire Product** | The product the charge is invoiced on, so tax and income account come from it |
+| **Daily Rate** | Charged for every day beyond the free days |
+| **Free Days With a Job** | How long the customer keeps it for nothing while their car is in. One by default |
+| **Distance Allowed / Day** | Anything beyond this over the loan is charged at the excess rate |
+| **Excess Rate / Unit** | The price per kilometre (or mile) over the allowance |
+| **Insurance Expiry** | The car cannot go out on or after this date |
+| **Cover** | A note of what the policy covers |
+
+<Shot src="/odoo-guides/odoo-garage-courtesy-car-loans/courtesy-fleet-car.webp" alt="Courtesy fleet record in Odoo for a 2023 Toyota Yaris with an Out ribbon, workshop, status in service, the loan it is out on, hire terms of 120 AED a day with one free day, 100 km a day allowed at 0.25 AED excess, insurance expiry and cover, and a Loans tab listing two loans" width={1440} height={773} caption="A courtesy car on the demo: 120 AED a day after one free day, 100 km a day included, and its loans underneath." />
+
+The **Status** decides whether the car can be lent:
+
+| Status | Meaning |
+|---|---|
+| **In Service** | Can be lent |
+| **Off the Road** | Being repaired or serviced, cannot go out |
+| **Off Fleet** | Sold or retired |
+
+**Is On Loan** and **Out With** fill in by themselves, and the **Loans** button opens every loan of the car.
+
+## Step 2: Book the loan
+
+1. Open **Garage > Courtesy Cars > Loans** and press **New**. You can also add it from the **Warranty and Comeback** tab of the job card.
+2. Pick the **Courtesy Car** and, in **While We Have**, the job card the customer's own car is on. The hire charge goes onto that job's invoice.
+3. Pick the **Driver** from Contacts and type their **Licence Number**, taken at the counter and needed by the insurer.
+4. Set **Out** and **Due Back**. Due back is taken from the job's promised time.
+5. Set **Fuel Out**: Empty, Quarter, Half, Three Quarters or Full.
+6. Save. The loan is **Booked** and gets a number such as CCL/2026/0003.
+
+<Shot src="/odoo-guides/odoo-garage-courtesy-car-loans/loan-booked.webp" alt="Courtesy car loan in Odoo at the Booked stage with the Hand the Keys Over button, the courtesy car, driver, licence number, the job card it is lent against, out and due back times, fuel out full, and a charge block for days, chargeable days and hire charge" width={1440} height={765} caption="A booked loan: the car, the driver, the job it belongs to, and the dates and fuel out." />
+
+If the same car is already promised to someone else over overlapping times, the save is refused.
+
+## Step 3: Hand the keys over
+
+Press **Hand the Keys Over**. Before it lets the car go, the system checks that:
+
+- the car's status is **In Service**;
+- its insurance has not run out (cover ending today or earlier is refused).
+
+If **Reading Out** was left empty, the car's current odometer reading is copied in. The loan moves to **With the Customer**.
+
+## Step 4: Book it back in
+
+1. Walk round the car with the driver before they hand the keys back.
+2. Type the **Reading In** and pick the **Fuel In**. Both are required.
+3. Write anything you both saw in **Damage on Return**.
+4. Press **Book It Back In**.
+
+The loan moves to **Returned**, the returned time is stamped, and the reading in is written to the courtesy car's own odometer history. If the fuel came back lower than it went out, **Came Back Short** is ticked and the chatter says to charge it on the job invoice.
+
+<Shot src="/odoo-guides/odoo-garage-courtesy-car-loans/loan-returned.webp" alt="Returned courtesy car loan in Odoo with reading out 25,747 and reading in 25,959, fuel out full and fuel in half with Came Back Short ticked, 3 days, 2 chargeable days, 212 km driven, a hire charge of 240 AED and a damage note" width={1440} height={765} caption="Back in after three days: two chargeable days at 120 AED, 212 km inside the allowance, and short of fuel." />
+
+## How the hire charge is worked out
+
+The charge fills in by itself on return:
+
+1. **Days** counts the time out, with any part of a day counting as a whole day.
+2. **Chargeable Days** is the days less the car's free days with a job.
+3. **Distance** is reading in less reading out. **Excess Distance** is what is over the daily allowance times the days.
+4. **Hire Charge** is chargeable days at the daily rate, plus excess distance at the excess rate.
+
+In the example above: 3 days, 1 free, 2 chargeable at 120 AED is 240 AED. The 212 km driven is inside 3 x 100 km, so there is no excess.
+
+<Callout title="Fuel is flagged, not charged">Came Back Short is a reminder only. No fuel line is added for you. If you charge for fuel, add a line to the job card before pressing Invoice.</Callout>
+
+## Step 5: The charge on the invoice
+
+The job cannot be invoiced while its courtesy car is still out. Pressing **Invoice** shows a message naming the car and asking you to book it back in first.
+
+<Shot src="/odoo-guides/odoo-garage-courtesy-car-loans/invoice-blocked-loan-out.webp" alt="Invalid Operation message in Odoo over a garage job card at Ready, saying the courtesy Toyota Yaris is still out with the customer and must be booked back in before invoicing the job" width={1440} height={558} caption="Invoice refused: the loan car is still out." />
+
+Once the loan is returned:
+
+- on a normal job, the hire charge goes onto the job's invoice as its own courtesy car line;
+- on a job split between an insurer and the owner (Enterprise add-on), it is not added for you. Add it to the owner's invoice by hand;
+- a loan with no charge (inside the free days and the allowance) adds nothing.
+
+## Overdue loans
+
+A scheduled job runs every four hours. Once a car is past its **Due Back** time plus the grace hours from Settings, it posts an overdue note on the loan and on the job card, once. Open **Garage > Courtesy Cars > Loans** to see every loan with its car, driver, job, times, hire charge and stage; an overdue loan shows in red.
+
+<Shot src="/odoo-guides/odoo-garage-courtesy-car-loans/loans-list.webp" alt="Courtesy Car Loans list in Odoo with two loans of the same car, one returned with a 240 AED hire charge and one still with the customer past its due date shown in red, and a total hire charge of 360 AED" width={1440} height={270} caption="The loans list: one returned, one still out and past its due time." />
+
+## Stages at a glance
+
+| Stage | Button | What it checks |
+|---|---|---|
+| **Booked** | Created | The car is not promised to someone else over the same times |
+| **With the Customer** | **Hand the Keys Over** | Car In Service, insurance not expired; takes the reading out |
+| **Returned** | **Book It Back In** | Reading In and Fuel In filled; logs the reading on the car |
+| **Cancelled** | **Cancel** | Not allowed once returned |
+
+## What it does not do
+
+Courtesy cars are a handful of loaners tied to jobs, not a fleet manager or a rental system. A loan always belongs to a job card, the charge only reaches an invoice through that job, and the licence number is recorded at the counter, not checked against any outside system.
+
+The courtesy car keeps its own reminders and certificates like any customer car, which is covered in [vehicle records, health checks and service reminders](/odoo-guides/odoo-vehicle-health-check-service-reminders/). For the rest of the bill, see [invoicing a garage job and taking payment](/odoo-guides/odoo-garage-invoice-payment/), and for the whole workshop the [garage management overview](/odoo-guides/odoo-garage-management/).

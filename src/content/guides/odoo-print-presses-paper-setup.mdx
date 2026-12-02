@@ -1,0 +1,156 @@
+---
+title: "Set up presses, paper stock and finishing rates in Odoo for print estimating"
+metaTitle: "Presses, Paper and Finishing Rates in Odoo"
+description: "Enter litho and digital presses, paper bought by sheet, ream or tonne, and finishing rates in Odoo 19 so every print estimate starts from the right cost."
+targetQuery: "odoo print press paper cost per sheet setup"
+category: "Industry"
+summary: "The press, paper and finishing records behind every print estimate in Printing Press Management: what each field changes, how a sheet is costed from a ream or tonne price, the checks the press record makes, and the paper shortage warning."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-printing-press-management"
+seriesOrder: 3
+modules:
+  - name: "Printing Press and Print Shop Management"
+    technical: "wt_printing_press"
+    note: "USD 249, Odoo 19 Community, needs Inventory and Accounting"
+demo:
+  url: "https://printing-demo.way4tech.com/"
+  label: "Printing press demo"
+related: []
+linkFrom: []
+sources: []
+faqs:
+  - q: "How does Odoo work out the cost of one sheet of paper bought by the tonne?"
+    a: "From the sheet weight. The paper record takes the sheet size and grammage, works out what one sheet weighs, and multiplies that by the price per tonne. An SRA2 sheet of 100gsm weighs 0.0288 kg, so at 1,180.00 a tonne it costs 0.0340."
+  - q: "How is a digital press priced differently from a litho press?"
+    a: "A litho press is costed on plates, ink per thousand sheets and press hours. A digital press has no plates, so it carries a click charge per printed side, and its make-ready is counted per form and side instead of per plate."
+  - q: "Will the estimate tell me if we do not have enough paper?"
+    a: "Yes, if the paper is linked to a stock item and the site has a paper store. The estimate then compares the sheets on hand with the gross sheets the job needs and shows a blue band with the earliest start date after the merchant's lead time."
+  - q: "What happens to old jobs if we sell a press?"
+    a: "Archive the press instead of deleting it. Its old jobs keep their press, their history and their figures in the reports."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Every print estimate in Odoo 19 is built from three lists under **Configuration** in Printing Press Management: the presses, the paper stock and the finishing operations. The press sets how many sheets a job takes and how long it runs. The paper turns whatever you pay your merchant, by the sheet, the ream or the tonne, into a cost per sheet. Each finishing operation is costed from a setup, a run rate and its material. This chapter goes through each record field by field, so the first estimate comes out at the price your estimator would have written by hand.
+
+## Before you start
+
+- You need the **Print Manager** role for the Configuration menu.
+- Create the print site first; each press belongs to one. The [sites and house rules chapter](/odoo-guides/odoo-print-sites-house-rules-spoilage-reasons/) covers it.
+- Sit down with the pressroom manager for the speeds and make-ready figures, and with whoever owns the hourly rates in finance. Brochure speeds make every delivery promise wrong.
+
+## Presses
+
+Open **Configuration, Presses**. The list shows each press with its kind, units, perfecting flag, speed, make-ready, hour rate and utilisation. Filters pick out Litho, Digital, Perfecting and Retired presses.
+
+<Shot src="/odoo-guides/odoo-print-presses-paper-setup/presses-list.webp" alt="Presses list in Odoo Printing with each press's kind, printing units, perfecting flag, running speed, make-ready, hour rate and utilisation" width={1440} height={908} caption="The shop's presses with speed, make-ready, rate and utilisation." />
+
+### The machine
+
+- **Kind**: Sheet Fed Litho, Digital Toner, Digital Inkjet, Wide Format or Flexo.
+- **Site**: the print site the press stands in.
+- **Printing Units**: the colours it lays down in one pass.
+- **Perfecting**: ticked if it prints both sides in one pass. Otherwise a double sided job is two passes: one side, turn the stack, the other side.
+- **Uses Plates**: ticked automatically for litho and flexo.
+
+### Speed and setup
+
+- **Running speed** in sheets an hour, the speed it really holds on ordinary work.
+- **Make-ready minutes** and **make-ready sheets** for one make-ready. On litho that is per plate change; on digital it is per form and side.
+
+### Rates
+
+- **Press hour rate**.
+- **Plate cost** and **ink per 1,000 sheets per colour**, for presses that use plates.
+- **Click charge** per printed side, for digital presses, in place of plates and ink.
+
+The demo's five colour litho press runs at 13,000 sheets an hour, takes 22 minutes and 180 sheets to make ready, and costs 145.00 an hour.
+
+<Shot src="/odoo-guides/odoo-print-presses-paper-setup/digital-press.webp" alt="Digital press record in Odoo with kind Digital Toner, printing units, running speed, make-ready per form and side, press hour rate and click charge per side, and the sheet range" width={1440} height={1140} caption="A digital press: no plates, a click charge per side instead." />
+
+<Callout title="Units on a duplex digital engine">On a digital or inkjet duplex engine, 4/4 needs four units, because the same stations print both sides. On a litho perfector, 4/4 needs eight.</Callout>
+
+### Sheet range
+
+The smallest and largest sheet the press takes, and the **gripper** margin: the edge the press holds, which cannot carry print. The estimate takes the gripper off the sheet before it works out how many pieces fit.
+
+### What the press record refuses
+
+| Check | When it fires |
+|---|---|
+| Sheet will not feed | An estimate whose stock is outside the min and max sheet size, tried both ways round |
+| Not enough units | More colours in one pass than the press has units |
+| Range the wrong way round | Largest sheet set smaller than the smallest |
+| Gripper too big | A gripper that is negative or swallows the whole sheet |
+| Negative make-ready | Make-ready minutes or sheets below zero |
+
+### Hours and utilisation
+
+The **Hours (30 days)** button shows the planned press hours of every job booked on the press in the last thirty days. **Utilisation** is those hours against the site's monthly capacity (press hours a day times working days a month). When a job goes on press, a note with its sheets and plates is posted on the press record, so the press keeps its own diary.
+
+Archive a press you sell rather than deleting it, so its old jobs keep their history.
+
+## Paper stock
+
+Open **Configuration, Paper Stock**. Each stock shows its grammage, sheet size, grain, finish, cost per sheet and the sheets in stock. Filters cover Coated, Uncoated, Board, Long Grain and Short Grain, and you can group by finish, grammage, sheet size or merchant.
+
+Set up each sheet size you actually run as its own stock. The demo carries SRA2 sheets for the big press and SRA3 cuts of the same papers for the small one, which is how most shops buy.
+
+### The sheet
+
+- **Sheet Format**: SRA3, SRA2, SRA1, B2, B1, A3 or A4 fills in the width and height. Choose Custom for anything else.
+- **Grammage** in gsm and **Caliper** (thickness in microns). Together they give the **Sheet Weight** and the spine width of a bound job.
+- **Grain**: long or short. Any job that is folded or bound wants the grain parallel to the spine, and the estimate shows a yellow band when the imposition puts it the wrong way.
+- **Finish**: gloss, silk, matt, uncoated, recycled, board or synthetic.
+
+### Buying and the cost per sheet
+
+Set the **Cost Basis** to how you buy: per sheet, per ream or per tonne.
+
+| Basis | Enter | Cost per sheet |
+|---|---|---|
+| Per sheet | The sheet price | As entered |
+| Per ream | The ream price and sheets per ream | Ream price divided by sheets per ream |
+| Per tonne | The tonne price | Sheet weight times the tonne price |
+
+Two worked examples from the demo:
+
+- Everyday Silk 150gsm at 82.50 a ream of 500 costs 0.165 a sheet.
+- An SRA2 sheet of 100gsm weighs 0.0288 kg. At 1,180.00 a tonne it costs 0.0340 a sheet.
+
+<Shot src="/odoo-guides/odoo-print-presses-paper-setup/paper-by-ream.webp" alt="Paper stock record in Odoo bought by the ream, with sheet format, grammage, caliper, sheet weight, grain, finish, cost per ream, sheets per ream and the worked out cost per sheet" width={1440} height={1008} caption="A stock bought by the ream, costed per sheet." />
+
+<Shot src="/odoo-guides/odoo-print-presses-paper-setup/paper-by-tonne.webp" alt="Paper stock record in Odoo bought by the tonne, with sheet weight in kilograms, price per tonne and the cost per sheet worked out from the weight" width={1440} height={1016} caption="A stock bought by the tonne: the sheet weight does the work." />
+
+A paper name must be unique in the company; sheet size, grammage and sheets per ream must be above zero, and a cost cannot be negative.
+
+### Supply and the shortage warning
+
+Under Supply, set the **Merchant**, the **Lead Time** in days and the **Stock Item**, the Inventory product the paper is counted as. With a stock item linked and a **Paper Store** set on the site, every estimate checks the sheets on hand in that store against the gross sheets the job needs. If there are not enough, a blue band on the estimate says how many are on the floor, how many the job needs, and the earliest start date once the merchant's lead time is added. Without a stock item the check is skipped.
+
+The warning does not reserve the paper or raise a purchase order. Buy the paper in Inventory or Purchase as you do today.
+
+## Finishing operations
+
+Open **Configuration, Finishing Operations**. The list is editable in place: kind, basis, run rate, setup minutes, setup charge, hour rate and the bought in flag.
+
+Each operation has a **Kind** (guillotining, folding, laminating, binding, foiling, embossing, drilling, creasing and scoring, perforating, collating, packing), a code, and a **Basis**: per press sheet, per finished copy, or once per job. Then its costs: **Setup Charge**, **Setup minutes**, **Run Rate** in units an hour, **Hour Rate** and **Material per Unit**.
+
+One finishing line on an estimate is costed like this:
+
+- **Units** are press sheets, finished copies, or 1 for a once per job operation.
+- **Cost** = setup charge + (units / run rate) × hour rate + units × material.
+- **Hours** = setup minutes / 60 + units / run rate.
+
+On the demo, guillotining is per press sheet: a 12.00 setup, 20 minutes to set, 1,200 sheets an hour at 42.00 an hour.
+
+### Bought-in work
+
+Tick **Bought In** for work sent to a trade finisher. The operation then needs a **Trade Finisher** (the record is refused without one) and a **Lead Time** in days. When the job is booked on press, the longest bought-in lead time pushes the delivery date out.
+
+<Shot src="/odoo-guides/odoo-print-presses-paper-setup/finishing-bought-in.webp" alt="Finishing operation in Odoo marked Bought In, with the trade finisher, lead time in days, basis, setup and run costs" width={1440} height={900} caption="A bought-in operation names its trade finisher and lead time." />
+
+## Check the rates against a job you know
+
+Before the first live quote, take three recent jobs you priced by hand, a short digital run, a litho flyer and a bound booklet, and estimate them again in Odoo. If a price is off, the cost build-up on the estimate's Cost and Price tab shows which line differs, and that line points at the record to fix. The [estimating chapter](/odoo-guides/odoo-print-estimating-imposition/) walks through the estimate itself. The [printing press demo](https://printing-demo.way4tech.com/) has presses, paper and finishing set up: open **Configuration, Presses** and the five colour press first. The [printing press overview](/odoo-guides/odoo-printing-press-management/) has the rest of the series.

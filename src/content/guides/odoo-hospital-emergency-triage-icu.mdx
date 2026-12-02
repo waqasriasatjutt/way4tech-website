@@ -1,0 +1,134 @@
+---
+title: "Emergency triage and ICU charts in Odoo: arrivals, five triage levels, quick vitals and hourly observations"
+metaTitle: "Odoo Emergency Triage and ICU Charts"
+description: "Log emergency arrivals in Odoo 19 with a five level triage scale, quick vitals and the outcome, then chart ICU observations hourly against the admission."
+targetQuery: "odoo emergency triage hospital"
+category: "Industry"
+summary: "How a hospital emergency department records each arrival in Odoo 19, triages it on a five level scale, takes quick vitals and closes the case, and how the ICU charts observations against the admission."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-clinic-management"
+seriesOrder: 8
+modules:
+  - name: "Hospital Management"
+    technical: "wt_hospital_management"
+    note: "USD 10, Odoo 19 Community; patients and admissions"
+  - name: "Hospital Management Ultimate"
+    technical: "wt_hospital_management_ultimate"
+    note: "USD 500 add-on, needs Enterprise; emergency triage and ICU charts"
+related: ["odoo-hospital-ipd-bed-management", "odoo-patient-appointments-opd", "odoo-clinic-management"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Can Odoo run an emergency department triage?"
+    a: "With the Hospital Management Ultimate add-on, yes. Each arrival is a case with arrival time, mode of arrival, chief complaint and a triage level from 1 Resuscitation to 5 Non-Urgent, then quick vitals, the attending doctor and the outcome."
+  - q: "What are the five triage levels?"
+    a: "1 Resuscitation, 2 Emergent, 3 Urgent, 4 Less Urgent and 5 Non-Urgent. Sort the emergency list by level so the most urgent cases are at the top."
+  - q: "How is an emergency patient admitted?"
+    a: "Create the admission to a bed in the usual way, then link it on the emergency case and set the case's status to Admitted in the status bar. There is no Admit button on the case."
+  - q: "What does an ICU chart record?"
+    a: "One observation per entry against an admission: time, who recorded it, pulse, respiratory rate, blood pressure, MAP, SpO2, temperature, GCS from 3 to 15, whether the patient is on a ventilator, FiO2, urine output and a note."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To run emergency triage in Odoo, log every arrival as an emergency case the moment the patient comes through the door, give it a triage level from 1 Resuscitation to 5 Non-Urgent, record quick vitals and the attending doctor, and close it as discharged, referred or admitted. Standard Odoo has nothing for this. This chapter uses the Hospital Management Ultimate add-on on Odoo 19, which also adds hourly ICU charts against the admission.
+
+An emergency register on paper tells you who came in. It does not tell the nurse in charge, at a glance, how many level 2 patients are still waiting, or show the doctor the vitals taken at the door. Logging each arrival in Odoo makes the waiting room a sorted list, and ties the case to the patient record and, if they stay, to the admission.
+
+## Before you start
+
+- Install **Hospital Management Ultimate**. It needs Enterprise and the core module.
+- The patient must exist as a patient record. For an unknown patient, register them with what you have and complete the record later, as covered in the [patients and OPD chapter](/odoo-guides/odoo-patient-appointments-opd/).
+- The public clinic demo runs the core module only. These screens were taken on a copy with the add-on's sample data.
+
+## Step 1: log the arrival
+
+Go to **Emergency, Emergency / Triage** and click **New**. Each case gets a reference such as ER/2026/00001. Record:
+
+- the **patient** and the **arrival** time;
+- the **arrival mode**: Walk-in, Ambulance, Referral or Police;
+- the **chief complaint**, in the words used;
+- the **triage level**.
+
+The case starts as **Waiting**.
+
+### The five triage levels
+
+| Level | Name | Meaning in practice |
+|---|---|---|
+| 1 | Resuscitation | Immediate, life at risk now |
+| 2 | Emergent | Very urgent, seen within minutes |
+| 3 | Urgent | Stable but needs care soon |
+| 4 | Less Urgent | Can wait safely |
+| 5 | Non-Urgent | Could be seen in OPD |
+
+The labels are fixed in the module. Map them to whatever triage protocol your department uses, and write the mapping on the wall of the triage room so every nurse uses the same one.
+
+<Shot src="/odoo-guides/odoo-hospital-emergency-triage-icu/emergency-list.webp" alt="Emergency and Triage list in Odoo with arrival time, patient, chief complaint, triage level and status for each emergency case" width={1440} height={251} caption="The emergency list: every arrival with its complaint, triage level and status." />
+
+Sort or group the list by triage level. The most urgent waiting patients are then at the top, whatever time they arrived.
+
+## Step 2: start treatment and take quick vitals
+
+When a doctor takes the case, press **Start Treatment**. The case moves to **In Treatment**. Fill in:
+
+- the **attending** doctor and the **department**;
+- **quick vitals**: pulse, blood pressure, SpO2 and temperature;
+- the **disposition** or outcome, as free text.
+
+<Shot src="/odoo-guides/odoo-hospital-emergency-triage-icu/emergency-case.webp" alt="Emergency case in Odoo in treatment, with patient, chief complaint of chest pain, arrival by ambulance, arrival time, triage level 2 emergent, attending doctor, and quick vitals of pulse, blood pressure, SpO2 and temperature, with Discharge and Refer buttons" width={1440} height={615} caption="A level 2 case in treatment: arrival, complaint, attending doctor and quick vitals." />
+
+Quick vitals are the door-side set. Fuller vitals, diagnosis and prescription belong on a visit or an admission, which keeps one clinical record for the patient.
+
+## Step 3: close the case
+
+There are four ways a case ends:
+
+- **Discharge**: the patient goes home. The button closes the case.
+- **Refer**: the patient is sent to another hospital or specialist. The button closes the case.
+- **Observation**: the patient stays for a period of watching.
+- **Admitted**: the patient is admitted to a ward.
+
+<Callout title="Observation and Admitted have no button">Observation and Admitted are statuses on the case with no button of their own. Set them in the status bar. When the patient is admitted, create the admission to a bed first, then link it in the case's Admission field.</Callout>
+
+Admitting works as for any inpatient: the admission takes a bed, the bed board shows it occupied, and services during the stay go on the admission. The steps are in the [IPD admissions and bed management chapter](/odoo-guides/odoo-hospital-ipd-bed-management/).
+
+## ICU charts
+
+Once a patient is in intensive care, observations are taken every hour or more often. Mark the ward as an **Intensive Care Unit** in its configuration, then use **Inpatient, ICU Charts**.
+
+Each entry is one observation for an admission:
+
+- the **time** and **who recorded** it;
+- **pulse**, **respiratory rate**, **blood pressure** and **MAP**;
+- **SpO2** and **temperature**;
+- **GCS**, from 3 to 15;
+- **on ventilator**, with **FiO2**;
+- **urine output** in ml;
+- a note.
+
+<Shot src="/odoo-guides/odoo-hospital-emergency-triage-icu/icu-observation.webp" alt="ICU chart observation in Odoo for an admission, with patient, time, recorded by, on ventilator tick, urine output, and vitals of pulse, respiratory rate, blood pressure, MAP, SpO2, temperature and GCS" width={1440} height={568} caption="One ICU observation against the admission." />
+
+<Callout title="Type the MAP">MAP is a field on the observation, not worked out from the blood pressure. Enter it from the monitor, or it stays at zero on the chart.</Callout>
+
+The list view of ICU charts, filtered on one admission and sorted by time, is the patient's observation chart. Group by hour or day, or open the graph view, to see a trend in pulse or SpO2 over a shift.
+
+<Shot src="/odoo-guides/odoo-hospital-emergency-triage-icu/icu-chart.webp" alt="ICU Charts list in Odoo with observation time, admission, patient and vital signs for each hourly entry" width={1440} height={327} caption="ICU chart entries: filter on one admission to read the patient's chart." />
+
+## What these screens do not do
+
+- **No automatic alerts.** A low SpO2 or a falling GCS is recorded, not flagged. The nurse reading the chart is the alarm.
+- **No device feed.** Vitals are typed in; nothing is read from monitors or ventilators.
+- **No triage timer.** The arrival time is stored, but the case does not count waiting minutes against a target per level. Sort by arrival and level to see who has waited longest.
+
+## A shift in the emergency department
+
+1. Triage nurse: log each arrival with arrival mode, complaint and triage level.
+2. Charge nurse: keep the list grouped by level and status on a screen.
+3. Doctor: Start Treatment, take quick vitals, write the disposition.
+4. Close each case with Discharge or Refer, or set Observation or Admitted and link the admission.
+5. In ICU: record observations on the hour against each admission.
+6. End of shift: filter the list on Waiting and In Treatment, and hand over what is still open.
+
+For the full hospital suite and how the modules fit together, see the [clinic and hospital management guide](/odoo-guides/odoo-clinic-management/).

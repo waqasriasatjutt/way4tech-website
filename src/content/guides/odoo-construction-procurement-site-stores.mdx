@@ -1,0 +1,134 @@
+---
+title: "Construction procurement in Odoo: quote comparison, goods received notes, three-way match and site stores"
+metaTitle: "Odoo Construction Procurement and Site Stores"
+description: "Turn site requisitions into RFQs in Odoo 19, compare quotes per line, raise purchase orders, check deliveries on a GRN, match the bill and run site stores."
+targetQuery: "odoo construction procurement quote comparison"
+category: "Industry"
+summary: "The buying chain for a contractor in Odoo 19: approved requisitions out for prices, a quote comparison per line, purchase orders tied to bill items, goods received notes, a three-way match on the bill, and a store per site."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-construction-management"
+seriesOrder: 7
+modules:
+  - name: "Construction Management"
+    technical: "wt_construction_management"
+    note: "USD 10, Odoo 19 Community; material requisitions with approval"
+  - name: "Construction Management Enterprise"
+    technical: "wt_construction_management_enterprise"
+    note: "USD 349 add-on; RFQs, quote comparison, GRN, three-way match, site stores"
+demo:
+  url: "https://construction.way4tech.com/"
+  label: "Construction Management demo"
+related: ["odoo-construction-material-requisition-labour", "odoo-construction-subcontract-management", "odoo-construction-management"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Can Odoo compare supplier quotes line by line?"
+    a: "Standard Odoo Purchase handles one request for quotation per vendor. The Construction Management Enterprise add-on sends one request to several vendors, shows their prices per line side by side, marks the lowest compliant price, and can split the award by line."
+  - q: "What is a three-way match?"
+    a: "Checking a supplier's bill against both the purchase order and the goods received note before paying it. Each line is marked matched, over billed or not received, and bills outside the tolerance set in Settings wait in Bills to Review."
+  - q: "Do I have to use Odoo Inventory for site stores?"
+    a: "No. The base module records issued quantities and cost without moving stock. Set the Material Flow setting to Inventory only if you want a stock location per site, transfers from the central store and material charged when it is issued to the work."
+  - q: "What happens if the award does not go to the cheapest supplier?"
+    a: "The award dialog asks for a justification whenever the chosen quote is not the cheapest compliant price, so the reason is on record for the auditor."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Construction procurement in Odoo runs from an approved site requisition to a request for quotation sent to several suppliers, a side-by-side quote comparison, a purchase order tied to the bill item, a goods received note on delivery and a three-way match on the supplier's bill. The base [Construction Management](/odoo-guides/odoo-construction-management/) module stops at the approved requisition; the Enterprise add-on runs the rest on Odoo 19, using the standard Purchase app for the orders.
+
+The leak on most sites is not the price, it is the gap between steps. The buyer phones three merchants and picks one from memory. The delivery is short by 68 square metres of plasterboard but the ticket is signed anyway. The bill arrives for the full order and is paid. Nobody did anything wrong, the steps just were not joined up.
+
+## Before you start
+
+- Requisitions are raised and approved in the base module. How that works is in the [material requisitions chapter](/odoo-guides/odoo-construction-material-requisition-labour/).
+- The **Procurement and Stores** role works the RFQs, goods received, site stores and material reconciliation. It sees budget figures, not margin.
+- In **Construction, Configuration, Settings**, set the three-way match **tolerance**, and choose the **Material Flow**. Leave it off Inventory if you do not run stock in Odoo.
+
+## The chain at a glance
+
+1. **Requisition**: approved on site.
+2. **RFQ**: several vendors asked.
+3. **Compare**: lowest compliant price per line.
+4. **Order**: purchase order raised in Purchase.
+5. **Receive**: goods received note, accepted and rejected.
+6. **Match**: the bill checked against order and GRN.
+
+## Step 1: send one request to several vendors
+
+Go to **Construction, Procurement, Requests for Quotation**. Pick approved requisitions on one project and press **Request Quotes**. You get one request with all their open lines, the vendors to ask, a quotes-due date, and a quote opened for each vendor if you send it now.
+
+Each vendor's quote records their reference, the received date, validity, payment terms, technical compliance and the lead time per line. Press **Send to Vendors**, then **Quotes In** when the prices are back.
+
+<Shot src="/odoo-guides/odoo-construction-procurement-site-stores/rfq-comparison.webp" alt="Construction request for quotation in Odoo in the quotes in stage, with project, buyer, linked requisition, three vendors, quotes due date, estimate and lowest compliant total, and lines showing material, quantity, bill item, required by, estimate, lowest compliant price and the lowest vendor" width={1440} height={787} caption="One request, three vendors: the lowest compliant price and vendor per line, against the estimate." />
+
+A vendor that did not price a line leaves it at zero. Odoo does not count a zero as the cheapest price. **Construction, Procurement, Quote Comparison** shows every quoted price in a pivot, line against vendor, across all requests.
+
+## Step 2: award and raise the orders
+
+Press **Award**. The dialog offers two ways:
+
+- the whole request to **one vendor**. Only a compliant quote that priced every line qualifies;
+- a **split by line**, each line to its best vendor.
+
+If the award does not go to the cheapest compliant price, a justification is required. **Award and Raise Orders** then creates one purchase order per vendor, each line linked to its requisition line and its bill item.
+
+**Print Comparison** gives the table a buyer signs before placing the order.
+
+<Shot src="/odoo-guides/odoo-construction-procurement-site-stores/quote-comparison-print.webp" alt="Printed quote comparison from Odoo with each material line down the side, and each vendor's quoted price across, for signature before the order is placed" width={1100} height={1052} caption="The printed Quote Comparison, for the buyer's signature." />
+
+## Step 3: confirm the purchase order
+
+**Construction, Procurement, Purchase Orders** shows standard Odoo purchase orders that carry a construction project and, per line, a bill item. Confirming one does two checks:
+
+- the **budget check** against its bill items;
+- the standard Purchase **approval limit**.
+
+Confirmed value not yet billed counts as **committed cost** on the bill item. That is why letting a large order shows up in the job's budget the day it is confirmed, not the day the invoice arrives.
+
+## Step 4: receive on a goods received note
+
+When the lorry arrives, press **Receive Goods** on the requisition or order. A GRN is raised with everything still to come. Record the supplier's delivery ticket, the date, who received it and the vehicle. On each line enter:
+
+- ordered and delivered quantities;
+- **rejected** quantity with a reason;
+- **accepted** quantity, with over or short worked out;
+- the unit cost, and the batch or mill certificate number.
+
+Press **Confirm Receipt**.
+
+<Shot src="/odoo-guides/odoo-construction-procurement-site-stores/goods-received-note.webp" alt="Goods received note in Odoo matched to the supplier invoice, with project, requisition, supplier, delivery ticket, delivered date, received by and vehicle, value accepted, and a plasterboard line with ordered, delivered, rejected and accepted quantities and a warning to pay for what was accepted" width={1440} height={1003} caption="A GRN with rejected quantity: pay for what was accepted, not what was on the ticket." />
+
+## Step 5: match the bill
+
+Once the supplier's bill is in, press **Match Invoice** on the GRN. When a vendor bill for a construction order is posted, Odoo checks it line by line against what was ordered and what was received. Each line is **matched**, **over billed** or **not received**, and the bill takes the worst status of its lines.
+
+Bills outside the tolerance set in Settings land in **Construction, Procurement, Bills to Review** until someone presses **Mark Match Reviewed**.
+
+<Shot src="/odoo-guides/odoo-construction-procurement-site-stores/bills-to-review.webp" alt="Bills to Review list in Odoo showing vendor bills for construction purchase orders flagged as over billed or not received against the order and goods received" width={1440} height={267} caption="Bills to Review: only the bills that do not match, waiting for a person to decide." />
+
+## Site stores with the Inventory flow
+
+If you set **Material Flow** to **Inventory**, each job gets a store of its own. Press **Create Site Store** on the project. From then on:
+
+- an approved requisition becomes a **transfer** from the central store, and issuing it sends the transfer;
+- purchase orders can be received straight to site;
+- material is charged to the job when it is **issued to the work**, at its stock value, rather than when the requisition is approved.
+
+Three menus under **Construction, Procurement** follow the stock:
+
+- **Site Stores**: what is on each site, quantity, reserved, free to issue and its value at today's cost.
+- **Site Transfers**: the Inventory transfers in and out of site stores, each tied to its project and requisition.
+- **Consumption Analysis**: every issue, return and scrap with its cost, by project, bill item, work order or material.
+
+**Issue to Work** is one dialog for five movements: issue to work, return from work, record wastage with a reason, return to store, and transfer to another site. Lines show what is free to issue on site, and a bill item and work order can be set on every line at once.
+
+<Shot src="/odoo-guides/odoo-construction-procurement-site-stores/issue-to-work.webp" alt="Issue to Work dialog in Odoo with the movement type, project, bill item and work order, and material lines showing quantity free to issue on site and quantity to move" width={1440} height={760} caption="Issue to Work: one dialog for issues, returns, wastage and site-to-site transfers." />
+
+<Callout title="Changing the flow changes when cost lands">With the default flow, material counts as cost when the requisition is approved. With the Inventory flow, it counts when issued to the work. Pick one before the job starts, so the cost report is read the same way all job long.</Callout>
+
+## Check waste with a material reconciliation
+
+**Commercial, Site Costs, Material Reconciliation** compares, for each tracked material, the theoretical quantity (bill quantity times a usage factor) with what was delivered, issued, measured in place and still in store. It works out the waste and waste %, flags lines over the allowed waste and prices the excess. Use **Load Tracked Materials**, **Pull Quantities**, **Confirm** and **Mark Reviewed**. Tracked materials and their allowed waste are set under **Commercial, Configuration, Tracked Materials**.
+
+**Dashboards, Procurement** puts requisitions waiting, quotes due, orders to receive, bills to review and site stock value on one screen. For subcontract buying, which runs through packages instead of RFQs, see [subcontractor management](/odoo-guides/odoo-construction-subcontract-management/).

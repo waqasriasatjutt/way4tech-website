@@ -1,0 +1,118 @@
+---
+title: "Hotel staff roles, several properties and the daily jobs in Odoo"
+metaTitle: "Hotel Staff Roles and Multi-Property in Odoo"
+description: "Give hotel staff the right access in Odoo 19, run two or more hotels in one database as companies, and know what the three daily scheduled jobs change."
+targetQuery: "odoo hotel user roles multi property"
+category: "Industry"
+summary: "The three hotel roles and what each can do, running several properties as separate companies, the record history, and the no-show, departure reminder and room charge jobs that run every day."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-hotel-management"
+seriesOrder: 7
+modules:
+  - name: "Hotel Management PMS"
+    technical: "wt_hotel_management"
+    note: "USD 2,000, Odoo 19 Community"
+demo:
+  url: "https://hotel.way4tech.com/"
+  label: "Hotel demo"
+related: []
+linkFrom: []
+sources: []
+faqs:
+  - q: "Can a receptionist raise the invoice from a folio?"
+    a: "Only if they also have billing rights in Invoicing. The Hotel Manager role includes them; a Receptionist / Front Desk user needs them added on the user form."
+  - q: "Can one Odoo database run two hotels?"
+    a: "Yes. Set each property up as its own company. Every room type, room, floor, service, booking, folio and housekeeping task belongs to a company, and users only see the companies they are allowed into."
+  - q: "Can I stop the system marking late arrivals as no-shows?"
+    a: "Yes, but not with the switch in Settings, which the job does not read. Pause the scheduled action named Hotel: Detect No-shows under Settings, Technical, Scheduled Actions in developer mode."
+  - q: "What happens if a guest stays past their check-out date without being checked out?"
+    a: "Each day the departure reminder job puts a Departure due to-do on the booking's front desk agent. It keeps doing so every day until the guest is checked out."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Hotel Management PMS for Odoo 19 has three staff roles: **Receptionist / Front Desk**, **Housekeeping** and **Hotel Manager**, each including the one before it where it matters. Every hotel record belongs to a company, so two or more properties can run in one database without seeing each other's rooms or bills. Three scheduled jobs run once a day: they mark no-shows, remind the desk about departures, and keep folio room charges in line with the stay. This chapter covers who can do what, how to run several properties, and what the daily jobs change without anyone pressing a button.
+
+## Before you start
+
+- Roles are set by an administrator under **Settings, Users and Companies, Users**, on each user's form.
+- The hotel role is one choice per user on the user form. The admin user is given Hotel Manager on install; set a role for everyone else who needs the Hotel app.
+
+## The three roles
+
+| Can they... | Receptionist / Front Desk | Housekeeping | Hotel Manager |
+|---|---|---|---|
+| See the Hotel app and the dashboard | Yes | Yes | Yes |
+| Create, change and delete reservations | Yes | Read only | Yes |
+| Open folios and add charges | Yes (cannot delete a folio) | Read only | Yes |
+| Change a room's status and housekeeping state | Yes | Yes | Yes |
+| Create and work housekeeping tasks | Yes | Yes | Yes, and delete them |
+| See the Housekeeping menu | No | Yes | Yes |
+| See Reporting and Configuration | No | No | Yes |
+| Create rooms, room types, floors, amenities, services | No | No | Yes |
+| Raise invoices from a folio | Needs Invoicing rights too | No | Yes |
+
+The Hotel Manager role also gives billing rights in Invoicing, so a manager can raise, post and pay the folio invoice. A receptionist who takes payment at departure needs billing rights added on their user as well.
+
+### Choosing roles
+
+- **Front desk staff**: Receptionist / Front Desk, plus Invoicing billing rights if they invoice and take payment.
+- **Housekeepers**: Housekeeping. They see the room board and the task board, can read bookings and folios, and cannot change either.
+- **Night auditor or duty manager**: Hotel Manager, if they need Reporting and the right to fix a folio.
+- **Owner or general manager**: Hotel Manager.
+
+<Callout title="Receptionists do not see the Housekeeping menu">A receptionist can create and work housekeeping tasks, but the Housekeeping menu is only shown to the Housekeeping and Hotel Manager roles. The role is one choice per user, so if the night receptionist also runs housekeeping, give that person Hotel Manager, or have them work tasks from the room and the dashboard tile.</Callout>
+
+## Running more than one property
+
+Every room type, room, floor, service, booking, folio and housekeeping task belongs to a company, and a record rule keeps each user inside the companies they are allowed into. To run two hotels in one database:
+
+1. Create each property as its own company in **Settings, Users and Companies, Companies**, with its own name, address, logo and currency.
+2. Install a chart of accounts for each company under Invoicing, so each property invoices to its own books.
+3. Switch to each company with the company selector at the top right and set it up on its own: hotel settings, floors, room types, rooms and services. The [room setup chapter](/odoo-guides/odoo-hotel-rooms-room-types-setup/) covers the order.
+4. On each user, allow the companies they work in. A receptionist at one property sees only that property; a group manager can be allowed into all of them.
+
+The hotel settings (check-in and check-out times, auto housekeeping and auto no-show) are kept per company, so each property can set its own. Printed documents use the letterhead of the booking's company. The Front Desk dashboard counts the records of the companies currently selected, so a manager with two properties ticked sees them added together.
+
+## The trail on every record
+
+Reservations, folios, rooms and housekeeping tasks keep a history on the right of the form: who changed the status, the guest, the dates, the rate or the assignee, and when. That trail is the answer to "who moved this guest?" or "who changed the rate on this booking?".
+
+<Shot src="/odoo-guides/odoo-hotel-staff-roles-multi-property/checked-out-booking.webp" alt="Checked out hotel reservation in Odoo with the actual arrival and departure times and the history on the right listing each status change with the user and time" width={1440} height={900} caption="A checked out booking, with every status change in its history." />
+
+Use **Log note** for internal remarks and **Activity** to schedule a call or a follow-up for a colleague. Both land in the same history.
+
+## What runs by itself
+
+Three scheduled actions run once a day. A manager can see them in developer mode under **Settings, Technical, Scheduled Actions**, where each can be paused or run on the spot.
+
+| Scheduled action | What it does each day |
+|---|---|
+| Hotel: Detect No-shows | Every booking still Confirmed with a check-in date before today becomes a No Show, with "Automatically marked as no-show" in its history |
+| Hotel: Departure Reminders | Every checked in booking whose check-out date is today or earlier gets a Departure due to-do for its front desk agent |
+| Hotel: Reconcile Room Charges | For every checked in booking with a folio, the room charge lines are rewritten to the current nights, rate and room, the same as Sync Room Charges |
+
+### No-shows
+
+The no-show job does not read the Auto No-show Detection switch in Settings: it marks every late confirmed booking whatever the switch says. A late arrival who turns up the next morning is not lost: open the booking, press **Reset to Draft**, confirm it again and check the guest in. If your property often has guests arriving after midnight, either pause the job or make checking yesterday's no-shows part of the morning routine.
+
+### Departure reminders
+
+Each day the job puts a to-do called **Departure due** on the booking's front desk agent, or on the user the job runs as if the booking has none. A guest still checked in after their check-out date gets a new to-do every day until someone checks them out, so a growing list of departure to-dos is a sign of stays that were never closed.
+
+### Room charge reconciliation
+
+The nightly job rewrites each in-house folio's room charge lines from the booking: the nights, the rate and the room. It does not touch recurring services such as breakfast, and it keeps any tax the desk added to the room charge line. If a stay changed and the breakfast quantity has not, correct the breakfast line by hand.
+
+## An access checklist
+
+1. Each user has exactly the hotel role they need.
+2. Users who invoice or take payment have Invoicing billing rights.
+3. Night staff who also run housekeeping can reach the task board.
+4. Each property is its own company, with its own chart of accounts, settings and rooms.
+5. Users are allowed only into the properties they work at.
+6. The no-show job is either wanted or paused; the morning routine checks yesterday's no-shows.
+7. Departure to-dos are cleared every day.
+
+The [hotel demo](https://hotel.way4tech.com/) runs one property. Open a reservation to see its history. The [hotel overview](/odoo-guides/odoo-hotel-management/) has the rest of the series, and [reservations, check-in and housekeeping](/odoo-guides/odoo-hotel-reservations-front-desk/) covers the no-show buttons on the booking.

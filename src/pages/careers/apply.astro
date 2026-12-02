@@ -1,0 +1,215 @@
+---
+/*
+ * Job application form.
+ *
+ * WHY THIS PAGE EXISTS
+ *
+ * /careers/ had two "Apply" buttons and both pointed at /contact/, the sales
+ * enquiry form. So every applicant was filed as a crm.lead tagged
+ * 'Website Enquiry' - the tag the sales acknowledgement mail fires on and the
+ * tag used to measure what the website produces commercially.
+ *
+ * Measured 2026-12-03: 32 of the 35 'Website Enquiry' leads since 2026-09-05
+ * were job applications. The sales pipeline was 91% recruitment traffic and the
+ * three actual buyers were invisible without reading every record one by one.
+ *
+ * This posts to /api/apply, which tags 'Job Application' instead, so the two
+ * streams never mix again.
+ *
+ * Deliberately noindex: an application form has nothing to rank for, and the
+ * roles themselves are already indexable on /careers/.
+ */
+import Base from '~/layouts/Base.astro';
+import { SITE } from '~/data/site';
+import { ROLES, OPEN_APPLICATION } from '~/data/careers';
+import { breadcrumb } from '~/utils/schema';
+
+const roleOptions = [...ROLES.map(r => r.title), OPEN_APPLICATION];
+const inputClass =
+  'mt-1.5 w-full rounded-lg border border-ink-200 px-4 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none';
+---
+<Base
+  noindex
+  structuredData={breadcrumb([
+    { name: 'Careers', path: '/careers/' },
+    { name: 'Apply', path: '/careers/apply/' },
+  ])}
+  title="Apply - Way4Tech careers"
+  description="Apply for an Odoo role at Way4Tech. Senior-only, remote-first."
+>
+  <section class="bg-ink-900 text-white">
+    <div class="container-site py-14 sm:py-20">
+      <div class="max-w-3xl">
+        <nav class="text-sm text-ink-300" aria-label="Breadcrumb">
+          <a href="/" class="hover:text-white">Home</a> /
+          <a href="/careers/" class="hover:text-white">Careers</a> /
+          <span class="text-white">Apply</span>
+        </nav>
+        <h1 class="h1 mt-4">Apply for a role</h1>
+        <p class="lede mt-5 text-ink-300">
+          One form, and a real person reads it. If your experience fits a role we have open,
+          you will hear back within five working days.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site max-w-2xl">
+      <!-- Sends anyone who wanted sales back where they meant to go, since this
+           page is reached from links that previously went to /contact/. -->
+      <div class="rounded-xl border border-ink-200 bg-ink-50 p-4">
+        <p class="text-sm text-ink-700">
+          Looking to hire Way4Tech for an Odoo project rather than apply for a job?
+          <a href="/contact/" class="font-semibold text-brand-700 hover:text-brand-800">Talk to us about your project instead →</a>
+        </p>
+      </div>
+
+      <form id="applyForm" method="post" action="/api/apply" class="mt-8 space-y-5">
+        <!-- honeypot -->
+        <input type="text" name="_hp" tabindex="-1" autocomplete="off" class="absolute left-[-9999px] w-0 h-0 opacity-0" aria-hidden="true" />
+
+        <div>
+          <label for="ap-role" class="block text-sm font-medium text-ink-800">Role you are applying for *</label>
+          <select name="role" id="ap-role" required class={`${inputClass} bg-white`}>
+            <option value="">Select a role</option>
+            {roleOptions.map(r => <option value={r}>{r}</option>)}
+          </select>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="ap-name" class="block text-sm font-medium text-ink-800">Your name *</label>
+            <input type="text" name="name" id="ap-name" required autocomplete="name" class={inputClass} />
+          </div>
+          <div>
+            <label for="ap-location" class="block text-sm font-medium text-ink-800">Where are you based?</label>
+            <input type="text" name="location" id="ap-location" placeholder="Karachi, Pakistan" class={inputClass} />
+          </div>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="ap-email" class="block text-sm font-medium text-ink-800">Email *</label>
+            <input type="email" name="email" id="ap-email" required autocomplete="email" inputmode="email" class={inputClass} />
+          </div>
+          <div>
+            <label for="ap-phone" class="block text-sm font-medium text-ink-800">WhatsApp number *</label>
+            <!-- Country code enforced here and again in functions/api/apply.ts, for the
+                 same reason as the sales form: numbers arrived as 03024009117, which
+                 cannot be dialled from another country. -->
+            <input type="tel" name="phone" id="ap-phone" required autocomplete="tel" inputmode="tel"
+                   placeholder="+92 315 411 4748"
+                   title="Start with your country code"
+                   class={inputClass} />
+            <p class="mt-1.5 text-xs text-ink-500">Start with your country code, for example +92 or +971.</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="ap-experience" class="block text-sm font-medium text-ink-800">Years of Odoo experience</label>
+          <select name="experience" id="ap-experience" class={`${inputClass} bg-white`}>
+            <option value="">Select</option>
+            <option>Under 2 years</option>
+            <option>2 to 4 years</option>
+            <option>4 to 6 years</option>
+            <option>6 to 10 years</option>
+            <option>10+ years</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="ap-links" class="block text-sm font-medium text-ink-800">CV, GitHub or portfolio link</label>
+          <input type="text" name="links" id="ap-links" placeholder="https://..." class={inputClass} />
+          <p class="mt-1.5 text-xs text-ink-500">Paste a link rather than attaching a file. Google Drive, Dropbox and GitHub all work.</p>
+        </div>
+
+        <div>
+          <label for="ap-message" class="block text-sm font-medium text-ink-800">Anything you want us to read first</label>
+          <textarea name="message" id="ap-message" rows="5" placeholder="The Odoo work you are proudest of, and why." class={inputClass}></textarea>
+        </div>
+
+        <div id="applyResult" class="hidden"></div>
+
+        <button type="submit" id="applySubmit" class="btn-primary w-full sm:w-auto">Send application</button>
+        <p class="text-xs text-ink-500">
+          We keep applications on file for 12 months. No agencies, and we do not pass your details on.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const form = document.getElementById('applyForm');
+      const result = document.getElementById('applyResult');
+      const btn = document.getElementById('applySubmit');
+      if (!form) return;
+
+      // Preselect the role from ?role= so the "Apply" button beside a specific
+      // listing lands on that role already chosen. Matched case-insensitively so
+      // the link does not have to reproduce the title exactly.
+      const wanted = (new URLSearchParams(location.search).get('role') || '').trim().toLowerCase();
+      const sel = form.querySelector('select[name="role"]');
+      if (wanted && sel) {
+        const hit = Array.from(sel.options).find(o => o.value.trim().toLowerCase() === wanted);
+        if (hit) sel.value = hit.value;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Same reason the sales form checks here rather than with a `pattern`
+        // attribute: an invalid pattern under the `v` flag is discarded silently,
+        // so it looks like it works while doing nothing.
+        const phoneEl = form.querySelector('input[name="phone"]');
+        const raw = (phoneEl && phoneEl.value ? phoneEl.value : '').trim();
+        const digits = (raw.match(/[0-9]/g) || []).length;
+        if (!/^(\+|00)/.test(raw.replace(/[\s()\-]/g, '')) || digits < 7) {
+          result.className = 'rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-900';
+          result.textContent = 'Please start your number with a country code, for example +92 315 411 4748.';
+          result.classList.remove('hidden');
+          if (phoneEl) phoneEl.focus();
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.website = location.href;
+        data.landing_page = location.pathname + location.search;
+        try {
+          if (document.referrer && new URL(document.referrer, location.href).origin !== location.origin) {
+            data.referrer = document.referrer;
+          }
+        } catch (err) { /* unparseable referrer, skip it */ }
+
+        try {
+          const resp = await fetch('/api/apply', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(data),
+          });
+          const j = await resp.json().catch(() => ({}));
+          if (resp.ok && j.ok) {
+            result.className = 'rounded-lg bg-green-50 border border-green-200 p-4 text-sm text-green-900';
+            result.innerHTML =
+              '<strong>Thanks, your application is in.</strong>' +
+              '<p class="mt-1">If your experience fits an open role you will hear from us within five working days.</p>';
+            result.classList.remove('hidden');
+            form.reset();
+            btn.remove();
+            return;
+          }
+          throw new Error(j.error || 'Something went wrong.');
+        } catch (err) {
+          result.className = 'rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-900';
+          result.textContent = (err && err.message) || 'Something went wrong. Please email info@way4tech.com.';
+          result.classList.remove('hidden');
+          btn.disabled = false;
+          btn.textContent = 'Send application';
+        }
+      });
+    })();
+  </script>
+</Base>

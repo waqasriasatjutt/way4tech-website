@@ -119,6 +119,16 @@ const schema = [
               </a>
             </div>
 
+            <!--
+              This form is for buyers. Job applicants belong on /careers/apply/,
+              which files them under the 'Job Application' tag instead of
+              'Website Enquiry'.
+
+              Measured 2026-12-03: 32 of the 35 leads tagged 'Website Enquiry'
+              since 2026-09-05 were job applications, because /careers/ sent its
+              Apply buttons here. The careers links are fixed, and this catches
+              anyone who still arrives by another route.
+            -->
             <div>
               <label for="lead-service" class="block text-sm font-medium text-ink-800">What do you need? *</label>
               <select name="service" id="lead-service" required class="mt-1.5 w-full rounded-lg border border-ink-200 px-4 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none bg-white">
@@ -126,12 +136,40 @@ const schema = [
                 <option>New Odoo implementation</option>
                 <option>Custom module / customization</option>
                 <option>Odoo support / maintenance</option>
-                <option>Hire Odoo developer</option>
+                {/* The VALUE stays 'Hire Odoo developer': functions/api/lead.ts keys
+                    SERVICE_PAGE on that exact string, and the submit handler's keyword
+                    fallback resolves to it. Only the visible label changes.
+
+                    The old label read backwards to job seekers - "hire Odoo developer"
+                    sounds like we are the ones hiring - and three of the applications
+                    that landed in the sales pipeline had selected it. */}
+                <option value="Hire Odoo developer">Hire a dedicated Odoo developer for my company</option>
                 <option>Migration / upgrade</option>
                 <option>Integration with existing systems</option>
                 <option>Product inquiry (specific module)</option>
                 <option>Other / consultation</option>
               </select>
+              <p class="mt-2 text-xs text-ink-500">
+                Applying for a job at Way4Tech?
+                <a href="/careers/apply/" class="font-semibold text-brand-700 hover:text-brand-800">Use the careers form instead &rarr;</a>
+              </p>
+            </div>
+
+            <div>
+              <label for="lead-country" class="block text-sm font-medium text-ink-800">Country</label>
+              {/* There was no country field at all, and the handler only read `country`
+                  from a URL query parameter, so all 35 leads to date have an empty
+                  country_id despite functions/api/lead.ts carrying a full resolver with
+                  aliases. Country changes the quote, the timezone we answer in and the
+                  compliance scope, so it is worth one field. Free text with suggestions
+                  rather than a fixed list: res.country holds every country, and the
+                  resolver matches on name then alias then 2-letter code. */}
+              <input type="text" name="country" id="lead-country" list="lead-country-list"
+                     autocomplete="country-name" placeholder="United Arab Emirates"
+                     class="mt-1.5 w-full rounded-lg border border-ink-200 px-4 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none" />
+              <datalist id="lead-country-list">
+                {SITE.locations.map(c => <option value={c}></option>)}
+              </datalist>
             </div>
 
             <div>
@@ -305,11 +343,30 @@ const schema = [
         input.setAttribute('value', value); // survives form.reset()
       };
 
-      // Prefill ?product= / ?country= / ?source= from URL, falling back to the
-      // stored first touch. An explicit parameter on this URL always wins.
-      ['product','country','source'].forEach(k => {
+      // Prefill ?product= / ?source= from URL, falling back to the stored first
+      // touch. An explicit parameter on this URL always wins.
+      //
+      // `country` is excluded: it is a real visible input now, and setHidden()
+      // only looks for an <input name=...>, so it would have written straight
+      // into the field the visitor is meant to fill. Prefilled separately below,
+      // and only while it is still empty.
+      ['product','source'].forEach(k => {
         setHidden(k, param(k) || touch[k] || '');
       });
+
+      const countryField = form.querySelector('input[name="country"]');
+      if (countryField && !countryField.value) {
+        countryField.value = param('country') || touch.country || '';
+      }
+
+      // `source` used to be sent ONLY when a query parameter or a remembered touch
+      // supplied one, so 34 of the first 35 leads reached Odoo with no source tag
+      // and nobody could tell which page produced an enquiry. The entry page is
+      // always known, so fall back to it: functions/api/lead.ts reduces it to the
+      // first path segment, which is the section that did the work.
+      if (!param('source') && !touch.source) {
+        setHidden('source', touch.landing_page || (location.pathname + location.search));
+      }
 
       // `service` is a real <select> the visitor can see and change, so it is
       // preselected rather than shadowed. setHidden() looks for an <input> and

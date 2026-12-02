@@ -187,7 +187,12 @@ function isNoindexed(pathname) {
 // trailing slash and the .html form.
 // /rss.xml is a feed, not a page: it is advertised with <link rel="alternate">
 // in the head and submitted to Search Console as a feed, not as a URL to index.
-const SITEMAP_EXCLUDED = new Set(['/404', '/404/', '/404.html', '/demos/', '/rss.xml']);
+// '/careers/apply/' is the job application form. It sets noindex in the page
+// itself, but isNoindexed() below reads the index policy by URL shape and does
+// not know about it, so without this line the sitemap advertised a noindex URL.
+const SITEMAP_EXCLUDED = new Set([
+  '/404', '/404/', '/404.html', '/demos/', '/rss.xml', '/careers/apply/',
+]);
 
 // A /solutions/<slug>/ page that has an /industries/<slug>/ twin declares that
 // twin canonical (see src/pages/solutions/[slug].astro). Submitting a URL that

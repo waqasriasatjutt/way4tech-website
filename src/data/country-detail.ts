@@ -5857,17 +5857,19 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
    "scheme": "KSeF, the Krajowy System e-Faktur (National e-Invoicing System)",
    "seoToken": "KSeF",
    "authority": "Ministerstwo Finansow (Ministry of Finance), which publishes the system, the FA schema and the taxpayer guidance at podatki.gov.pl/ksef",
-   "status": "KSeF is live. The Ministry of Finance describes it as the platform for issuing, sending, receiving and storing invoices, and publishes it as KSeF 2.0. The obligation was phased in by taxpayer size, with the smallest taxpayers given a later start than large ones: the Ministry runs a separate guidance track for businesses invoicing up to 10,000 zloty a month. Published phase dates have moved more than once in this regime, so confirm the date that binds your own entity against the Ministry's current timetable rather than planning a cutover around a date read anywhere else.",
-   "appliesTo": "VAT taxpayers issuing invoices in Poland. Which phase an entity falls into turns on turnover, and the smallest taxpayers were given the latest start. Treat the phase boundary as something to confirm per entity with the Ministry, not to infer from turnover alone.",
+   "status": "KSeF 2.0 is live and the obligation to ISSUE through it is phased by size: from 1 February 2026 for taxpayers whose 2024 sales exceeded 200 million zloty, and from 1 April 2026 for the remaining VAT taxpayers, with the smallest given until 1 January 2027. The trap is that this phasing covers issuing only. The Ministry of Finance states that receiving invoices through KSeF has been mandatory for every taxpayer since 1 February 2026, including those not yet obliged to issue that way, so a business waiting for its own issuing date still had to be able to take delivery from 1 February. FA(3) replaced FA(2) as the binding structure on the same date.",
+   "appliesTo": "VAT taxpayers in Poland. The issuing phase turns on 2024 sales value, measured including VAT: above 200 million zloty from 1 February 2026, otherwise 1 April 2026, and 1 January 2027 for the smallest. Receiving applies to everyone from 1 February 2026 regardless of phase. Some secondary sources report a further deferral of the smallest taxpayers to 2028; that does not appear in the Ministry's own published material, so plan against 1 January 2027 and confirm your own entity at ksef.podatki.gov.pl.",
    "requirements": [
     "Structured XML against the Ministry's FA schema. FA(3) is the current version and replaced FA(2). A PDF is not the invoice under this regime: at most it is a human-readable rendering of one.",
     "Clearance rather than post-audit. The invoice is issued into KSeF, which assigns it a reference number and a date. That reference is what makes the document an invoice, so it has to be stored against the record rather than discarded after sending.",
     "Authentication per entity through the KSeF environment, using the certificates or tokens it issues. Plan who holds them and what happens when the holder leaves.",
     "A test environment exists and is separate from production. Validate the XML there before the first live document, because a structure KSeF rejects means no invoice was issued at all.",
     "Odoo covers this inside the Polish localization rather than as a custom build. The KSeF integration module is l10n_pl_edi, switched on in the company settings, and Odoo documents the localization as also fetching vendor bills back out of KSeF on a schedule.",
-    "Confirm the current schema version, the phase date for your entity, and the penalty position with the Ministry of Finance before a go-live. This is the part of the regime that has changed most often, and it is the part worth a direct answer rather than a secondary one."
+    "Confirm the current schema version, the phase date for your entity, and the penalty position with the Ministry of Finance before a go-live. This is the part of the regime that has changed most often, and it is the part worth a direct answer rather than a secondary one.",
+    "The FA(3) structure has eight top-level elements: Naglowek, Podmiot1, Podmiot2, Podmiot3, PodmiotUpowazniony, Fa, Stopka and Zalacznik. Zalacznik is new in FA(3), optional, and cannot simply be switched on: the Ministry requires the intention to send invoices with an attachment to be notified in advance through the e-Urzad Skarbowy.",
+    "FA(3) has no field for the KSeF number itself. The number carried in the structure is the taxpayer's own sequential invoice number, in P_2. The KSeF reference comes back from the system on acceptance, which means your own records have to store it against the invoice: nothing in the submitted XML will hold it for you."
    ],
-   "verified": false
+   "verified": true
   },
   "tax": [],
   "payroll": [],
@@ -5898,16 +5900,18 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
    "seoToken": "Peppol",
    "authority": "FPS Finance (SPF Finances, FOD Financien)",
    "status": "Belgium moved to mandatory structured e-invoicing for domestic business-to-business supplies between VAT-registered companies from the start of 2026. It is an exchange mandate, not a clearance one: there is no government platform in the middle of the invoice. A separate near-real-time tax reporting step has been discussed for later in the decade but is not a published obligation, so treat it as a watch item and confirm the current position with FPS Finance before planning around it.",
-   "appliesTo": "Domestic B2B supplies where both parties are VAT-registered and established in Belgium. B2C is out of scope. Confirm the treatment of exempt supplies and of small enterprises under the VAT exemption scheme for your own entity, since those are the edges where the scope question actually bites.",
+   "appliesTo": "Domestic B2B supplies where both parties are VAT-registered and established in Belgium. B2C is out of scope, although a business still has to be able to receive structured invoices from its suppliers. SPF Finances names two exclusions explicitly: operations exempt under article 44 of the VAT Code, and flat-rate taxpayers under article 56 - a regime that itself ends by 1 January 2028, at which point those businesses come into scope. Public-sector invoicing has been mandatory separately since 1 March 2024.",
    "requirements": [
     "A structured electronic format meeting EN 16931. Peppol BIS Billing is the default route, and parties remain free to agree another format that meets the standard and can be processed properly on both sides.",
     "Exchange over the Peppol network through an access point, which means being registered and discoverable on it. A PDF emailed to a customer does not satisfy a structured invoicing obligation.",
     "Post-audit. There is no clearance step and no government portal issuing a reference number, so the invoice is valid on issue and the authority sees it only on inspection.",
     "Both directions matter. Being able to receive and process a structured invoice is as much part of the obligation as issuing one, and inbound is the half that is usually left until last.",
     "Odoo ships Peppol access itself rather than requiring a third-party connector, which makes Belgium one of the cheaper markets to get compliant in on this stack.",
-    "Confirm your own start date, the treatment of your exempt or small-scheme supplies, and the status of any reporting phase with FPS Finance before a go-live."
+    "Confirm your own start date, the treatment of your exempt or small-scheme supplies, and the status of any reporting phase with FPS Finance before a go-live.",
+    "Self-billing was given a transitional tolerance to 30 June 2026 where the software vendor was still building the capability, with no penalty for either party in the meantime. That tolerance has expired, so a self-billing arrangement that still runs outside Peppol no longer has cover.",
+    "The obligation is expected to extend to invoices between EU member states from 2030, so a Peppol access point set up for the Belgian mandate is the same infrastructure the cross-border rules will use. That makes it worth sizing for more than domestic volume now."
    ],
-   "verified": false
+   "verified": true
   },
   "tax": [],
   "payroll": [],
@@ -5937,8 +5941,8 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
    "scheme": "MyInvois, the LHDN e-Invoice system",
    "seoToken": "MyInvois",
    "authority": "Lembaga Hasil Dalam Negeri Malaysia (LHDN), the Inland Revenue Board of Malaysia (IRBM)",
-   "status": "MyInvois is live and has been rolling out in phases by annual turnover since 2024, largest taxpayers first, with the smallest bands last. LHDN has extended its relaxation period for the later phases more than once, and published turnover bands and exemption thresholds disagree between secondary sources, so confirm which phase and which relaxation apply to your own entity with LHDN before planning a cutover. The direction of travel is not in doubt; the band your business sits in is what needs checking.",
-   "appliesTo": "Businesses carrying on a trade in Malaysia, phased by annual turnover. Smaller businesses below the published threshold have been treated as out of scope, and that threshold has moved, so take the current figure from LHDN rather than from a summary.",
+   "status": "MyInvois is live and has rolled out in four bands by annual turnover: above 100 million ringgit from 1 August 2024, 25 to 100 million from 1 January 2025, 5 to 25 million from 1 July 2025, and up to 5 million from 1 January 2026. IRBM's own timeline page and general FAQs put the exemption at under 3 million ringgit of annual turnover, subject to the criteria in section 1.6.10 of the e-Invoice Guideline. A 1 million ringgit figure still appears in a 2026 IRBM leaflet and in guidance from the version 4.6 era, so that one number genuinely is contested in official material and is worth confirming for your own entity before deciding you are exempt.",
+   "appliesTo": "Businesses carrying on a trade in Malaysia, with the band fixed by a historical measure rather than current trading: the audited statement of comprehensive income for financial year 2022, or revenue in the year of assessment 2022 tax return where there are no audited accounts. A business that crosses the threshold later starts on 1 January of the second year after the year of assessment in which it crossed, so crossing in 2027 means a 1 January 2029 start. There is also a separate group test that catches businesses below the headline threshold: IRBM guidance treats a taxpayer as in scope where a non-individual shareholder or a related company has turnover of at least 500,000 ringgit.",
    "requirements": [
     "Submission of each invoice to MyInvois for validation. A validated document comes back with its own unique identifier and a validation link, and that is what makes it a valid e-invoice.",
     "A QR code on the document carrying the validation link, so a buyer or an officer can check the invoice against LHDN's record.",
@@ -5947,7 +5951,7 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
     "Self-billed e-invoices for the cases LHDN specifies, including certain payments to foreign suppliers. These are easy to miss in scoping because nothing in the sales process triggers them.",
     "On Odoo, confirm the submission path per project. A Malaysian fiscal localization exists, but whether MyInvois submission is covered by the standard localization or needs a partner module on your version is the question to settle before quoting, not after."
    ],
-   "verified": false
+   "verified": true
   },
   "tax": [],
   "payroll": [],

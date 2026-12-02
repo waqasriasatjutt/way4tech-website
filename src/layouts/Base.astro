@@ -280,6 +280,68 @@ const sdArray = [orgSchema, ...(isHome ? [webSiteSchema] : []), ...(Array.isArra
     <Footer />
     <script is:inline>
     /*
+      Conversion events. A no-op until a measurement ID exists, so this is safe
+      to ship ahead of GA4 - and the day the ID is pasted into site.ts the
+      events start recording without another change.
+
+      Also pushes to dataLayer so it still works if GTM is used instead of gtag.
+    */
+    (function () {
+      var SITE = 'way4tech';
+
+      function send(name, params) {
+        var p = params || {};
+        p.site = SITE;
+        p.page_path = location.pathname;
+        try {
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', name, p);
+          } else if (window.dataLayer && typeof window.dataLayer.push === 'function') {
+            // GTM shape. Harmless if nothing is listening.
+            window.dataLayer.push(Object.assign({ event: name }, p));
+          }
+        } catch (e) { /* analytics must never break the page */ }
+      }
+
+      // Exposed so a form can report its own success. GA4's recommended event
+      // name for a lead is generate_lead, so that is what the forms send.
+      window.w4tTrack = send;
+
+      /* One listener, capture phase, so a handler that stops propagation
+         (the contact form calls preventDefault) does not swallow the event. */
+      document.addEventListener('click', function (ev) {
+        var a = ev.target && ev.target.closest ? ev.target.closest('a,button') : null;
+        if (!a) return;
+
+        var explicit = a.getAttribute('data-track');
+        if (explicit) {
+          send(explicit, { label: (a.getAttribute('data-track-label') || a.textContent || '').trim().slice(0, 80) });
+          return;
+        }
+
+        var href = a.getAttribute('href') || '';
+        if (!href) return;
+
+        if (href.indexOf('wa.me') > -1 || href.indexOf('api.whatsapp.com') > -1) {
+          send('whatsapp_click', { link_url: href.split('?')[0] });
+        } else if (href.indexOf('mailto:') === 0) {
+          send('email_click', {});
+        } else if (href.indexOf('tel:') === 0) {
+          send('phone_click', {});
+        } else if (href.indexOf('apps.odoo.com') > -1) {
+          // The outbound click that turns a product page into a sale.
+          var m = href.match(/apps\.odoo\.com\/apps\/(?:modules|themes)\/[0-9.]+\/([a-z0-9_]+)/);
+          send('store_outbound', { module: m ? m[1] : '', link_url: href });
+        } else if (/^https?:\/\//.test(href) && href.indexOf(location.host) === -1) {
+          // Demos live on their own hostnames, so an external way4tech link is
+          // almost always a demo. Recorded as outbound rather than guessed at.
+          send('outbound_click', { link_url: href });
+        }
+      }, true);
+    })();
+    </script>
+    <script is:inline>
+    /*
       Motion, added only once JS is running so the no-JS state stays visible.
       IntersectionObserver rather than a scroll listener, per the brief: a
       scroll handler on 598 pages would fire hundreds of times a second and

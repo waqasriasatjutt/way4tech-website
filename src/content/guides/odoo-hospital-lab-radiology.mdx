@@ -1,0 +1,130 @@
+---
+title: "Laboratory and radiology in Odoo: test catalogue, normal ranges, results, abnormal flags and lab reports"
+metaTitle: "Odoo Laboratory and Radiology Orders"
+description: "Run a clinic lab in Odoo 19: a test catalogue with normal ranges, sample collection, results flagged High or Low, a printed lab report and an invoice."
+targetQuery: "odoo laboratory management lab test results"
+category: "Industry"
+summary: "How a clinic or small hospital runs lab and radiology orders in Odoo 19 with the Hospital Management Enterprise add-on: the test catalogue, the order from sample to published results, abnormal flags, the lab report and its invoice."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-clinic-management"
+seriesOrder: 4
+modules:
+  - name: "Hospital Management"
+    technical: "wt_hospital_management"
+    note: "USD 10, Odoo 19 Community, needs Invoicing"
+  - name: "Hospital Management Enterprise"
+    technical: "wt_hospital_management_enterprise"
+    note: "USD 200 add-on, needs Hospital Management and Inventory"
+related: ["odoo-patient-appointments-opd", "odoo-clinic-management", "odoo-hospital-insurance-claims"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does Odoo have a laboratory module?"
+    a: "Not as standard. The Hospital Management core module has lab and radiology request lines with a free text result. The Enterprise add-on turns them into orders with a test catalogue, parameters, normal ranges, High and Low flags, a printed lab report and an invoice."
+  - q: "How does Odoo flag an abnormal lab result?"
+    a: "Each test parameter has a normal minimum and maximum. A numeric result below the minimum is flagged Low, above the maximum High, otherwise Normal. If any line is out of range, the whole order is ticked Abnormal, and the list can be filtered on it."
+  - q: "Can I raise a lab order from the appointment?"
+    a: "Not with a button in this version. Raise the order from Diagnostics, Lab and Radiology Orders and link the visit or the admission on the order, so it stays tied to the patient's encounter."
+  - q: "Are text results such as Positive flagged?"
+    a: "No. A text result is always shown as Normal. Write such findings in the line remarks and the order conclusion so the doctor reads them."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To run lab and radiology in Odoo, set up a test catalogue with the parameters and normal ranges of each test, then raise an order per patient, collect the sample, type the results and let Odoo flag each one High, Low or Normal before publishing a lab report and an invoice. Standard Odoo has no laboratory; this chapter uses the Hospital Management Enterprise add-on on Odoo 19, which builds on the core module covered in the [clinic management guide](/odoo-guides/odoo-clinic-management/).
+
+In the core module a lab request is a line on the visit with a status and a free text result, which is fine for a clinic that sends tests out. A clinic with its own lab needs more: what the test measures, the reference range, a result per parameter, a flag the doctor cannot miss and a report the patient can take away.
+
+## Before you start
+
+- Install **Hospital Management Enterprise**. It needs the core module and Inventory.
+- The **Lab / Radiology Technician** role works the orders. Physicians request tests and read results.
+- The public clinic demo runs the core module only, so the screens below were taken on a copy with the add-on's sample data.
+
+## Step 1: build the test catalogue
+
+Go to **Configuration, Test Catalog**. Each test has:
+
+- a **code** and a **type**: Laboratory or Radiology;
+- a **sample type**: Blood, Urine, Stool, Swab, Tissue, or None / Imaging;
+- a **price**, and a **billing service** whose taxes go on the invoice;
+- a **turnaround** in hours and **preparation notes** for the patient, such as fasting.
+
+The **Parameters** tab lists what the test measures: name, unit, normal minimum and normal maximum. The reference range text fills itself from the two numbers, so "13 - 17" appears on the report without typing it.
+
+<Shot src="/odoo-guides/odoo-hospital-lab-radiology/test-catalogue-form.webp" alt="Complete blood count test in the Odoo Hospital test catalogue with code, type laboratory, sample type blood, price, billing service and turnaround hours, and a parameters tab listing haemoglobin, white cell count and platelets with unit, normal minimum, normal maximum and reference range" width={1440} height={681} caption="A test in the catalogue with its parameters and normal ranges." />
+
+The add-on ships four examples: a complete blood count, a lipid profile, fasting glucose and a chest X-ray. Copy them as a pattern for your own panel. Get the units and ranges from your lab's own method sheets, because ranges differ by analyser and population.
+
+## Step 2: raise the order
+
+Go to **Diagnostics, Lab & Radiology Orders** and click **New**. Fill in:
+
+- the **patient** and the **requesting physician**;
+- the **visit** or the **admission** the order belongs to;
+- the **type**, laboratory or radiology.
+
+Add a line per test. The price comes from the catalogue. When the order is saved, each line gets one result row per parameter of its test, ready for the technician.
+
+<Callout title="Link the visit on the order">The add-on has code for a Create Lab Order button on the appointment, but no button shows it in this version. Raise the order from the Diagnostics menu and pick the visit or admission on it, so the result stays tied to the encounter.</Callout>
+
+The order list shows the date, patient, requesting doctor, type, an **abnormal results** tick, the total and the status. Filter on the abnormal tick at the start of each shift to see which doctors need a call.
+
+<Shot src="/odoo-guides/odoo-hospital-lab-radiology/lab-orders.webp" alt="Lab and Radiology Orders list in Odoo with order reference, date, patient, requesting doctor, type, abnormal results tick, total and status" width={1440} height={331} caption="Every lab and radiology order, with the abnormal results tick in its own column." />
+
+## Step 3: collect the sample and start
+
+An order moves through four stages:
+
+1. **Draft**: tests ordered.
+2. **Sample Collected**: **Collect Sample** stamps the sample time.
+3. **In Progress**: **Start** hands it to the lab.
+4. **Completed**: results published.
+
+The sample time matters for tests that depend on it, such as fasting glucose, and it is the start of the turnaround clock you set on the test.
+
+## Step 4: enter the results
+
+Open a test line on the order and type each result. A **numeric** result is compared with the parameter's normal range and flagged:
+
+- **Low** below the normal minimum;
+- **High** above the normal maximum;
+- **Normal** in between.
+
+The order is ticked **Abnormal** when any line is out of range. Add findings per line in the remarks, and a **conclusion** for the whole order.
+
+<Shot src="/odoo-guides/odoo-hospital-lab-radiology/lab-order-results.webp" alt="Test results dialog on an Odoo lab order for a complete blood count with haemoglobin, white cell count and platelets, each with result, unit, reference range and a Normal flag, and a findings field" width={1440} height={716} caption="Results per parameter, checked against the reference range and flagged." />
+
+<Callout title="Text results are not flagged">A text result such as Positive or Reactive is always shown as Normal. The Abnormal flag value exists but nothing sets it for text. Write such findings in the line remarks and the conclusion, and tell the doctor directly.</Callout>
+
+## Step 5: publish, invoice and print
+
+**Publish Results** completes the order, stamps the result date and posts a note in the chatter. From then on the doctor sees the results on the order linked to the visit.
+
+**Create Invoice** raises an invoice with one line per test at its price, using the billing service's taxes. If the patient has insurance, a claim can then be raised against that invoice, as covered in the [insurance claims chapter](/odoo-guides/odoo-hospital-insurance-claims/).
+
+**Print, Lab Report** gives each test with its parameters, result, unit, reference range and flag, the conclusion, and a line for the doctor who verified it. The patient's MRN, age and gender, order date and result date are on the header.
+
+<Shot src="/odoo-guides/odoo-hospital-lab-radiology/lab-report.webp" alt="Printed laboratory report from Odoo with patient, MRN, age and gender, requesting doctor, order and result dates, a complete blood count table of parameters with result, unit, reference range and flag, a conclusion and a verified by signature line" width={1440} height={755} caption="The Lab Report: results, ranges and flags, the conclusion and who verified it." />
+
+**Cancel** and **Reset to Draft** are on the order header, for an order raised on the wrong patient or a test that was not done.
+
+## Radiology orders
+
+A radiology order follows the same steps with the type set to Radiology and a test whose sample type is None / Imaging. There are usually no numeric parameters. Write the radiologist's report in the findings and the conclusion, which print on the report.
+
+## Reporting
+
+**Reporting, Lab & Radiology** is a graph and pivot of orders by type, test and status, with the abnormal results. Use it to see which tests the clinic runs most, how many are still waiting, and how the workload is spread across the week. The Reporting menu shows only to the Hospital Administrator.
+
+## A lab shift, start to finish
+
+1. Doctors request tests; the technician raises the orders and links each visit.
+2. Samples are collected and stamped with Collect Sample.
+3. Batches are started and results typed as the analyser prints them.
+4. The technician reviews the flags, adds remarks and a conclusion, then publishes.
+5. Filter on Abnormal and call the requesting doctor for each one.
+6. The front desk invoices completed orders and prints the reports for patients.
+
+For the consultation that sends the patient to the lab, see [patients, appointments and OPD visits](/odoo-guides/odoo-patient-appointments-opd/).

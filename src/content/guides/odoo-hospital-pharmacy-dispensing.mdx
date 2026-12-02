@@ -1,0 +1,128 @@
+---
+title: "Hospital pharmacy in Odoo: medicines, dispensing against a prescription, batches, billing and vaccinations"
+metaTitle: "Odoo Hospital Pharmacy Dispensing"
+description: "Dispense medicines in Odoo 19 against a visit's prescription or as a counter sale, with batches, stock moves and an invoice, and record vaccination doses."
+targetQuery: "odoo pharmacy dispensing hospital"
+category: "Industry"
+summary: "How a clinic pharmacy works in Odoo 19 with the Hospital Management Ultimate add-on: medicines as stock products, dispensing from a prescription or at the counter, what it does to stock, invoicing, and the vaccination register."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-clinic-management"
+seriesOrder: 7
+modules:
+  - name: "Hospital Management Enterprise"
+    technical: "wt_hospital_management_enterprise"
+    note: "USD 200 add-on, needs Hospital Management and Inventory"
+  - name: "Hospital Management Ultimate"
+    technical: "wt_hospital_management_ultimate"
+    note: "USD 500 add-on, needs Enterprise; pharmacy dispensing and vaccinations"
+related: ["odoo-patient-appointments-opd", "odoo-clinic-management", "odoo-hospital-cashier-doctor-commission"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does Odoo have a pharmacy module for clinics?"
+    a: "Not as standard. With the Hospital Management Ultimate add-on, medicines are Odoo stock products with a Pharmacy tab, and a dispense takes them out of stock with a batch against a visit's prescription or as a walk-in sale, then raises an invoice."
+  - q: "Does dispensing check that the medicine is in stock?"
+    a: "No. A dispense can take a medicine below zero on hand. Count the pharmacy stock regularly and keep reordering rules on the fast movers so it does not happen in practice."
+  - q: "Can a dispense be reversed?"
+    a: "Cancelling a dispensed record does not put the stock back. Return the medicine in Inventory, and credit the invoice in Accounting if it was billed."
+  - q: "Can Odoo track vaccination doses?"
+    a: "Yes, with the Ultimate add-on. Each dose records the patient, vaccine, dose number, date given, next dose due, batch, who gave it and the site, against a vaccine list with the doses in its schedule."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To run a clinic pharmacy in Odoo, mark your medicines as stock products with a Pharmacy tab, then dispense them against the doctor's prescription on the visit, or as a counter sale, with a batch for each line, so stock goes down and an invoice is raised from the same record. Standard Odoo has products and stock but no dispensing. This chapter uses the Hospital Management Ultimate add-on on Odoo 19.
+
+In the core Hospital Management module a prescription line can name a product, but nothing leaves stock. The pharmacist reads the prescription, picks the medicine, and the bill is typed again at the cash desk. With dispensing, the prescription is pulled in, the batch is chosen, the stock moves and the bill follows.
+
+## Before you start
+
+- Install **Hospital Management Ultimate**. It needs Enterprise, which needs Inventory.
+- Medicines are normal Odoo products, so their price, cost, stock, reordering rules and lots are set up the usual way in Inventory.
+- If you want batches, switch on **Lots & Serial Numbers** in Inventory settings and set each medicine to track by lot.
+- The public clinic demo runs the core module only. These screens were taken on a copy with the add-on's sample data.
+
+## Step 1: mark products as medicines
+
+**Pharmacy, Medicines** opens the products ticked **Is a Medicine**. The product form gains a **Pharmacy** tab with:
+
+- the **generic name** and **strength**;
+- the **dose form**: Tablet, Capsule, Syrup, Injection, Drops, Ointment / Cream, Inhaler or Other;
+- a **Controlled Drug** tick;
+- the **ATC code**.
+
+Price and stock are the product's own, so the sale price you set is the price on the dispense.
+
+<Shot src="/odoo-guides/odoo-hospital-pharmacy-dispensing/medicine-product.webp" alt="Medicine product in Odoo with the Pharmacy tab showing is a medicine ticked, generic name, strength, dosage form capsule, controlled drug tick and ATC code, and the on hand quantity in the smart buttons" width={1440} height={509} caption="A medicine: an ordinary Odoo product with a Pharmacy tab." />
+
+Fill the generic name on every product. Doctors prescribe by generic name, and the pharmacist needs to find every brand that matches.
+
+## Step 2: make up the dispense
+
+Go to **Pharmacy, Dispensing** and click **New**. Choose the type:
+
+- **Against Prescription**: for a patient seen by a doctor. Pick the patient, the prescriber, and the **visit** or **admission**. Choosing the visit brings in every prescription line that names a product.
+- **Walk-in / Counter Sale**: for over-the-counter sales without a visit.
+
+Each line has the medicine, a **batch**, the quantity and the unit price, which is the product's sale price. Adjust quantities to what you actually hand over, for example a full pack instead of the exact tablet count.
+
+<Shot src="/odoo-guides/odoo-hospital-pharmacy-dispensing/dispense-draft.webp" alt="Draft pharmacy dispense in Odoo against a prescription, with patient, prescriber, visit, date and medicine lines with batch, quantity, unit price and subtotal" width={1440} height={682} caption="A dispense against a prescription, with the medicines pulled in from the visit." />
+
+The prescription lines only come through if the doctor picked a product on them. A prescription typed as free text stays on the visit for reading; add the medicine on the dispense by hand.
+
+## Step 3: dispense and invoice
+
+**Dispense** moves each medicine out of the company's main warehouse stock to the customer location, with the batch chosen, and links the stock move to the line. **Create Invoice** raises one invoice for all the lines; **View Invoice** opens it.
+
+<Shot src="/odoo-guides/odoo-hospital-pharmacy-dispensing/dispense-done.webp" alt="Dispensed pharmacy record in Odoo against a prescription, with patient, prescriber, date, the linked draft invoice, two medicine lines with quantity, unit price and subtotal, and the chatter noting medicines dispensed" width={1440} height={682} caption="Dispensed: the stock has moved and the invoice is raised from the same record." />
+
+<Callout title="Dispensing does not check stock">A dispense can take a medicine below zero on hand. It does not refuse or warn. Count the pharmacy stock on a schedule, set reordering rules on the fast movers, and look for negative quantities in Inventory each week.</Callout>
+
+**Cancel** and **Reset to Draft** are on the header. Cancelling a dispensed record does **not** reverse it: return the stock in Inventory and credit the invoice in Accounting if it was billed.
+
+### Controlled drugs
+
+The Controlled Drug tick marks the product. Use it to filter the medicines list and the stock moves for your register. The register itself, with witness signatures and running balances, is not built into this version, so keep it the way your regulator requires and reconcile it against the stock moves in Odoo.
+
+## Step 4: take payment
+
+The patient pays at the pharmacy counter or the cash desk. With Ultimate, a **cashier session** records each payment against its invoice and counts the drawer at the end of the shift, as covered in [cashier sessions and doctor commission](/odoo-guides/odoo-hospital-cashier-doctor-commission/). If the medicine is covered by insurance, raise the claim against the dispense invoice.
+
+## Keeping pharmacy stock right
+
+Because medicines are ordinary Odoo products, the standard Inventory tools do the stock work:
+
+- **Reordering rules** on each fast-moving medicine raise a purchase request when stock falls below the minimum you set.
+- **Lots** give each delivery a batch number, which is what you pick on the dispense line. Odoo can also hold an expiry date on each lot if you switch expiry dates on in Inventory settings.
+- **Physical inventory** counts let you correct on-hand quantities, and any negative quantity left by a dispense shows up there.
+
+Do a short count of controlled and high-value items every week and a full count each month. Dispensing in this module trusts the shelf, so the shelf has to be right.
+
+## The vaccination register
+
+Ultimate also keeps a register of vaccine doses.
+
+**Configuration, Vaccines** holds each vaccine with its code, the **doses in the schedule**, the stock item and notes.
+
+**Pharmacy, Vaccinations** records each dose:
+
+- the patient and the vaccine;
+- the **dose number** and the **date given**;
+- the **next dose due**;
+- the **batch**, who gave it, and the site of injection.
+
+<Shot src="/odoo-guides/odoo-hospital-pharmacy-dispensing/vaccination-dose.webp" alt="Vaccination record in Odoo with patient, vaccine, dose number, date given, next dose due, batch, given by and injection site" width={1440} height={413} caption="One vaccination dose with its batch and the next due date." />
+
+Filter the vaccinations list on next dose due in the coming week to call patients back. The batch on each dose answers the question that matters if a batch is ever recalled: who received it.
+
+## A day at the pharmacy counter
+
+1. Prescriptions arrive from the OPD; open Pharmacy, Dispensing, New, and pick the visit.
+2. Check each line, choose the batch, adjust quantities to the pack sizes handed over.
+3. Dispense, then Create Invoice.
+4. Walk-in customers get a Walk-in / Counter Sale dispense.
+5. Vaccines given in the clinic are recorded on the vaccination register with their batch.
+6. At closing, check Inventory for negative on-hand quantities and count anything that looks wrong.
+
+The consultation that produces the prescription is covered in [patients, appointments and OPD visits](/odoo-guides/odoo-patient-appointments-opd/). For an overview of all three hospital modules, see the [clinic management guide](/odoo-guides/odoo-clinic-management/).

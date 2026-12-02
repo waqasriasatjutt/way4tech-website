@@ -1,0 +1,127 @@
+---
+title: "Operation theatre and surgery scheduling in Odoo: theatres, surgical team, notes and consumables"
+metaTitle: "Odoo Operation Theatre and Surgery"
+description: "Schedule surgeries in Odoo 19: theatres with live status, the lead surgeon, team and anaesthetist, pre-op and post-op notes, consumables and billing."
+targetQuery: "odoo operation theatre surgery scheduling"
+category: "Industry"
+summary: "How a hospital sets up its operation theatres in Odoo 19, plans and schedules each surgery with its team, records the notes and consumables, and bills the operation on the patient's admission."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-clinic-management"
+seriesOrder: 6
+modules:
+  - name: "Hospital Management"
+    technical: "wt_hospital_management"
+    note: "USD 10, Odoo 19 Community; admissions and billing"
+  - name: "Hospital Management Enterprise"
+    technical: "wt_hospital_management_enterprise"
+    note: "USD 200 add-on, needs Hospital Management and Inventory; theatres and surgeries"
+related: ["odoo-hospital-ipd-bed-management", "odoo-hospital-insurance-claims", "odoo-clinic-management"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does Odoo have an operation theatre module?"
+    a: "Not as standard. The Hospital Management Enterprise add-on adds operation theatres with a status, and surgeries with the patient, admission, procedure, lead surgeon, team, anaesthetist, anaesthesia type, theatre, schedule, notes and consumables."
+  - q: "Does the theatre status change by itself?"
+    a: "Yes. Starting a surgery sets its theatre to In Use, and completing it sets the theatre to Cleaning. Cancelling a surgery that was in progress frees the theatre."
+  - q: "Are surgical consumables taken out of stock?"
+    a: "No. The Consumables tab is a record of what was used. It does not move stock or reach the invoice. Bill consumables and the theatre fee as service lines on the patient's admission."
+  - q: "Can surgery be billed in Odoo?"
+    a: "Yes, through the admission. Add the operation, theatre time and consumables as services on the admission, and Create Invoice puts them on the bill with the room and board."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To schedule surgery in Odoo, set up each operation theatre once, then create a surgery per operation with the patient, the procedure, the lead surgeon, the team, the anaesthetist and the theatre, and move it from planned to completed so the theatre status follows. Standard Odoo has no theatre or surgery record. This chapter uses the Hospital Management Enterprise add-on on Odoo 19, on top of the admissions covered in the [IPD and bed management chapter](/odoo-guides/odoo-hospital-ipd-bed-management/).
+
+In many small hospitals the theatre list is a whiteboard outside the theatre and a book at the nurses' station. Which theatre is free, who is on the team, what was used and what was written after the operation all sit on paper. That is fine until two lists are booked into the same slot or an anaesthetist asks for last week's notes.
+
+## Before you start
+
+- Install **Hospital Management Enterprise**. It needs the core module and Inventory.
+- Set up physicians first under **Configuration, Physicians**: surgeons, assistants and anaesthetists are all physicians.
+- The patient should be admitted, because surgery is billed on the admission. Admissions, beds and the admission invoice are in the [IPD chapter](/odoo-guides/odoo-hospital-ipd-bed-management/).
+- The public clinic demo runs the core module only. These screens were taken on a copy with the add-on's sample data.
+
+## Step 1: set up the operation theatres
+
+Go to **Configuration, Operation Theatres**. Each theatre has:
+
+- a **name** and **code**;
+- a **location**, which is a ward;
+- a **status**: Available, In Use, Cleaning or Maintenance;
+- notes, for equipment or restrictions.
+
+<Shot src="/odoo-guides/odoo-hospital-operation-theatre-surgery/operation-theatres.webp" alt="Operation Theatres list in Odoo Hospital Management with theatre name, code, ward location and status such as available or cleaning" width={1440} height={324} caption="The theatres and their status, which changes as surgeries start and finish." />
+
+The status changes by itself as surgeries start and finish. Set **Maintenance** by hand when a theatre is closed for servicing, and back to **Available** when housekeeping has finished cleaning after a case.
+
+## Step 2: plan the surgery
+
+Go to **Surgery, Surgeries**. It opens on a calendar by scheduled time and lead surgeon, with a list view next to it. Click **New** and fill in:
+
+- the **patient** and the **admission**;
+- the **procedure**;
+- the **lead surgeon** and the **surgical team**;
+- the **anaesthetist** and the **anaesthesia type**: General, Regional, Local, Spinal or Sedation;
+- the **theatre**, the **scheduled** date and time, and the **estimated duration** in hours.
+
+A new surgery starts as **Planned**. That is the stage for an operation agreed with the patient but not yet given a slot.
+
+If the patient is insured, raise the insurer's pre-authorisation now, before the date is fixed. The steps are in the [insurance claims chapter](/odoo-guides/odoo-hospital-insurance-claims/).
+
+## Step 3: schedule, start and complete
+
+A surgery moves through four stages:
+
+1. **Planned**: booked.
+2. **Scheduled**: **Schedule** needs a theatre set on the surgery.
+3. **In Progress**: **Start** stamps the actual start and sets the theatre to **In Use**.
+4. **Completed**: **Complete** stamps the actual end, sets the theatre to **Cleaning** and posts a note in the chatter.
+
+<Shot src="/odoo-guides/odoo-hospital-operation-theatre-surgery/surgery-form.webp" alt="Scheduled surgery in Odoo for a laparoscopic appendectomy with patient, procedure, lead surgeon, anaesthetist, general anaesthesia, theatre, scheduled time, estimated duration, admission, surgical team and a notes tab with pre-op, operative and post-op notes" width={1440} height={810} caption="A scheduled surgery: the team, the theatre and the slot, with the Start button ready." />
+
+The actual start and end times give you real theatre time per case, which you can compare with the estimated duration in the surgeries pivot.
+
+**Cancel** frees a theatre that was in use. **Reset to Draft** returns the surgery to Planned, for a case that was postponed.
+
+<Callout title="Check the calendar before you schedule">Open the calendar, or the list filtered on the theatre and the day, before giving a slot. Seeing the day's cases on screen is how the theatre coordinator avoids booking two cases into the same theatre at the same time.</Callout>
+
+## Step 4: write the notes
+
+The **Notes** tab has three fields:
+
+- **Pre-op Notes**: the pre-operative assessment, consent, fasting, allergies checked.
+- **Operative Notes**: what was done, findings, complications.
+- **Post-op Notes**: instructions for the ward.
+
+Write them on the surgery, not on paper, so the ward team and the next surgeon can read them from the admission.
+
+## Step 5: record the consumables
+
+The **Consumables** tab lists the items used: product, description, quantity and a note. Implants, sutures, staplers and anything with a lot number belong here, so there is a record of what went into which patient.
+
+<Shot src="/odoo-guides/odoo-hospital-operation-theatre-surgery/surgery-consumables.webp" alt="Consumables tab on an Odoo surgery listing the products used with description, quantity and a note" width={1440} height={870} caption="Consumables used in the operation, recorded against the surgery." />
+
+<Callout title="Consumables do not move stock or reach the bill">The Consumables tab is a record of use only. It does not take items out of Inventory and does not go onto an invoice. Bill the operation, theatre time and chargeable consumables as service lines on the admission, and adjust stock in Inventory.</Callout>
+
+## Step 6: bill the operation
+
+Surgery is billed through the admission. On the admission's **Services** tab, add a line per service given: the procedure fee, theatre time, anaesthesia, and chargeable consumables, each with date, quantity and unit price. Set these up first as services under **Configuration, Services & Charges** so prices come in by themselves.
+
+**Create Invoice** on the admission then raises one draft invoice with a Room & Board line for the days in the bed and one line per service with its taxes. If the patient is insured, raise the claim against that invoice.
+
+## Reporting on surgery
+
+**Reporting, Surgeries** is a pivot and graph of operations by surgeon, theatre and status. Use it to see each surgeon's case load, how busy each theatre is, and how many cases were cancelled. The Reporting menu shows only to the Hospital Administrator.
+
+## A theatre day
+
+1. The evening before: the coordinator checks the calendar and schedules each planned case into a theatre.
+2. Morning: pre-op notes written on each surgery; theatres set to Available.
+3. At knife to skin: Start. The theatre shows In Use.
+4. At the end: operative notes and consumables entered, then Complete. The theatre shows Cleaning.
+5. After cleaning: set the theatre back to Available.
+6. Billing adds the operation services to the admission before discharge.
+
+For how a hospital suite fits together, see the [clinic and hospital management guide](/odoo-guides/odoo-clinic-management/).

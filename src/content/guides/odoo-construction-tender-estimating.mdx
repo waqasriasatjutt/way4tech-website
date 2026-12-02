@@ -1,0 +1,144 @@
+---
+title: "Tender management and estimating in Odoo for contractors: pipeline, go or no-go, bid bonds and award"
+metaTitle: "Odoo Construction Tender Management"
+description: "Run construction tenders in Odoo 19: a pipeline by stage, estimate bills with markup, go or no-go scoring, bid bonds, competitors and a one-click award."
+targetQuery: "odoo construction tender management"
+category: "Industry"
+summary: "How a contractor tracks every tender from first sight to award in Odoo 19, prices it from an estimate bill, scores the go or no-go, and turns a win into the job without retyping."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-construction-management"
+seriesOrder: 4
+modules:
+  - name: "Construction Management"
+    technical: "wt_construction_management"
+    note: "USD 10, Odoo 19 Community, needs Project, Employees and Invoicing"
+  - name: "Construction Management Enterprise"
+    technical: "wt_construction_management_enterprise"
+    note: "USD 349 add-on, needs the base module; tenders sit in its Commercial app"
+demo:
+  url: "https://construction.way4tech.com/"
+  label: "Construction Management demo"
+related: ["odoo-construction-management", "odoo-construction-boq-phases", "odoo-construction-ra-bill-job-costing"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does standard Odoo have tender management for contractors?"
+    a: "No. Odoo CRM tracks opportunities and Sales makes quotations, but there is no tender register with a submission deadline, estimate bill, markup, go or no-go checklist, bid bond or competitor record. Those come from the Construction Management Enterprise add-on, which links its tenders to CRM opportunities."
+  - q: "How is the tender value worked out?"
+    a: "The estimated cost comes from the estimate bill. Markup % is the uplift you want on cost, and Apply Markup writes each estimate line's sell rate from its cost rate plus that markup. The tender value is the priced bill, and Margin % shows the margin as a share of that value, which is always a smaller number than the markup."
+  - q: "What happens to the estimate when a tender is won?"
+    a: "The Award button creates the project, copies the estimate bill across as the job's contract bill, and can raise the contract with advance, retention, defects period and payment terms in the same step. Nothing is typed twice."
+  - q: "Can an estimator award a tender?"
+    a: "No. The Estimator role covers tenders, the go or no-go checklist, competitor bids, estimates and rate build-ups, and can mark a tender lost. Awarding stays with the Commercial Manager role."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To manage construction tenders in Odoo you need one record per tender that holds the deadline, the priced estimate, the go or no-go decision, the bid bond and the result, and you need a win to become the job without anyone typing the bill again. Standard Odoo 19 has CRM and Sales but no tender record, so this chapter uses the Tenders menu of the [Construction Management](/odoo-guides/odoo-construction-management/) Enterprise add-on.
+
+Most estimating offices run tenders from a shared folder and a spreadsheet of deadlines. The folder holds the priced bill, the spreadsheet holds the dates, and the bid bond sits with the bank until somebody notices it expired while the client was still deciding. Win rates by competitor are a feeling, not a figure. Putting the tender in Odoo fixes all four at once, because every one of those facts lives on the same record.
+
+## Before you start
+
+Tenders are part of the **Commercial** app that the Enterprise add-on installs next to the Construction app. Two roles work in it:
+
+- **Estimator**: tenders, the go or no-go checklist, competitor bids, estimates and rate build-ups. An estimator can mark a tender lost, but cannot award it.
+- **Commercial Manager**: owns the money chain and awards tenders.
+
+Two libraries are worth setting first under **Commercial, Configuration**: **Tender Stages** and the list of **loss reasons**. Stages are rows, each flagged as folded, bid submitted, won or lost. If your office has a "Site Visit" step between prequalification and estimating, add it as a row. No release or developer is needed.
+
+## From opportunity to job in five steps
+
+The route a tender takes is always the same:
+
+1. **Opportunity**: the lead sits in CRM, and **Create Tender** opens the tender for it.
+2. **Qualify**: go or no-go, and a bid bond if the client wants one.
+3. **Price**: the estimate bill, its cost and the markup.
+4. **Quote**: a client quotation in Sales from the priced estimate.
+5. **Award**: the project, the contract and the bill, created in one step.
+
+## Step 1: open the tender from CRM
+
+Go to **Commercial, Tenders, Opportunities**. This is the standard Odoo CRM pipeline. Open the opportunity and press **Create Tender**. One tender is created for it. Pressing the button again reopens the same tender instead of making a second, so nobody ends up pricing a duplicate.
+
+You can also create a tender straight from **Commercial, Tenders, Pipeline** when there was never a CRM lead, for example a public tender found on a portal.
+
+<Shot src="/odoo-guides/odoo-construction-tender-estimating/tender-pipeline.webp" alt="Tender Pipeline kanban in the Odoo Commercial app with identified, prequalification, estimating and submitted columns, each card showing the project title, client, tender value, submission deadline, work type and a bond held tag" width={1440} height={583} caption="The tender pipeline: one card per bid, with the deadline in colour as it gets close." />
+
+The kanban card shows the client, the deadline, the tender value and the estimator, so the Monday meeting can be run from this screen.
+
+## Step 2: fill in the tender
+
+The tender form holds:
+
+- **Client side**: our reference, the project title, the client and the client's own reference, the site location and the work type.
+- **Bid side**: the estimator, the submission deadline with the days left counted for you, and the prequalification status.
+- **Commercial terms**, on the Award Terms tab: advance %, retention %, defects period, payment terms and billing basis. These are carried into the contract if you win.
+
+The **Estimating** tab holds the money. Pick the **Estimate Bill**, and the estimated cost is read from it. Type a **Markup %** and the tender value and margin follow. A probability % turns the tender value into an **expected value**, which is what the pipeline totals use. A tender worth 2.38 million at 45 per cent probability counts as about 1.07 million in the pipeline, not 2.38 million.
+
+<Shot src="/odoo-guides/odoo-construction-tender-estimating/tender-form.webp" alt="Awarded tender form in Odoo for a medical annex with client, client reference, site location and work type, estimator, submission deadline and approved prequalification, and an estimating tab with estimate bill, estimated cost, markup 22 per cent, tender value, margin and pipeline weighting" width={1440} height={860} caption="An awarded tender: estimated cost, markup and tender value on the Estimating tab, and the award logged in the chatter." />
+
+### Pricing the estimate bill
+
+The estimate bill is a normal Enterprise bill of quantities, with sections, cost rates and sell rates. Two tools speed it up:
+
+- **Apply Markup** on the tender sets every estimate line's sell rate from its cost rate plus the markup, so you price at cost and let the tender set the selling side.
+- The **Rate Library** under **Construction, Configuration** builds a rate from labour by trade, plant, materials with wastage, subcontract and other costs for an output per cycle. Net cost per unit, overhead and margin give the sell rate, and **Apply to Bill Lines** pushes it onto every line that quotes it. A rate with its build-up attached is a rate the estimator can defend at a tender review.
+
+If the client sent the bill as a spreadsheet, **Import from Excel** on a draft bill reads it in. The setup of bills and phases is covered in the [bill of quantities chapter](/odoo-guides/odoo-construction-boq-phases/).
+
+## Step 3: go or no-go, bid bond and competitors
+
+Three tabs on the tender decide whether to bid at all and record what happened.
+
+**Go / No-Go** is a checklist of weighted questions, each answered yes, no or not applicable. The score is the weighted share answered yes. When the answer is go, **Request Sign-Off** sends the decision through the approval chain before the price leaves the building.
+
+**Bid Bond** records the amount, the percentage, the bank, the bond number, and the issue and expiry dates. The tender warns when the bond is about to expire. **Commercial, Tenders, Bid Bonds** lists every tender whose bond is still live, nearest expiry first, so nobody has to remember which bank guarantee runs out next week.
+
+**Competitors** records who else bid, their price, their rank and who won. Fill it in when the result comes out, even for tenders you lose. That is the data behind the next screen.
+
+<Shot src="/odoo-guides/odoo-construction-tender-estimating/competitor-analysis.webp" alt="Competitor Analysis pivot in Odoo listing competing construction firms with the number of bids against us, wins and how far their prices sat from ours" width={1440} height={568} caption="Competitor Analysis: how often each firm bids against you, how often it wins, and how far its prices sit from yours." />
+
+**Commercial, Tenders, Competitor Analysis** is a pivot of every competitor bid. After a year it shows which firms you never beat on price and which ones win on something else.
+
+## Step 4: send the client quotation
+
+When the client wants a formal quotation, press **Create Client Quotation** on the tender. It turns the priced estimate into a normal Odoo quotation in Sales, with either one line per bill section or one line per bill item. You set a validity date, and you can write the advance, retention and payment terms into the quotation note.
+
+<Shot src="/odoo-guides/odoo-construction-tender-estimating/client-quotation.webp" alt="Odoo Sales quotation created from a construction tender, with one line per bill section and the mobilisation advance, retention, payment terms and defects period written into the note" width={1440} height={872} caption="The client quotation is a standard Odoo quotation built from the estimate bill." />
+
+Confirming that quotation in Sales is one of the two ways to award the tender. The other is the Award button.
+
+## Step 5: award or lose
+
+**Award** opens a dialog with the client, the project name, the contract value and the date of possession, and two options:
+
+- apply a **project template**, so the new job starts with your standard phases and settings;
+- raise a **contract**, with advance %, retention %, defects period and payment terms taken from the tender.
+
+One click then creates the project, copies the estimate bill across as the job's contract bill, and raises the contract. The tender is stamped as awarded and the chatter records what was created. From here the job runs through the [RA bill and job costing chapter](/odoo-guides/odoo-construction-ra-bill-job-costing/): measurement, valuations and certificates against the bill you priced.
+
+**Mark Lost** records the outcome (lost to a competitor or withdrawn), a loss reason from the configured list, and a note. Write the note on the day. Six months later nobody remembers why the bid failed.
+
+<Callout title="Keep the estimate bill as the tender priced it">The award copies the estimate bill to the job, so whatever is on the estimate when you press Award becomes the contract bill. Settle post-tender clarifications on the estimate first, then award.</Callout>
+
+## The tender print and dashboard
+
+**Print, Tender Submission Summary** on the tender gives the bid as it went out: client and references, deadline, work type, estimator, and a priced bill summary by section adding up to the tender value, with lines for who prepared it and the date. File it with the submission.
+
+<Shot src="/odoo-guides/odoo-construction-tender-estimating/tender-print.webp" alt="Printed Tender Submission Summary from Odoo with client, client reference, site location, estimator, our reference, submission deadline, work type, and a priced bill summary by section totalling the tender value" width={1100} height={531} caption="The Tender Submission Summary: the priced bill by section, as it went to the client." />
+
+**Dashboards, Tender / Estimating** in the Construction app shows the pipeline by stage, value and expected value, the win rate, deadlines falling this week and bonds about to expire. Every tile opens the records behind it.
+
+## A tender week in the estimating office
+
+1. Monday: open the pipeline, sort by deadline and check the Bid Bonds list.
+2. For each new lead, Create Tender from CRM and answer the go or no-go questions.
+3. Price the estimate bill at cost, apply rates from the library, then Apply Markup.
+4. Request sign-off on the go decision and the final price.
+5. Submit, move the tender to Submitted and print the submission summary.
+6. When the result comes in, record the competitors and either award or mark lost with a reason.
+
+For what happens to costs once the job is live, see [material requisitions and site costs](/odoo-guides/odoo-construction-material-requisition-labour/). To try the pipeline yourself, open **Commercial, Tenders, Pipeline** on the [demo](https://construction.way4tech.com/).

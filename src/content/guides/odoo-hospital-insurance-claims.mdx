@@ -1,0 +1,146 @@
+---
+title: "Medical insurance claims in Odoo: patient policies, co-pay, pre-authorisation and claim export"
+metaTitle: "Odoo Medical Insurance Claims"
+description: "Handle patient insurance in Odoo 19: policies, claims split between insurer and patient, co-pay, pre-authorisation, tariffs and a CSV claim export."
+targetQuery: "odoo medical insurance claims clinic"
+category: "Industry"
+summary: "How a clinic or hospital records insurers and patient policies in Odoo 19, raises a claim from an invoice, works out what the insurer and the patient pay, gets approval before treatment and exports claims in a batch."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-clinic-management"
+seriesOrder: 5
+modules:
+  - name: "Hospital Management Enterprise"
+    technical: "wt_hospital_management_enterprise"
+    note: "USD 200 add-on; insurers, policies and claims"
+  - name: "Hospital Management Ultimate"
+    technical: "wt_hospital_management_ultimate"
+    note: "USD 500 add-on; co-pay, pre-authorisation, tariffs, care packages, batch export"
+related: ["odoo-clinic-management", "odoo-patient-appointments-opd", "odoo-hospital-cashier-doctor-commission"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Can Odoo handle medical insurance claims?"
+    a: "Not as standard. With the Hospital Management Enterprise add-on, a claim is raised against a patient invoice and a policy, works out the insurer's share and the patient's share, and follows the insurer's answer through submitted, approved, partly approved, rejected and paid."
+  - q: "How is the claimed amount worked out?"
+    a: "The invoice amount times the policy's coverage percent, capped at the coverage ceiling. With the Ultimate add-on, the fixed co-pay and the co-pay percent of that covered amount are then taken off. The patient pays the invoice less the claim."
+  - q: "Does marking a claim paid post the payment?"
+    a: "No. The claim is a record of what is owed. Marking it paid stamps the settlement date only. Register the insurer's payment on the invoice in Accounting so the invoice shows as paid."
+  - q: "Do insurer tariffs reprice the invoice?"
+    a: "Not in this version. Insurer tariffs and care packages are reference lists of contracted prices. Price the invoice lines to match them by hand."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To handle medical insurance claims in Odoo, record each insurer and each patient's policy once, then raise a claim against the patient's invoice so Odoo splits the bill into what the insurer pays and what the patient pays, and follow the insurer's answer to payment. Standard Odoo has no insurance claims. This chapter uses the Hospital Management Enterprise add-on for policies and claims, and the Ultimate add-on for co-pay, pre-authorisation, tariffs and batch export, on Odoo 19.
+
+The front desk usually works out the patient's share on a calculator, writes the claim on the insurer's form, and keeps a spreadsheet of what is still outstanding. Three months later nobody knows which claims were partly paid and which were never sent. Putting the claim on the invoice, with its own status, ends that.
+
+## Before you start
+
+- **Enterprise** gives insurers, patient policies and claims. **Ultimate** adds co-pay on the policy, pre-authorisations, insurer tariffs, care packages and the batch claim export.
+- The public clinic demo runs the core module only. The screens here were taken on a copy with the add-ons' sample data.
+- Invoices come from the visit or the admission, as covered in the [OPD visits chapter](/odoo-guides/odoo-patient-appointments-opd/). A claim always starts from an invoice.
+
+## Step 1: set up the insurer
+
+Go to **Configuration, Insurers**. Each insurer has a name and code, a **Third-Party Administrator** tick for a TPA that handles claims on behalf of several insurers, contact details, a **default coverage** percent, and the coverage rules written in notes. The **Policies** button lists the patients it covers.
+
+## Step 2: record the patient's policy
+
+Go to **Insurance, Patient Policies** and create one per patient per insurer:
+
+- the **policy number**, the patient and the insurer. The coverage percent fills from the insurer's default;
+- the **coverage percent** and the **coverage ceiling**;
+- **valid from** and **valid to**. **Currently Valid** is worked out from today's date, so an expired policy shows at a glance.
+
+With Ultimate, the policy also carries **Co-pay (%)** and **Fixed Co-pay**.
+
+<Shot src="/odoo-guides/odoo-hospital-insurance-claims/patient-policy.webp" alt="Patient insurance policy in Odoo with policy number, patient, insurer, coverage 80 per cent, coverage ceiling, co-pay percent, fixed co-pay, valid from and valid to dates and a currently valid tick" width={1440} height={536} caption="A patient policy: coverage, ceiling, co-pay and the validity dates." />
+
+Check Currently Valid at registration. A claim against an expired policy will be rejected, and the patient should know their share before treatment, not after.
+
+## Step 3: raise the claim from the invoice
+
+Go to **Insurance, Claims** and click **New**.
+
+1. Choose the **invoice**. The amount and the patient fill in.
+2. Choose the **policy**. The insurer and the coverage follow.
+3. Odoo works out the **Claimed Amount** and the **Patient Payable**.
+
+<Shot src="/odoo-guides/odoo-hospital-insurance-claims/claim-draft.webp" alt="Draft insurance claim in Odoo with patient, policy, insurer and invoice selected, invoice amount 100, coverage 80 per cent, claimed amount 72 after a 10 per cent co-pay and patient payable 28" width={1440} height={481} caption="A draft claim on a 10 per cent co-pay policy: 80 covered, 72 claimed, 28 for the patient." />
+
+### How the split is calculated
+
+Without Ultimate, the claimed amount is the invoice amount times the coverage percent, capped at the coverage ceiling. The patient pays the rest.
+
+With Ultimate, the covered amount is then reduced by the fixed co-pay plus the co-pay percent of it. The insurer is claimed what is left, and the patient pays the invoice less the claim.
+
+| Example | Figure |
+|---|---|
+| Invoice | 1,000.00 |
+| Coverage 80 per cent, ceiling 50,000 | 800.00 covered |
+| Co-pay 10 per cent of 800, fixed co-pay 0 | 80.00 |
+| Claimed from the insurer | 720.00 |
+| Patient payable | 280.00 |
+
+<Shot src="/odoo-guides/odoo-hospital-insurance-claims/claim-copay.webp" alt="Approved insurance claim in Odoo with patient, policy, insurer and invoice, invoice amount, coverage 70 per cent, claimed amount and patient payable after co-pay, and the approved amount, with the Mark Paid button" width={1440} height={546} caption="A claim with the co-pay taken off the covered amount, approved and waiting to be paid." />
+
+## Step 4: submit and record the insurer's answer
+
+**Submit** stamps the submission date and posts a note naming the insurer. When the insurer replies:
+
+- type the **Approved Amount** and click **Approve**. An amount lower than claimed makes the claim **Partially Approved**; leaving it empty approves the full claim;
+- or click **Reject** and record the reason;
+- when the money arrives, **Mark Paid** stamps the settlement date.
+
+**Reset to Draft** is there to correct a claim.
+
+<Callout title="Mark Paid does not post a payment">The claim is a record of what is owed. Marking it paid stamps the settlement date only. Register the insurer's payment on the invoice in Accounting too, or the invoice stays open and your receivables are overstated.</Callout>
+
+**Reporting, Claims** is a graph and pivot of claimed, approved and paid amounts by insurer. Read it monthly to see which insurer approves least and pays slowest.
+
+## Pre-authorisation before treatment
+
+For planned admissions and surgery, many insurers want approval first. With Ultimate, go to **Billing & Revenue, Pre-Authorizations** and create a request:
+
+- the patient and the policy;
+- the procedure or reason, and the admission or surgery it is for;
+- the **estimated amount**.
+
+**Submit** sends it. When the insurer answers, **Approve** with the approval reference and the valid-to date, or **Reject**. A claim can then name its pre-authorisation, so the approval reference travels with the bill.
+
+<Shot src="/odoo-guides/odoo-hospital-insurance-claims/pre-authorisation.webp" alt="Submitted insurance pre-authorisation in Odoo for a laparoscopic appendectomy, with patient, policy, insurer, admission and surgery fields, estimated amount and requested date, approval valid to and approval reference still empty, and Approve and Reject buttons" width={1440} height={556} caption="A pre-authorisation waiting for the insurer: Approve records the reference and the valid-to date." />
+
+## Insurer tariffs and care packages
+
+Two reference lists sit under **Configuration**:
+
+- **Insurer Tariffs**: the contracted price and co-pay per insurer per service.
+- **Care Packages**: a package price against its component services, with the total of the components beside it so the discount is visible. A claim can name its care package.
+
+<Callout title="Tariffs are a reference, not a price list">In this version an invoice is not repriced from the insurer tariff or the care package. Keep the tariff list as the agreed price sheet, and price the invoice lines to match it by hand.</Callout>
+
+## Export claims in a batch
+
+Many insurers and TPAs take claims as a file. Go to **Billing & Revenue, Batch Claim Export**:
+
+1. Pick the insurer and the date range.
+2. **Load Matching Claims** brings in draft and submitted claims created in that range.
+3. **Export & Submit** downloads a CSV with claim, patient, insurer, policy, invoice amount, claimed, co-pay, patient payable and status, and marks the draft claims as Submitted.
+
+<Shot src="/odoo-guides/odoo-hospital-insurance-claims/batch-claim-export.webp" alt="Batch Claim Export dialog in Odoo with insurer, from and to dates, a Load Matching Claims button, a claims table with patient, insurer, invoice amount, claimed amount, patient payable and status, and an Export and Submit button" width={1440} height={738} caption="Batch Claim Export: one CSV per insurer per period." />
+
+Check the CSV columns against what your insurer asks for before the first run. If their format differs, the file is a starting point that your billing team adjusts.
+
+## A month of claims
+
+1. At registration, check the policy is currently valid and tell the patient their share.
+2. For planned procedures, raise the pre-authorisation before admission.
+3. After each invoice, raise the claim from it.
+4. Weekly, export claims per insurer and send them.
+5. Record approvals and rejections as replies arrive.
+6. When payments land, register them on the invoices and Mark Paid.
+7. At month end, read Reporting, Claims by insurer.
+
+The patient's share is usually paid at the cash desk; see [cashier sessions and doctor commission](/odoo-guides/odoo-hospital-cashier-doctor-commission/). The [clinic management guide](/odoo-guides/odoo-clinic-management/) compares all three hospital modules.

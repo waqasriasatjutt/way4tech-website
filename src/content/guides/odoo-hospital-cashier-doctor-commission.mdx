@@ -1,0 +1,132 @@
+---
+title: "Hospital cash desk and doctor commission in Odoo: cashier sessions, cash-up and commission statements"
+metaTitle: "Odoo Hospital Cashier and Doctor Commission"
+description: "Run the hospital cash desk in Odoo 19 with an opening float, payments by method and a counted cash-up, and set doctor commission rules with statements."
+targetQuery: "odoo hospital cashier doctor commission"
+category: "Industry"
+summary: "How a clinic's cash desk opens and closes a session in Odoo 19, records each payment and counts the drawer, and how doctor commission rules, lines and statements work in the Hospital Management Ultimate add-on, including what to check before relying on it."
+published: 2026-12-02
+updated: 2026-12-02
+series: "odoo-clinic-management"
+seriesOrder: 9
+modules:
+  - name: "Hospital Management"
+    technical: "wt_hospital_management"
+    note: "USD 10, Odoo 19 Community; invoices from visits and admissions"
+  - name: "Hospital Management Ultimate"
+    technical: "wt_hospital_management_ultimate"
+    note: "USD 500 add-on, needs Enterprise; cashier sessions and doctor commission"
+related: ["odoo-hospital-insurance-claims", "odoo-patient-appointments-opd", "odoo-clinic-management"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does a cashier session post payments to the invoices?"
+    a: "No. Cashier lines are the cash desk's record of what was taken. Register each payment on its invoice in Accounting as well, so the invoice shows as paid."
+  - q: "How is the cash difference worked out?"
+    a: "Expected cash in drawer is the opening float plus the cash payments taken. The difference is the counted cash less the expected cash, so a positive figure means more cash than expected and a negative figure means cash is short."
+  - q: "How is doctor commission calculated?"
+    a: "A commission line is worked out for a customer invoice raised from a visit or admission. The physician comes from the visit or admission, the base is the invoice's untaxed amount, and the rate is the best matching commission rule."
+  - q: "Can I rely on doctor commission as shipped?"
+    a: "Not yet without changes. The calculation exists but there is no button on the invoice to run it, and a rule set for one service is never picked; only physician-wide and global rules match. Ask for the button and the service match to be added first."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To run a hospital cash desk in Odoo, open a cashier session with the opening float, add a line for each payment taken with its method, then count the drawer and close the session so Odoo shows the difference between expected and counted cash. Standard Odoo has payments but no hospital cash session. This chapter uses the Hospital Management Ultimate add-on on Odoo 19, which also adds doctor commission rules and statements.
+
+The cash desk is where small differences become large ones. A float that was never written down, a card payment entered as cash, a patient who paid half and was told the rest was on insurance. A session per cashier per shift, closed with a count, makes each of those visible on the day.
+
+## Before you start
+
+- Install **Hospital Management Ultimate**. It needs Enterprise and the core module.
+- Invoices come from visits and admissions, as covered in the [OPD visits chapter](/odoo-guides/odoo-patient-appointments-opd/) and the [IPD chapter](/odoo-guides/odoo-hospital-ipd-bed-management/).
+- If the patient is insured, raise the claim first so the cashier collects only the patient's share. See [insurance claims](/odoo-guides/odoo-hospital-insurance-claims/).
+- The public clinic demo runs the core module only. These screens were taken on a copy with the add-on's sample data.
+
+## Part 1: the cashier session
+
+### Step 1: open the session
+
+Go to **Billing & Revenue, Cashier** and click **New**. The session records the cashier and the time it was opened. Type the **Opening Float**: the cash in the drawer before the first patient.
+
+One session per cashier per shift is the rule that makes the count mean something. If two people share a drawer, the difference belongs to nobody.
+
+### Step 2: record each payment
+
+Add a line per payment:
+
+- the **time** and the **patient**;
+- the **invoice**. The amount fills with what is still due on it;
+- the **amount** actually taken;
+- the **method**: Cash, Card, Insurance, or Online / Transfer;
+- a **reference**, such as the card slip number or the transfer reference.
+
+The session adds up **Cash**, **Card** and **Other**, and the **Total Collected**.
+
+<Shot src="/odoo-guides/odoo-hospital-cashier-doctor-commission/cashier-session.webp" alt="Open cashier session in Odoo Hospital with cashier, opening time, opening float and counted cash, payment lines with time, patient, invoice, method and amount, and totals for cash, card, other, total collected, expected cash in drawer and difference" width={1440} height={813} caption="A cashier session: payments by method, expected cash in the drawer and the difference against the count." />
+
+### Step 3: count and close
+
+At the end of the shift, count the drawer and type the **Counted Cash**. Odoo shows:
+
+- **Expected Cash in Drawer**: the opening float plus the cash payments;
+- **Difference**: counted cash less expected cash.
+
+A positive difference means more cash than the lines explain, usually a payment not entered. A negative difference means cash is short. Write the reason in the closing notes, then **Close Session**. **Reopen** is there to correct a session closed by mistake.
+
+**Print, Cash-Up** gives the session on one page for the cashier and the supervisor to sign.
+
+<Shot src="/odoo-guides/odoo-hospital-cashier-doctor-commission/cash-up-print.webp" alt="Printed cash-up report from Odoo for a hospital cashier session with the payments taken, totals by method, opening float, expected and counted cash and the difference" width={1440} height={755} caption="The Cash-Up printout, for signature at the end of the shift." />
+
+<Callout title="Cashier lines do not pay the invoice">The lines in a session are the cash desk's record. They do not register a payment in Accounting. Register each payment on its invoice too, or the invoice stays open, the patient looks as if they owe money, and receivables are overstated.</Callout>
+
+### Checking the desk
+
+The **Cashier** list shows each session with cashier, opening and closing times, totals and status. Group by cashier and filter on a month to see who has regular differences. A cashier who is out by a small amount every few days needs a word, not a write-off.
+
+## Part 2: doctor commission
+
+Many clinics pay visiting doctors a share of what they bill. Ultimate has rules, commission lines and a statement for that, with two gaps you should know about before relying on it.
+
+### Commission rules
+
+Go to **Configuration, Commission Rules**. Each rule has:
+
+- a **name** and a **sequence**;
+- a **physician**, or empty for everyone;
+- a **service**, or empty for all services;
+- the **commission percent**.
+
+<Shot src="/odoo-guides/odoo-hospital-cashier-doctor-commission/commission-rules.webp" alt="Commission Rules list in Odoo Hospital with rule name, sequence, physician, service and commission percent" width={1440} height={324} caption="Commission rules: by physician, by service, or for everyone." />
+
+### Commission lines
+
+**Billing & Revenue, Doctor Commissions** holds the lines. A line is worked out for a customer invoice raised from a visit or an admission:
+
+- the **physician** comes from the visit or admission;
+- the **base** is the invoice's untaxed amount;
+- the **rate** is the best matching rule.
+
+Lines stay **To Pay** until you press **Mark Paid**. The pivot view sums commission by physician and month, which is the figure for the monthly payout.
+
+<Shot src="/odoo-guides/odoo-hospital-cashier-doctor-commission/commission-lines.webp" alt="Doctor Commissions list in Odoo with date, physician, invoice, patient, base amount, rate, commission and status to pay" width={1440} height={260} caption="Commission lines, To Pay until marked paid." />
+
+**Print, Commission Statement** from a physician lists each line with date, invoice, patient, base, rate, commission and status, and the total due.
+
+<Shot src="/odoo-guides/odoo-hospital-cashier-doctor-commission/commission-statement.webp" alt="Printed doctor commission statement from Odoo for one physician with department, and a line showing date, patient, base 800, rate 10 per cent, commission 80, status to pay and the total due" width={1440} height={442} caption="The Commission Statement for one doctor." />
+
+<Callout title="Two gaps to close before you rely on it">The add-on has the calculation, but no button on the invoice to run it, so lines are not created as you invoice. And it matches only physician-wide and global rules: a rule set for one service is never picked. Ask for the button and the service match to be added before paying doctors from these figures. Until then, use the statement as a check against a commission you work out yourself.</Callout>
+
+### Paying commission
+
+Commission is a cost to the clinic, so it is paid through Accounting, as a vendor bill to the doctor or through payroll, depending on how the doctor is engaged. After paying, select the lines in the list and **Mark Paid**, so the next statement starts clean.
+
+## A day and a month at the desk
+
+1. Each shift: open a session with the float.
+2. For each patient: find the invoice, take the patient's share, add the line with its method and reference.
+3. Register the payment on the invoice in Accounting.
+4. End of shift: count, enter Counted Cash, note any difference, close and print the Cash-Up.
+5. Month end: check commission lines against the visits each doctor saw, then pay and Mark Paid.
+
+For how the hospital modules fit together, see the [clinic and hospital management guide](/odoo-guides/odoo-clinic-management/).

@@ -109,7 +109,7 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
     "verified": true
    },
    {
-    "claim": "Saudi Arabia is one of the twelve countries with an official Odoo payroll localization, so payroll does not have to be built from scratch. The others are Australia, Belgium, Egypt, Hong Kong, India, Jordan, Kenya, Mexico, Turkiye, the United Arab Emirates and the United States.",
+    "claim": "Saudi Arabia is one of only twelve countries whose Odoo payroll localization has a documentation page, alongside Australia, Belgium, Egypt, Hong Kong, India, Jordan, Kenya, Mexico, Turkiye, the United Arab Emirates and the United States. Odoo 19 lists payroll modules for twenty-three countries in total, so a country being on that longer list means a module exists, not that its scope is documented. The gap between the two lists is where payroll estimates go wrong.",
     "verified": true
    }
   ],
@@ -5871,15 +5871,139 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
    ],
    "verified": true
   },
-  "tax": [],
-  "payroll": [],
-  "accounting": [],
-  "payments": [],
-  "shipping": [],
+  "tax": [
+   {
+    "claim": "VAT is 23%. Two reduced rates apply, 8% and 5%, and a 0% rate covers a defined set of supplies. The Ministry of Finance still publishes these as the raised rates: 23% replaced 22% and 8% replaced 7% on 1 January 2011, and neither has moved since.",
+    "verified": true
+   },
+   {
+    "claim": "Corporate income tax is 19%. A 9% rate applies to income other than capital gains if you are a small taxpayer or in your first year of trading. Capital gains are taxed at 19% whatever rate the rest of the company pays, so the 9% rate is not a company-wide rate.",
+    "verified": true
+   },
+   {
+    "claim": "There are two different limits for 2026 and they convert on two different dates. Small taxpayer status needs prior-year sales including VAT of no more than PLN 8,517,000, the zloty equivalent of EUR 2 million at the National Bank of Poland rate on 1 October 2025. The separate cap on current-year income for the 9% rate is PLN 8,431,000, converted at the first working day of the tax year. A company can hold small taxpayer status and still lose the 9% rate by crossing the second one.",
+    "verified": true
+   },
+   {
+    "claim": "New from 2026: a tax year shorter or longer than twelve months no longer gets the whole EUR 2 million. The limit becomes one twelfth of it per full month, with a full month counted as 30 days. This catches the first short year after an incorporation or a change of year end, which is exactly when a company is most likely to assume it still qualifies.",
+    "verified": true
+   },
+   {
+    "claim": "VAT records and the VAT return are one file, not two. JPK_V7M is for monthly settlement and JPK_V7K for quarterly, and version (3) of both has been mandatory for settlement periods from February 2026, replacing version (2) which ran from January 2022 to January 2026.",
+    "verified": true
+   },
+   {
+    "claim": "Quarterly VAT in Poland is not quarterly filing. A JPK_V7K taxpayer still sends the records part every month: header, entity and records for the first two months of the quarter, then all four elements in the third month, where the declaration covers the whole quarter but the records cover only that last month. A project that schedules three monthly exports and one quarterly return has it right; one that schedules a single quarterly file does not.",
+    "verified": true
+   }
+  ],
+  "payroll": [
+   {
+    "claim": "Social insurance is set as a percentage of the contribution base: pension 19.52%, disability 8.00%, sickness 2.45%, and accident insurance at a rate that varies with the employer's activity and claims record rather than being fixed. Health insurance is a further 9%.",
+    "verified": true
+   },
+   {
+    "claim": "The split is what matters for cost modelling. Pension is shared equally at 9.76% each. Disability is 1.5% from the employee and 6.5% from the employer. Sickness is the employee's in full and accident insurance the employer's in full. Health insurance is entirely the employee's.",
+    "verified": true
+   },
+   {
+    "claim": "Pension and disability contributions stop for the year once the base reaches PLN 282,600 in 2026. Sickness, accident and health contributions carry on with no cap, so a senior employee's monthly cost drops partway through the year rather than flattening out, and a payroll run that ignores the cap over-deducts.",
+    "verified": true
+   },
+   {
+    "claim": "The 2026 minimum wage is PLN 4,806 a month, and the projected average monthly wage, which several contribution bases are derived from, is PLN 9,420.",
+    "verified": true
+   },
+   {
+    "claim": "Poland is on Odoo 19's list of payroll localizations, so a module exists. It is one of the eleven countries on that list with no documentation page, against twelve that have one. Treat it as a module to evaluate rather than a localization to rely on: confirm the contribution splits, the annual cap and PPK against the module itself before quoting payroll as configuration.",
+    "verified": true
+   }
+  ],
+  "accounting": [
+   {
+    "claim": "The books themselves are becoming a filing, not just the VAT records. The Act of 29 October 2021 requires accounting books and the registers kept for income tax to be maintained in software and submitted in structured form to the head of the tax office: JPK_KR_PD for the ledger and JPK_ST_KR for the fixed asset and intangibles register, the second being required of anyone filing the first.",
+    "verified": true
+   },
+   {
+    "claim": "The phase-in runs by the start of the financial year. CIT taxpayers whose prior-year revenue exceeded EUR 50 million and tax capital groups go first, with the first JPK_KR_PD filed in 2026 for a year beginning after 31 December 2024. Then the remaining CIT and PIT taxpayers who file JPK_VAT monthly, for a year beginning after 31 December 2025. Then everyone else, including quarterly JPK_VAT filers, for a year beginning after 31 December 2026.",
+    "verified": true
+   },
+   {
+    "claim": "The transmission deadlines have already been pushed twice: a regulation of 16 February 2026 extended them to the end of the seventh month after the year end, and an Act of 15 May 2026 extended them again with effect from 1 July 2026. Plan the data rather than the date, because the data requirement has not moved and the date has.",
+    "verified": true
+   },
+   {
+    "claim": "Since 16 June 2026 a UPL-1 authorisation to sign electronically filed declarations also covers signing JPK_PD files, so the accountant who signs the return does not need a second mandate for the books.",
+    "verified": true
+   },
+   {
+    "claim": "Odoo 19's Polish localization already generates two of these structures: l10n_pl_reports_jpk_fa produces JPK_FA and l10n_pl_reports_account_saft produces JPK_KR_PD, with l10n_pl_reports_pos_jpk adding point-of-sale data to the JPK report. This is past 'export a trial balance and let the accountant key it in'.",
+    "verified": true
+   },
+   {
+    "claim": "l10n_pl_bank_verification checks the VAT number and bank account combination for Poland-to-Poland payments above PLN 15,000, which is the threshold the white list rules turn on. It ships with the localization, so the check is a setting rather than a process someone has to remember.",
+    "verified": true
+   }
+  ],
+  "payments": [
+   {
+    "name": "BLIK",
+    "kind": "bank-based mobile payment",
+    "note": "BLIK is what Polish shoppers reach for: a six-digit code generated in the banking app and pasted into checkout, then approved by push notification. The code lasts two minutes and the customer has 60 seconds to authorise once the payment starts, which is tight enough that checkout copy matters. Stripe carries BLIK for Polish businesses with a PLN 2.00 minimum and ships as a payment provider in Odoo 19, so this is configuration rather than a connector purchase.",
+    "support": "native",
+    "verified": true
+   },
+   {
+    "name": "Przelewy24 (P24)",
+    "kind": "bank transfer aggregator",
+    "note": "Przelewy24 is a Poland-based aggregator that settles bank transfers and other local methods behind a single checkout. Stripe carries it with a EUR 0.50 minimum, which means it reaches an Odoo store through a provider that is already in the box.",
+    "support": "native",
+    "verified": true
+   },
+   {
+    "name": "PayU",
+    "kind": "gateway",
+    "note": "PayU ships as a payment provider in Odoo 19, with the payment flow completed on PayU's own site rather than inside Odoo. If a Polish merchant already holds a PayU account, that makes it the shortest route to taking payment, because there is nothing to buy and nothing to build.",
+    "support": "native",
+    "verified": true
+   },
+   {
+    "name": "Apple Pay and Google Pay",
+    "kind": "mobile wallets",
+    "note": "Wallets reach an Odoo checkout through the gateway rather than on their own, so the question is which gateway you pick, not whether Odoo supports them. Stripe, already in Odoo 19, is the usual route and carries express checkout.",
+    "support": "native",
+    "verified": true
+   }
+  ],
+  "shipping": [
+   {
+    "name": "InPost Paczkomat",
+    "kind": "parcel locker network",
+    "note": "Locker delivery is a default expectation in Polish consumer e-commerce rather than an alternative to one, and there is no InPost connector among Odoo 19's shipping integrations. Sendcloud, the one European aggregator Odoo ships, is documented as shipping from Austria, Belgium, France, Germany, Italy, the Netherlands, Spain and the United Kingdom, and Poland is not on that origin list. So locker delivery is a paid module or a build, and it belongs in the estimate from the start of any Polish B2C project rather than arriving as a change request.",
+    "support": "custom_build",
+    "verified": true
+   },
+   {
+    "name": "DHL Express, UPS, FedEx and Envia.com",
+    "kind": "global carriers",
+    "note": "These four are listed in Odoo 19 with no regional restriction, so they work from Poland without a build. They are express and parcel-carrier integrations: the right answer for B2B and cross-border, and the wrong one for domestic consumer delivery, where the price and the customer expectation are both somewhere else.",
+    "support": "native",
+    "verified": true
+   },
+   {
+    "name": "Poczta Polska, DPD Polska and Orlen Paczka",
+    "kind": "domestic carriers",
+    "note": "None of the Polish domestic carriers has a connector in Odoo 19. Rate lookup, label generation and tracking are therefore an apps-store module or a build for each one you use. Settle which carriers a project actually needs before quoting, because the answer changes the integration line and nothing else does.",
+    "support": "custom_build",
+    "verified": true
+   }
+  ],
   "odoo": {
    "modules": [
     "Polish fiscal localization package (l10n_pl), with the Polish chart of accounts",
-    "KSeF e-invoicing integration (l10n_pl_edi), enabled in the company settings"
+    "KSeF e-invoicing integration (l10n_pl_edi), enabled in the company settings",
+    "Polish accounting reports (l10n_pl_reports), taxable supply dates (l10n_pl_taxable_supply_date) and VAT/bank account verification for payments over PLN 15,000 (l10n_pl_bank_verification)",
+    "JPK generators: JPK_FA (l10n_pl_reports_jpk_fa), JPK_KR_PD (l10n_pl_reports_account_saft) and point-of-sale JPK data (l10n_pl_reports_pos_jpk)"
    ],
    "native": [
     "Polish chart of accounts and tax configuration in the standard fiscal localization",
@@ -5887,12 +6011,24 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
     "Inbound vendor bills pulled from KSeF on a schedule, so purchase invoices arrive as records instead of as email attachments someone keys in"
    ],
    "custom": [
-    "JPK reporting beyond what the localization exports. Confirm per project which JPK structures your accountant actually needs and which of them Odoo produces today.",
+    "JPK structures the localization does not generate. Odoo 19 ships JPK_FA and JPK_KR_PD, plus point-of-sale data for the JPK report, so the question is no longer whether Odoo produces any of them: it is which of the remaining structures your accountant files and whether JPK_ST_KR is one of them.",
     "Carrying the KSeF reference number into downstream documents and payment references, where a bank or a customer asks for it.",
     "Split payment handling, which is a banking workflow rather than an invoicing one and sits outside the e-invoicing module."
    ]
   },
-  "openQuestions": 12
+  /* 4, each one named so the number can be audited rather than trusted:
+       1. The JPK_V7M and JPK_V7K filing deadline. The Ministry's own schema brochure sets the
+          structure and the periods but not the submission date, and no Ministry page carrying
+          the date was reachable.
+       2. PPK (employee capital plans): whether it applies to the entity, the rates, and
+          whether the Odoo payroll module handles it.
+       3. Split payment and the white list beyond the PLN 15,000 verification threshold the
+          localization already checks.
+       4. Whether JPK_ST_KR applies to this entity and from when, given the February and May
+          2026 extensions.
+     Was 12, set while the five sections above were empty and the
+     e-invoicing block was still hedged. Both are now sourced. */
+  "openQuestions": 4
  },
  "belgium": {
   "einvoicing": {
@@ -5913,15 +6049,121 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
    ],
    "verified": true
   },
-  "tax": [],
-  "payroll": [],
-  "accounting": [],
-  "payments": [],
-  "shipping": [],
+  "tax": [
+   {
+    "claim": "VAT is 21%. A 12% rate covers things like restaurant meals and social housing, 6% covers most basics including food, water, medicines, books and transport, and 0% applies to a narrow set such as certain periodical publications. The rates are set by royal decree, which is why they move without a budget announcement.",
+    "verified": true
+   },
+   {
+    "claim": "Odoo creates the Belgian taxes automatically when l10n_be and l10n_be_reports are installed, and each tax feeds the statutory Belgian tax report rather than a generic summary. Some Belgian taxes are only partly deductible, car maintenance being the usual example, and Odoo handles that with tax rules that post the non-deductible part to its own account instead of leaving it for a year-end adjustment.",
+    "verified": true
+   },
+   {
+    "claim": "Intervat accepts only XML or VAT format files, and Odoo 19 submits to it directly: l10n_be_intervat integrates the Intervat and MyMinFin APIs, so the return goes from Odoo to the authority rather than being re-keyed into a portal. Server mode, VAT number and, where it applies, the accounting firm are set in the accounting settings.",
+    "verified": true
+   },
+   {
+    "claim": "Corporate income tax is 25%, with a reduced rate on a first slice of profit for companies that qualify as small and pay their director at least a set minimum. The percentage, the profit band and the remuneration figure could not be confirmed: every FPS Finance page carrying them sits behind a human verification step. Confirm all three with FPS Finance before relying on the reduced rate.",
+    "verified": false
+   }
+  ],
+  "payroll": [
+   {
+    "claim": "Employee contributions are 13.07% of gross pay, and that is a sum rather than a single rate: 7.50% pensions, 3.55% health care, 1.15% sickness and invalidity benefits and 0.87% unemployment. Lower earners pay less than the full amount through the employment bonus, so a flat 13.07% overstates the deduction at the bottom of the scale.",
+    "verified": true
+   },
+   {
+    "claim": "The basic employer contribution for private-sector workers is 24.92%. Public-sector contract staff are 24.82%, statutory public-sector staff and apprentices 17.82%, and provincial and local administration staff 23.07%. The private-sector figure already absorbs most of the structural reduction, which is why it reads lower than the headline employer cost usually quoted.",
+    "verified": true
+   },
+   {
+    "claim": "Wage moderation sits on top and is not optional: 5.67% of pay plus 5.67% of the employer contributions due, reduced to 4.27% for structural-reduction categories 1 and 3. That gives a maximum of 5.12% for those workers and 7.48% for a worker who falls under every scheme.",
+    "verified": true
+   },
+   {
+    "claim": "Manual workers are a different cost shape, not a different rate. Their contributions are calculated on gross pay increased by 8%, because their holiday pay comes from the National Annual Holidays Office rather than the employer. The annual holiday scheme costs 15.84% of that grossed-up pay: 5.57% collected quarterly with the other contributions and 10.27% on an annual debit note issued in March, due 31 March and payable by 30 April. A cash-flow event, not just a payroll line.",
+    "verified": true
+   },
+   {
+    "claim": "An employer who averaged at least ten workers in the reference period owes a further 1.60% contribution, which wage moderation lifts to 1.69%. Crossing ten employees is a payroll cost event in Belgium, not only an HR one.",
+    "verified": true
+   },
+   {
+    "claim": "Belgium has one of Odoo's most complete payroll localizations and one of only twelve with a documentation page. It covers Dimona immediate declarations, the DmfA multifunctional declaration with automatic signature and synchronisation to the ONSS portal, and the 281.10, 281.45 and 273S declarations. l10n_be_soda also imports SODA files, so a company that leaves payroll with a social secretariat still gets the journal entries into Odoo without anyone posting them by hand.",
+    "verified": true
+   }
+  ],
+  "accounting": [
+   {
+    "claim": "Annual accounts go to the National Bank of Belgium's Central Balance Sheet Office, not to a tax office. They must be put to the general meeting within six months of the year end, filed within 30 days of approval, and in any case within seven months of the year end. Late filing adds a surcharge to the filing fee, so the deadline has a price attached.",
+    "verified": true
+   },
+   {
+    "claim": "Filing is structured data in practice. XBRL against the April 2022 taxonomy is what the National Bank describes as the easiest and cheapest route, and it accounts for around 99% of filings. PDF is accepted and in some cases required by law. The maximum file size either way is 50 MB.",
+    "verified": true
+   },
+   {
+    "claim": "Amounts are published in whole euro. An XBRL filer may submit two decimal places so figures can come straight out of the ledger without rounding first, and the National Bank rounds after its arithmetic checks. A PDF filing with decimals is rejected.",
+    "verified": true
+   },
+   {
+    "claim": "The Belgian chart of accounts in Odoo follows the statutory PCMN/MAR chart rather than a generic one, and l10n_be_coda imports CODA bank statements, which is how Belgian bank reconciliation is normally fed. Both come with the localization.",
+    "verified": true
+   }
+  ],
+  "payments": [
+   {
+    "name": "Bancontact",
+    "kind": "domestic debit scheme",
+    "note": "Bancontact is the card most Belgian shoppers carry, used online through either the card itself or a mobile app linked to a Belgian bank account. Stripe carries it with a EUR 0.50 minimum and ships as a payment provider in Odoo 19, so a Belgian store can accept the country's main method without buying a connector.",
+    "support": "native",
+    "verified": true
+   },
+   {
+    "name": "Mollie, Buckaroo and Adyen",
+    "kind": "gateways",
+    "note": "Odoo 19 ships all three as payment providers alongside Stripe. Belgium is therefore one of the few markets where choosing a gateway is a commercial decision about fees and settlement rather than a technical one about what can be integrated. Confirm which Belgian methods each carries on your own account, but the integration work is already done in every case.",
+    "support": "native",
+    "verified": true
+   },
+   {
+    "name": "SEPA Direct Debit",
+    "kind": "bank payment",
+    "note": "Odoo handles SEPA direct debit as a bank payment rather than through a gateway: the customer registers a mandate by bank transfer and the account is charged for later payments. For recurring Belgian B2B collection this is usually the cheaper rail, and it is in the standard accounting app.",
+    "support": "native",
+    "verified": true
+   }
+  ],
+  "shipping": [
+   {
+    "name": "bpost",
+    "kind": "national postal operator",
+    "note": "bpost is one of only two country-specific European shipping connectors Odoo 19 ships, and it is listed for Belgium. Rates, labels and tracking come from the connector rather than a build, which makes Belgian fulfilment among the cheapest to automate on this stack.",
+    "support": "native",
+    "verified": true
+   },
+   {
+    "name": "Sendcloud",
+    "kind": "carrier aggregator",
+    "note": "Sendcloud ships in Odoo 19 and Belgium is one of its eight documented origin countries, delivering to any European country. It is the route to the carriers Odoo has no direct connector for, without writing one per carrier.",
+    "support": "native",
+    "verified": true
+   },
+   {
+    "name": "DHL Express, UPS, FedEx and Envia.com",
+    "kind": "global carriers",
+    "note": "All four are listed with no regional restriction, so they work from Belgium for express and cross-border alongside bpost for domestic. Odoo's documentation is explicit that other DHL services are not supported, so confirm which DHL product a project actually ships on before assuming the connector covers it.",
+    "support": "native",
+    "verified": true
+   }
+  ],
   "odoo": {
    "modules": [
     "Belgian fiscal localization package (l10n_be), with the Belgian chart of accounts",
-    "Peppol e-invoicing, available in Odoo Community with Odoo acting as the access point"
+    "Peppol e-invoicing, available in Odoo Community with Odoo acting as the access point",
+    "Belgian accounting reports (l10n_be_reports) and Intervat and MyMinFin submission (l10n_be_intervat)",
+    "CODA bank statement import (l10n_be_coda) and SODA payroll file import (l10n_be_soda)",
+    "Belgian payroll (l10n_be_hr_payroll), one of only twelve documented Odoo payroll localizations"
    ],
    "native": [
     "Belgian chart of accounts, VAT configuration and the statutory VAT return structure in the standard localization",
@@ -5929,12 +6171,21 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
     "Inbound and outbound structured invoices over Peppol, so the receive side of the obligation is configuration rather than a build"
    ],
    "custom": [
-    "Intervat submission. Odoo produces the VAT return figures but confirm per project what is filed by hand and what is exported.",
-    "Belgian payroll, which is complex enough that it is usually left with a social secretariat rather than run inside Odoo. Confirm the split before scoping anything.",
+    "Nothing on Intervat itself: l10n_be_intervat submits the return through the Intervat and MyMinFin APIs, so this stopped being a custom line. What is worth confirming per project is the annual customer listing and any special regime your supplies fall under.",
+    "Nothing on the payroll engine: Belgium is one of twelve countries with a documented Odoo payroll localization, covering Dimona, DmfA and the 281.10, 281.45 and 273S declarations, and l10n_be_soda imports a social secretariat's SODA files when payroll stays outside. Confirm which of the two models the client wants, because that decides the scope, not whether Odoo can do it.",
     "Structured communication on payment references, where your customers or bank expect the Belgian OGM or VCS format."
    ]
   },
-  "openQuestions": 12
+  /* 5, each one named so the number can be audited rather than trusted:
+       1. The reduced corporate income tax percentage.
+       2. The slice of profit the reduced rate applies to.
+       3. The minimum director's remuneration that conditions it.
+       4. VAT return periodicity: the turnover thresholds that decide monthly against
+          quarterly, and the annual customer listing.
+       5. Whether the near-real-time tax reporting phase becomes an obligation, and when.
+     Was 12, set while the five sections above were empty and the
+     e-invoicing block was still hedged. Both are now sourced. */
+  "openQuestions": 5
  },
  "malaysia": {
   "einvoicing": {
@@ -5949,19 +6200,116 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
     "Two integration routes: the MyInvois portal by hand, or the API for system-to-system submission. The API route needs registration and OAuth 2.0 credentials, so it is an integration project rather than a setting.",
     "Consolidated invoicing has been allowed for some taxpayers during the relaxation periods, with single transactions above the published ceiling still needing their own e-invoice. Both the allowance and the ceiling are LHDN policy that has changed, so confirm them rather than designing around a remembered figure.",
     "Self-billed e-invoices for the cases LHDN specifies, including certain payments to foreign suppliers. These are easy to miss in scoping because nothing in the sales process triggers them.",
-    "On Odoo, confirm the submission path per project. A Malaysian fiscal localization exists, but whether MyInvois submission is covered by the standard localization or needs a partner module on your version is the question to settle before quoting, not after."
+    "On Odoo 19 the submission path is settled: l10n_my_edi submits to MyInvois and l10n_my_edi_pos handles point-of-sale and consolidated invoices. Odoo S.A. is added as an intermediary in your MyInvois taxpayer profile, under TIN C57800417080 and BRN BE0477472701, with submit, cancel and request-rejection permissions granted to it, and both the pre-production and production environments are supported. Access can be revoked later, and Odoo does not store the invoices it sends on your behalf on the proxy."
    ],
    "verified": true
   },
-  "tax": [],
-  "payroll": [],
-  "accounting": [],
-  "payments": [],
-  "shipping": [],
+  "tax": [
+   {
+    "claim": "Sales tax rates changed on 1 July 2025. The 5% rate and the specific rates are set out in the Sales Tax (Rate of Tax) Order 2025, and goods appearing in neither that order nor the Sales Tax (Exempted Goods from Tax) Order 2025 are taxed at 10%. The default is the higher rate, so an unclassified tariff code is an expensive assumption rather than a neutral one.",
+    "verified": true
+   },
+   {
+    "claim": "Sales tax registration under section 13 of the Sales Tax Act 2018 is required once the total value of taxable goods sold exceeds RM500,000 in a 12-month period. A manufacturer of taxable goods below that threshold can register voluntarily under section 14.",
+    "verified": true
+   },
+   {
+    "claim": "Service tax scope widened on 1 July 2025 to private healthcare, construction work, private education, rental or leasing, and financial services. The rate is not uniform across them: 6% on private healthcare, construction work and education, and 8% on rental or leasing and on beauty treatment. One service tax rate in a chart of accounts is not enough.",
+    "verified": true
+   },
+   {
+    "claim": "Registration thresholds differ by group as well. Private healthcare is RM1,500,000, rental or leasing is RM500,000, and a private school is caught where fees exceed RM60,000 per student per academic year. Exempted taxable services still count towards the threshold, including B2B-exempt construction work and work for the federal or state governments, so an exemption does not keep you out of registration.",
+    "verified": true
+   },
+   {
+    "claim": "Construction work has rules an Odoo project has to model rather than configure. Residential building work is not a taxable service. Retention sums are taxable. Service tax on progressive payments falls due when the payment is received, or on the day after the twelve-month mark if it never arrives, which means an unpaid certificate eventually creates a liability anyway. Returns and payment go to Customs every two months.",
+    "verified": true
+   },
+   {
+    "claim": "Corporate income tax is 24%. A company with paid-up capital of RM2.5 million or less and gross business income of RM50 million or less pays 15% on the first RM150,000, 17% from RM150,001 to RM600,000, and 24% on the balance.",
+    "verified": true
+   }
+  ],
+  "payroll": [
+   {
+    "claim": "EPF contributions turn on a RM5,000 wage line. At RM5,000 and below the employer pays 13% and the employee 11%. Above RM5,000 the employer pays 12% and the employee 11%. These are the rates in Part A of the Third Schedule to the Employees Provident Fund Act 1991, and the employer side is the part that changes at the line, not the employee side.",
+    "verified": true
+   },
+   {
+    "claim": "From age 60 the EPF rates drop to 6.5% employer and 5.5% employee at RM5,000 and below, and 6% employer and 5.5% employee above it, under Part C. Payroll therefore has to key off date of birth as well as wage, which a flat percentage configuration will get wrong on someone's sixtieth birthday.",
+    "verified": true
+   },
+   {
+    "claim": "Malaysia is not on Odoo 19's list of payroll localizations. Twenty-three countries are, twelve of them with a documentation page, and Malaysia is in neither group. EPF bands, SOCSO, EIS and monthly tax deduction are a third-party module or a build, and that needs to be in the estimate rather than assumed into the localization.",
+    "verified": true
+   },
+   {
+    "claim": "SOCSO under the Employees' Social Security Act 1969 and the Employment Insurance System under Act 800 are both employer and employee contributions calculated on an assumed monthly salary with a statutory ceiling, and a 2026 amendment appears to have added a further scheme. The percentages, the ceiling and the amendment's effective dates could not be confirmed, because perkeso.gov.my refuses the connection. Take all of them from PERKESO directly before configuring payroll.",
+    "verified": false
+   }
+  ],
+  "accounting": [
+   {
+    "claim": "Two frameworks, chosen by entity type. The Malaysian Accounting Standards Board approves one set of standards for entities other than private entities and another for private entities. Which one applies decides the chart, the disclosures and how much of Odoo's reporting is usable as it ships, so it is a question to settle before the chart of accounts rather than after.",
+    "verified": true
+   },
+   {
+    "claim": "SST reporting in Odoo is the statutory return, not a generic tax summary: l10n_my_reports produces SST-02 (B1), SST-02 (B2, C, D, E) and SST-02A under Accounting, Reporting, Tax Report.",
+    "verified": true
+   },
+   {
+    "claim": "The SST-02 (B1) report groups transactions by tariff or service code, which makes product data a compliance dependency rather than a nicety. Goods need a Malaysian Customs Tariff Code and services a Malaysian Service Type Code before the report means anything, and every product has to carry a Malaysian classification code before it can go on an e-invoice at all.",
+    "verified": true
+   },
+   {
+    "claim": "Odoo's Malaysian tax set separates Exempt from 0% NA. Exempt is a legal exemption; 0% NA is out of scope but still needs an e-invoice. They are not interchangeable, and collapsing them into one tax code produces a wrong SST-02 that still balances.",
+    "verified": true
+   }
+  ],
+  "payments": [
+   {
+    "name": "FPX",
+    "kind": "bank redirect",
+    "note": "FPX is Malaysia's online banking rail, operated by PayNet with the participating financial institutions. Stripe carries it and ships in Odoo 19, so this is configuration. Watch the limits, because they are the kind that surface as a failed order: minimum RM1.00 for B2C and RM2.00 for B2B, maximum RM30,000 for B2C and RM1,000,000 for B2B, and settlement of up to five business days. A B2C order above RM30,000 needs a different method at checkout.",
+    "support": "native",
+    "verified": true
+   },
+   {
+    "name": "GrabPay",
+    "kind": "mobile wallet",
+    "note": "GrabPay is a balance-based wallet: the customer is redirected to Grab, authenticates with a one-time password and comes back. Stripe lists Malaysia and Singapore for it and ships in Odoo 19, so wallet payment does not need a separate integration.",
+    "support": "native",
+    "verified": true
+   },
+   {
+    "name": "AsiaPay and Xendit",
+    "kind": "regional gateways",
+    "note": "Both ship as payment providers in Odoo 19 and both serve South-East Asia, with the payment flow completed on the provider's own site. Confirm which Malaysian methods each carries on your own account before choosing, but in both cases the integration already exists rather than being quoted as work.",
+    "support": "native",
+    "verified": true
+   }
+  ],
+  "shipping": [
+   {
+    "name": "Pos Malaysia, J&T Express, Ninja Van and City-Link",
+    "kind": "domestic carriers",
+    "note": "No Malaysian carrier has a connector in Odoo 19. The country-specific integrations are bpost for Belgium, Sendcloud for eight European origins, EasyPost for North America, Shiprocket for India and Starshipit for Australia and New Zealand. Domestic Malaysian delivery is therefore a paid module or a build per carrier, and it is the line most often left out of an Odoo estimate for a Malaysian store.",
+    "support": "custom_build",
+    "verified": true
+   },
+   {
+    "name": "DHL Express, FedEx, UPS and Envia.com",
+    "kind": "global carriers",
+    "note": "All four are listed with no regional restriction, so they work from Malaysia for express and cross-border. Odoo's documentation states plainly that other DHL services are not supported, which rules out DHL eCommerce, the arm a Malaysian store is more likely to use for domestic parcels. Read the connector as express only.",
+    "support": "native",
+    "verified": true
+   }
+  ],
   "odoo": {
    "modules": [
     "Malaysian fiscal localization package (l10n_my), with the Malaysian chart of accounts",
-    "MyInvois submission, which depending on version is covered either by the localization or by a partner module. Confirm against your own version before quoting."
+    "MyInvois submission (l10n_my_edi), and point-of-sale and consolidated invoices (l10n_my_edi_pos)",
+    "Malaysian accounting reports (l10n_my_reports), which produce the SST-02 returns, and UBL PINT export (l10n_my_ubl_pint)"
    ],
    "native": [
     "Malaysian chart of accounts and tax configuration in the standard fiscal localization",
@@ -5969,12 +6317,23 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
     "Standard e-invoicing framework in Odoo accounting, which is where a MyInvois format plugs in rather than bolting on beside it"
    ],
    "custom": [
-    "The MyInvois API integration itself where the shipped localization does not cover it on your version: OAuth 2.0 credentials, submission, validation responses stored against the invoice, and the QR code on the printed document.",
+    "Nothing on the MyInvois API itself on Odoo 19: l10n_my_edi covers submission, the validation response and the status on the invoice. What is still a build is anything around the edges, such as reconciling a rejected submission back into a sales process or reporting on validation failures as a queue someone has to work.",
     "Self-billed e-invoice flows, which have to be triggered from purchases and payments rather than from sales.",
     "SST reporting beyond what the localization produces. Confirm per project what your tax agent needs filed and in what form."
    ]
   },
-  "openQuestions": 12
+  /* 5, each one named so the number can be audited rather than trusted:
+       1. SOCSO percentages under Act 4, and the split between the Employment Injury and
+          Invalidity schemes.
+       2. The assumed monthly salary ceiling and the date it changed.
+       3. EIS percentages under Act 800.
+       4. The 2026 Employees' Social Security amendment: the new scheme, who bears it, its
+          rate and its phasing.
+       5. The RM3 million against RM1 million e-invoice exemption threshold, which is
+          contested inside IRBM's own material.
+     Was 12, set while the five sections above were empty and the
+     e-invoicing block was still hedged. Both are now sourced. */
+  "openQuestions": 5
  },
 };
 

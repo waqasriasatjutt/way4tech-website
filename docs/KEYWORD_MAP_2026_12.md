@@ -83,7 +83,7 @@ What the research showed:
 | odoo payroll implementation | head | `/modules/payroll/` |
 | odoo payroll pakistan | long tail | `/countries/pakistan/payroll/` |
 | odoo uae payroll wps, wps sif file odoo | long tail | `/odoo-guides/uae-wps-sif-file-odoo/` |
-| odoo 20 community accounting module, odoo accounting pro | long tail | `/odoo-guides/odoo-accounting-pro/` (no suite page yet, see "Open") |
+| odoo 20 community accounting module, odoo community accounting, accounting pro | head | `/suites/accounting-pro/` (how-to: `/odoo-guides/odoo-accounting-pro/`) |
 | odoo attendance zkteco | long tail | `/integrations/zkteco/` and `/bridge/` |
 
 ## Industry suites (buy intent) and their guide hubs (how-to intent)
@@ -164,7 +164,7 @@ results are the official partner directory.
 32. odoo salon and spa management: `/suites/salon-spa/`
 33. odoo rental management: `/suites/rental/`
 34. odoo retail online ordering: `/suites/retail/`
-35. odoo 20 community accounting (accounting pro): `/odoo-guides/odoo-accounting-pro/`
+35. odoo 20 community accounting (accounting pro): `/suites/accounting-pro/`
 36. odoo apps / odoo modules 19 and 20: `/products/`
 37. odoo live demo: `/demos/`
 38. odoo user guide: `/odoo-guides/`
@@ -179,10 +179,10 @@ results are the official partner directory.
   construction and school. Fix: hub `metaTitle` should carry the how-to intent,
   for example "Odoo Garage Management: User Guide, Step by Step". The guide
   content is owned by the guides team.
-- **Accounting Pro has no suite page.** Its 17 modules are not in
-  `modules-catalog.ts`, and a suite page cannot list a module the catalogue does
-  not carry. Once the catalogue has them, add an `accounting-pro` suite that
-  owns "odoo accounting module" with buy intent.
+- **Accounting Pro store listings.** The catalogue marks all 17 modules as not
+  yet published, so the suite page shows prices without a store link. The
+  links appear by themselves once the catalogue is regenerated after the store
+  scan.
 - **Store listings are the real ranking surface for module queries.** The name
   and summary of each apps.odoo.com listing should lead with the same phrase as
   the suite title: "Garage Management", "Hotel Management", "Van Sales",

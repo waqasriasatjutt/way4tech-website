@@ -45,8 +45,8 @@ export interface Suite {
   tagline?: string;
 }
 
-export type SuiteGroup = 'Property and projects' | 'Food, retail and trade' | 'Service businesses' | 'Health, people and education' | 'Tools and integrations';
-export const SUITE_GROUPS: SuiteGroup[] = ['Property and projects', 'Food, retail and trade', 'Service businesses', 'Health, people and education', 'Tools and integrations'];
+export type SuiteGroup = 'Property and projects' | 'Food, retail and trade' | 'Service businesses' | 'Health, people and education' | 'Finance, tools and integrations';
+export const SUITE_GROUPS: SuiteGroup[] = ['Property and projects', 'Food, retail and trade', 'Service businesses', 'Health, people and education', 'Finance, tools and integrations'];
 
 const shot = (src: string, alt: string, caption: string, w = 1400, h = 900, phone = false): SuiteShot => ({ src, alt, caption, w, h, phone });
 
@@ -865,7 +865,7 @@ export const SUITES: Suite[] = [
   },
   {
     slug: 'project-work-tracker',
-    group: 'Tools and integrations',
+    group: 'Finance, tools and integrations',
     name: 'Project Pro and Work Tracker',
     catalogueSuite: 'Project and Work Tracker',
     seoTitle: 'Odoo Project Pro, Timesheet Grid and Work Tracker',
@@ -1200,7 +1200,7 @@ export const SUITES: Suite[] = [
   },
   {
     slug: 'print-suite',
-    group: 'Tools and integrations',
+    group: 'Finance, tools and integrations',
     name: 'Print Suite',
     seoTitle: 'Odoo Label Printing and Direct Print to Printer',
     keyword: 'label printing',
@@ -1312,8 +1312,83 @@ export const SUITES: Suite[] = [
     modulePages: ['rental'],
   },
   {
+    slug: 'accounting-pro',
+    group: 'Finance, tools and integrations',
+    name: 'Accounting Pro',
+    badge: 'Odoo 20',
+    seoTitle: 'Odoo 20 Community Accounting: Reports, Assets, Budgets',
+    keyword: 'Odoo Community accounting',
+    description: 'Accounting Pro for Odoo 20 Community: drill-down financial reports, bill approvals, an audit log, fixed assets, budgets, bank matching, cheques and follow-ups.',
+    h1: 'Accounting Pro: full accounting for Odoo 20 Community',
+    lede: 'Seventeen modules that add the finance controls and reports Odoo 20 Community leaves out. Each paid module installs on its own, on top of a free base.',
+    intro: [
+      'Odoo 20 Community keeps a proper double entry ledger. Invoices, bills, payments, taxes and journals all post real entries, and the numbers a finance team needs are in the database. What Community does not give you is the control and the reporting around that ledger: no formatted profit and loss you can click into, no second signature on a large bill, no audit trail an auditor will accept, no asset register, no budgets, and bank lines matched one by one in the standard screen.',
+      'Accounting Pro adds those pieces. Reports gives a live profit and loss, balance sheet, cash flow (direct and indirect), trial balance, general and partner ledgers, aged balances and a tax report, with comparisons, drill-down to the journal item, and Excel and PDF export. Approvals makes vendor bills, customer credit notes, outgoing payments and manual journal entries wait for one or more approvers, with no self-approval. Audit and Controls keeps a tamper-evident log of every change to posted entries, payments, accounts, taxes, journals and bank accounts, chained with SHA-256 hashes, plus lock rules per journal and user group and a month-end close checklist the CFO signs off.',
+      'Assets runs a fixed asset register with straight line and declining balance depreciation that posts itself, revaluation, partial sale and deferred revenue and expenses. Budget sets budgets by period, account and analytic account and compares them with actual and committed spend, with a warning, a block or a CFO approval when a bill, entry or purchase order would go over. Bank imports CSV, Excel, OFX, QIF, CAMT.053 and MT940 statements into a two-pane matching screen with rules. Follow-ups chases late payers with letters, statements and credit holds, Cheques runs a post-dated cheque register with bounces and printing, Batch Payments pays many bills at once with an ISO 20022 pain.001 or CSV bank file, and Recurring creates rent, retainers and accruals on a schedule.',
+      'Every module is built on the Community accounting module of Odoo 20 and needs no Enterprise code and no external Python library. Five free bridges switch themselves on when two modules meet, for example budget control on purchase orders when Budget and Purchase are both installed. The suite ships with 242 automated tests, which were also run with twenty popular free accounting add-ons installed in the same database.',
+    ],
+    modules: [
+      { key: 'wt-accounting-pro', role: 'Free base: the Accounting Pro app, four finance roles (User, Approver, CFO, Auditor) and one settings screen.' },
+      { key: 'wt-accounting-pro-reports', role: 'Profit and loss, balance sheet, cash flow, trial balance, ledgers, ageing and tax, with drill-down, comparisons, Excel and PDF.' },
+      { key: 'wt-accounting-pro-approvals', role: 'Multi-level approval of vendor bills, credit notes, outgoing payments and manual entries, with no self-approval.' },
+      { key: 'wt-accounting-pro-audit', role: 'Hash-chained audit log, lock rules per journal and group, back-dating limits, exceptions and the month-end close.' },
+      { key: 'wt-accounting-pro-assets', role: 'Asset register, depreciation that posts itself, revaluation, partial sale, deferred revenue and expenses.' },
+      { key: 'wt-accounting-pro-budget', role: 'Budget against actual and committed, with warn, block or CFO approval on overspend.' },
+      { key: 'wt-accounting-pro-bank', role: 'Statement import in six formats, a two-pane matching screen, rules and a bank reconciliation report.' },
+      { key: 'wt-accounting-pro-followup', role: 'Follow-up levels by days overdue, letters, statements of account, credit limits and credit holds.' },
+      { key: 'wt-accounting-pro-cheque', role: 'Post-dated cheques received and issued, holding accounts, bounces, cheque books and printing.' },
+      { key: 'wt-accounting-pro-batch-payment', role: 'Pay many vendor bills in one batch with a pain.001 or CSV bank file and remittance advice.' },
+      { key: 'wt-accounting-pro-recurring', role: 'Recurring journal entries, vendor bills and customer invoices on any schedule.' },
+      { key: 'wt-accounting-pro-dashboard', role: 'The CFO dashboard: cash, profit, ageing, top debtors, approvals waiting and close progress.' },
+    ],
+    highlights: [
+      { title: 'Reports you can click into', body: 'Every line of the profit and loss or balance sheet opens the journal items behind it, with a comparison period beside it.' },
+      { title: 'A second signature', body: 'Bills, credit notes, payments and manual entries above your limits wait for the approvers you name. Nobody approves their own.' },
+      { title: 'An audit trail that holds', body: 'Changes to posted entries, accounts, taxes and bank accounts are logged with old and new values and chained by hash, so a gap shows.' },
+      { title: 'Budgets that stop spend', body: 'A bill, entry or confirmed purchase order that would break a budget is warned, blocked or sent to the CFO, as you choose.' },
+      { title: 'Month-end close', body: 'A close checklist per period, lock rules per journal and user group, and a CFO sign-off that is kept on record.' },
+      { title: 'Community only', body: 'No Enterprise code and no external libraries. It also installs on Enterprise if that is what you run.' },
+    ],
+    demos: [
+      { label: 'Accounting Pro (Odoo 20)', url: 'https://accountingpro-demo.way4tech.com/', note: 'Invented US distributor with a full year of books.' },
+    ],
+    guides: [
+      { label: 'Accounting Pro for Odoo 20, step by step', href: '/odoo-guides/odoo-accounting-pro/' },
+      { label: 'Financial reports with drill-down', href: '/odoo-guides/odoo-20-financial-reports-drill-down/' },
+      { label: 'Bill and payment approval workflow', href: '/odoo-guides/odoo-20-vendor-bill-approval-workflow/' },
+      { label: 'Audit trail, lock rules and close', href: '/odoo-guides/odoo-20-accounting-audit-trail-lock-dates/' },
+      { label: 'Fixed assets and depreciation', href: '/odoo-guides/odoo-20-fixed-assets-deferred-revenue/' },
+      { label: 'Budget control and overspend block', href: '/odoo-guides/odoo-20-budget-control-block-overspending/' },
+      { label: 'Bank import and reconciliation', href: '/odoo-guides/odoo-20-bank-reconciliation-statement-import/' },
+      { label: 'Payment follow-up and credit limit', href: '/odoo-guides/odoo-20-customer-follow-up-credit-limit/' },
+      { label: 'Post-dated cheques and printing', href: '/odoo-guides/odoo-20-pdc-cheques-cheque-printing/' },
+      { label: 'Batch vendor payments and bank file', href: '/odoo-guides/odoo-20-batch-vendor-payments-bank-file/' },
+    ],
+    shots: [
+      shot('/odoo-guides/odoo-accounting-pro/dashboard.webp', 'Accounting Pro CFO dashboard with tiles for cash, revenue, net profit, overdue receivables and payables, approvals waiting and open exceptions', 'The CFO dashboard: every tile opens the report behind it.', 1600, 1000),
+      shot('/odoo-guides/odoo-20-financial-reports-drill-down/bs.webp', 'Balance sheet report from Accounting Pro Reports in Odoo 20 Community', 'The live balance sheet; every line opens its journal items.', 1600, 1000),
+      shot('/odoo-guides/odoo-20-bank-reconciliation-statement-import/bank-rec.webp', 'Two-pane bank reconciliation screen with statement lines on the left and candidate matches on the right', 'Bank lines on the left, matches on the right.', 1600, 1000),
+    ],
+    related: [
+      { label: 'Odoo accounting implementation', href: '/modules/accounting/' },
+      { label: 'Odoo 19 Community accounting tools', href: '/odoo-guides/odoo-community-accounting-tools/' },
+      { label: 'Odoo Community edition: what it covers', href: '/odoo-community/' },
+      { label: 'HR and payroll suite', href: '/suites/hr-payroll/' },
+    ],
+    faqs: [
+      { q: 'Does Accounting Pro need Odoo Enterprise?', a: 'No. Every module is built on the Community accounting module (Invoicing) of Odoo 20 and needs no Enterprise code and no external Python library. It also installs on Enterprise.' },
+      { q: 'Do I have to buy all the modules?', a: 'No. Each paid module installs on its own on top of the free base module. The free modules are the base and five bridges that switch themselves on when two modules meet.' },
+      { q: 'Which roles does it add?', a: 'Four: User, Approver, CFO / Manager and a read-only Auditor. The CFO signs off month-end, approves budget and credit overruns and can make a logged emergency override. The Auditor can read the audit log, exceptions and reports but change nothing.' },
+      { q: 'Can it run next to other accounting add-ons?', a: 'Yes. The suite\'s 242 automated tests were also run with twenty popular free accounting add-ons installed in the same database, and all of them passed.' },
+      { q: 'Does it file VAT returns or send e-invoices?', a: 'No. The tax report lists base and tax per tax and per tax group for any period, but statutory returns and e-invoicing still come from Odoo\'s localisation modules.' },
+      { q: 'Which bank statement formats can it import?', a: 'CSV and Excel with a saved column map per bank, OFX, QIF, CAMT.053 and MT940, with a check that stops the same file being imported twice.' },
+      { q: 'Is there a version for Odoo 19?', a: 'Accounting Pro is built for Odoo 20. For Odoo 19 Community we publish a separate set of accounting tools: assets, budgets, dynamic reports, bank import and payment follow-up, covered in their own guide.' },
+    ],
+    modulePages: ['accounting'],
+  },
+  {
     slug: 'integrations',
-    group: 'Tools and integrations',
+    group: 'Finance, tools and integrations',
     name: 'Integrations',
     seoTitle: 'Odoo Shopify Connector and n8n Integration',
     keyword: 'Shopify and n8n',

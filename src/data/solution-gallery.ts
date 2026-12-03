@@ -11849,6 +11849,27 @@ const PAGES: Record<string, RawPage> = {
   "guide": "/odoo-guides/odoo-school-management/",
   "pdf": "/downloads/guides/odoo-school-management.pdf"
  },
+ "suites/accounting-pro": {
+  "shots": [
+   57,
+   38,
+   52,
+   14,
+   42,
+   28,
+   22,
+   32,
+   48,
+   23,
+   56,
+   39
+  ],
+  "demo": {
+   "url": "https://accountingpro-demo.way4tech.com/",
+   "label": "Accounting Pro demo"
+  },
+  "guide": "/odoo-guides/odoo-accounting-pro/"
+ },
  "suites/auto-parts": {
   "shots": [
    87,

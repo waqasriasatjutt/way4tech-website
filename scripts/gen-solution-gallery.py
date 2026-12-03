@@ -77,6 +77,7 @@ PAGES = {
     'suites/travel-agency': ['odoo-travel-agency-management'],
     'suites/print-suite': ['odoo-printing-press-management', 'odoo-label-printing'],
     'suites/rental': ['odoo-rental-management', 'odoo-equipment-rental-management'],
+    'suites/accounting-pro': ['odoo-accounting-pro'],
     'suites/integrations': ['odoo-shopify-connector', 'odoo-sales-messaging-tools'],
     # industries
     'industries/car-wash': ['odoo-car-wash-management', 'odoo-appointment-booking'],

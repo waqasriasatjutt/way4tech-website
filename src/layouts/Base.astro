@@ -61,7 +61,17 @@ const effDescription = clampDescription(ov?.description || description);
 const effCanonical = ov?.canonical || canonical;
 const effNoindex = ov?.noindex === true ? true : noindex;
 
-const pageTitle = effTitle ? `${effTitle} | ${SITE.name}` : `${SITE.name} - ${SITE.tagline}`;
+/*
+ * Tab and SERP title: "Page | Way4Tech". A title that already names the brand
+ * (some portal overrides and older pages carry "... | Way4Tech" themselves) is
+ * not suffixed again, so the tab never reads "X | Way4Tech | Way4Tech".
+ */
+const brandTitle = (t?: string) => {
+  if (!t) return `${SITE.name} - ${SITE.tagline}`;
+  const clean = t.trim().replace(/\s*[|\-–]\s*Way4Tech\s*$/i, '');
+  return /\bway4tech\b/i.test(clean) ? clean : `${clean} | ${SITE.name}`;
+};
+const pageTitle = brandTitle(effTitle);
 const canonicalURL = effCanonical || new URL(Astro.url.pathname, SITE.url).toString();
 
 /*
@@ -185,9 +195,12 @@ const sdArray = [orgSchema, ...(isHome ? [webSiteSchema] : []), ...(Array.isArra
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#714B67" />
+    {/* Icon set drawn from the real W4T mark (public/logo-w4t.png). The .ico
+        comes first with an explicit size so browsers that understand SVG pick
+        the sharper SVG below it; iOS takes the opaque 180px PNG. */}
+    <meta name="theme-color" content="#0b254d" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href={canonicalURL} />

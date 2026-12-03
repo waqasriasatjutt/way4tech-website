@@ -127,7 +127,7 @@ export const STATS = [
 
 export const HIGHLIGHTS = [
   { icon: '🧩', title: 'Odoo developers', desc: 'Python and OWL module work on Odoo Community, Enterprise and Odoo.sh.' },
-  { icon: '🌍', title: '18 country guides', desc: 'Tax, e-invoicing, payroll and payment notes for each market we cover.' },
+  { icon: '🌍', title: '21 country guides', desc: 'Tax, e-invoicing, payroll and payment notes for each market we cover.' },
   { icon: '🖥️', title: 'Live demos', desc: 'Garage, salon, facility, transport, travel and more, running on real Odoo.' },
   { icon: '🔧', title: '200+ published modules', desc: 'Listed on the Odoo App Store, each with its own page and screenshots.' },
   { icon: '🛡️', title: 'Support and hosting', desc: 'Monitoring, backups and security patching on your server or ours.' },

@@ -2,7 +2,7 @@ import { DEMO_COUNT } from './demos';
 export const SITE = {
   name: 'Way4Tech',
   tagline: 'Odoo ERP that fits your business - not the other way around.',
-  description: 'Odoo implementation and custom module company. 200+ modules published on the Odoo App Store. Implementation, customisation, hosting and support for Pakistan, the UAE, Saudi Arabia and 15 more markets.',
+  description: 'Odoo implementation and custom module company. 200+ modules published on the Odoo App Store. Implementation, customisation, hosting and support for Pakistan, the UAE, Saudi Arabia and 18 more markets.',
   url: 'https://way4tech.com',
   email: 'info@way4tech.com',
   alt_email: 'waqasriasatjutt@gmail.com',
@@ -485,6 +485,6 @@ export const FAQS = [
   { q: 'Do you handle ZATCA Phase 2 e-invoicing in Saudi Arabia?', a: "Yes. ZATCA Phase 2 clearance and reporting runs on Odoo's own Saudi e-invoicing localisation. We configure it, onboard each invoicing unit with ZATCA, and test clearance in the simulation environment before go-live." },
   { q: 'Can you migrate us from Odoo 14/15/16/17 to the latest version?', a: 'Yes. Our migration service covers database, custom modules, attachments, and historical transactions, with a test environment for sign-off before cutover.' },
   { q: 'Do you provide ongoing support?', a: 'Yes. Support contracts with agreed response times, plus monitoring, backups and security patching for the servers we host.' },
-  { q: 'Which countries do you work with?', a: 'We are based in Pakistan and work remotely, mostly with clients in Pakistan, the UAE and Saudi Arabia. We publish localisation guides for 18 markets: Saudi Arabia, UAE, Qatar, Kuwait, Oman, Bahrain, Pakistan, India, Bangladesh, Egypt, Jordan, Turkey, UK, Germany, France, US, Canada and Australia.' },
+  { q: 'Which countries do you work with?', a: 'We are based in Pakistan and work remotely, mostly with clients in Pakistan, the UAE and Saudi Arabia. We publish localisation guides for 21 markets: Saudi Arabia, UAE, Qatar, Kuwait, Oman, Bahrain, Pakistan, India, Bangladesh, Egypt, Jordan, Turkey, UK, Germany, France, Poland, Belgium, US, Canada, Australia and Malaysia.' },
   { q: 'Do you offer fixed-price projects?', a: 'Yes. For well-scoped implementations we deliver fixed-price with milestones. For discovery-phase work or ongoing customization we offer transparent T&M.' },
 ];

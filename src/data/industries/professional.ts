@@ -113,7 +113,7 @@ export const PROFESSIONAL_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'insurance brokerage',
     metaTitle: 'Odoo for Insurance Brokers: rollout plan, modules, and book migration',
     metaDescription:
-      'What an Odoo rollout looks like for a broker, agency or MGA: migrating the in-force book, quote to policy, commission reconciled against carrier statements, renewals and retention.',
+      'What an Odoo rollout looks like for an insurance broker or MGA: the in-force book, quote to policy, commission against carrier statements, and renewals.',
     summary:
       'Retail brokers, commercial agencies and MGAs. Migrating the in-force book, placing risks across carriers, and reconciling commission against what the carrier actually paid.',
     intro:
@@ -199,7 +199,7 @@ export const PROFESSIONAL_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'travel agency',
     metaTitle: 'Odoo for Travel Agencies: rollout plan, modules, and margin control',
     metaDescription:
-      'How a travel agency or tour operator rolls out Odoo: the booking file, supplier net cost against sell price, deposits and balances, fixed departures with seat control, and what to prepare.',
+      'How a travel agency or tour operator rolls out Odoo: the booking file, supplier net cost against sell price, deposits and balances, fixed departures.',
     summary:
       'Retail agencies and the tour operators behind them. Booking files, supplier cost against sell price, deposit and balance control, and seats on fixed departures.',
     intro:
@@ -285,7 +285,7 @@ export const PROFESSIONAL_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'solar EPC',
     metaTitle: 'Odoo for Solar EPC: rollout plan, modules, and project margin control',
     metaDescription:
-      'How a solar installer or EPC contractor rolls out Odoo: design to bill of materials, milestone billing, grid connection tracking, commissioning records, and margin measured per job.',
+      'How a solar installer or EPC contractor rolls out Odoo: design to bill of materials, milestone billing, grid connection tracking and margin per job.',
     summary:
       'Installers, EPC contractors and O&M businesses. Design into a purchase list, milestone billing, commissioning records that survive a warranty claim, and margin per job.',
     intro:

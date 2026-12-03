@@ -90,7 +90,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   /* ───────────── CORE ───────────── */
   "odoo-implementation": {
     metaTitle: "Odoo Implementation Services: Discovery to Go-Live",
-    metaDescription: "How an Odoo implementation actually runs: process mapping, gap decisions, a prototype on your own data, migration reconciliation, UAT, cutover and hypercare.",
+    metaDescription: "How an Odoo implementation runs: process mapping, gap decisions, a prototype on your own data, migration reconciliation, UAT, cutover and hypercare.",
     lede: "An Odoo implementation is a decision project with software attached. We run the decisions first, then build once.",
     intro: [
       "Configuring Odoo is finite work and well understood. What takes the time is agreeing how the business will actually run: which company owns which cost, what a confirmed order commits you to, who may change a price, and what happens to the years of history sitting in the system you are leaving. Those answers are not in the software. They come out of your team, and getting them on paper is most of the job.",
@@ -230,7 +230,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "odoo-customization": {
     metaTitle: "Odoo Customization: Custom Modules and Reports",
-    metaDescription: "Custom Odoo development done so it survives the next upgrade: specification, separate modules, tests, code review and handover. What we build, what we refuse, and why.",
+    metaDescription: "Custom Odoo development done so it survives the next upgrade: specification, separate modules, tests, code review and handover. What we build and refuse.",
     lede: "Custom code is a liability you agree to carry. We keep it small, keep it in its own module, and write it so the next upgrade does not eat it.",
     intro: [
       "Most customisation requests are one of three things: a real difference in how your business works, a report nobody could find, or a habit carried over from the last system. Only the first is worth code. Part of this service is telling you which of the three you have, before anyone is billed for building it.",
@@ -507,7 +507,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "odoo-support": {
     metaTitle: "Odoo Support and Maintenance with SLA Tiers",
-    metaDescription: "What an Odoo support contract covers: triage and response tiers, monitoring, verified backups, patching, performance tuning and a monthly report you can read.",
+    metaDescription: "What an Odoo support contract covers: triage and response tiers, monitoring, verified backups, patching, performance tuning and a monthly report.",
     lede: "Support is worth paying for when it prevents the outage, not just when it answers the phone afterwards.",
     intro: [
       "Most Odoo support contracts are sold as a response time and delivered as an inbox. The response time matters, but it is the smaller half. The half that decides whether you have a bad year is the routine work nobody sees: checking that backups actually restore, watching disk and memory before they run out, applying security patches, and noticing the query that has been getting slower every month.",
@@ -625,7 +625,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "hire-odoo-developer": {
     metaTitle: "Hire Odoo Developers: Dedicated or Part-Time",
-    metaDescription: "How a dedicated Odoo developer engagement runs: role definition, trial period, working agreement, code standards, reporting and the exit plan. What you have to supply.",
+    metaDescription: "How a dedicated Odoo developer engagement runs: role definition, trial period, working agreement, code standards, reporting and the exit plan.",
     lede: "A dedicated developer is a capacity decision. It works when you have a backlog and someone to own it, and it fails when neither is true.",
     intro: [
       "Hiring through an agency solves a supply problem, not a management problem. The engagements that go well have three things in place: a backlog someone has already prioritised, a person on your side who answers questions the same day, and a definition of done that is not just the developer saying it is finished. Without those, you are paying for a full-time seat and using half of it.",
@@ -741,7 +741,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "odoo-integration": {
     metaTitle: "Odoo Integration Services: APIs and Webhooks",
-    metaDescription: "Odoo integration done so failures are visible: field mapping, master-of-record decisions, idempotency, retry, reconciliation and a log you can search. Phases and pitfalls.",
+    metaDescription: "Odoo integration done so failures are visible: field mapping, master-of-record decisions, idempotency, retry, reconciliation and a log you can search.",
     lede: "Integrations are easy to demonstrate and hard to run. The work is not the connection, it is what happens on the day one side is down.",
     intro: [
       "Any competent developer can move a record from one system to another. What separates an integration that lasts from one that quietly corrupts your data is everything around that: deciding which system is right when the two disagree, making sure a retried message cannot be applied twice, and knowing within minutes when the flow has stopped rather than at month end.",
@@ -862,7 +862,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "odoo-migration": {
     metaTitle: "Odoo Migration and Version Upgrade Services",
-    metaDescription: "Upgrading Odoo without losing data or a week of trading: assessment, custom module porting, test conversions, parallel validation, a rehearsed cutover and a rollback point.",
+    metaDescription: "Upgrading Odoo without losing data or a week of trading: assessment, custom module porting, test conversions, a rehearsed cutover and a rollback point.",
     lede: "An upgrade is a rehearsal problem. The first conversion is never the one you go live on.",
     intro: [
       "Two things move in an upgrade and they move differently. The database has to be converted so that older records still mean what they meant. The custom code has to be ported so it still attaches to a version of Odoo that has changed underneath it. Doing both at once, once, on the live system, is how upgrades earn their reputation.",
@@ -982,7 +982,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   /* ───────────── STRATEGY ───────────── */
   "odoo-consultancy": {
     metaTitle: "Odoo Consultancy: Architecture and Roadmap",
-    metaDescription: "Independent Odoo advice for founders and CTOs: edition choice, hosting model, multi-company structure, cost modelling and a phased roadmap with the trade-offs written down.",
+    metaDescription: "Independent Odoo advice for founders and CTOs: edition choice, hosting model, multi-company structure, cost modelling and a phased roadmap.",
     lede: "Advice you can act on, with the trade-offs stated. Including the times the answer is that Odoo is the wrong fit.",
     intro: [
       "Most ERP decisions are made once and lived with for years. Whether you run one company or five in the database, whether the group consolidates in the system or in a spreadsheet, which edition you buy, where it is hosted: each of these is cheap to decide and expensive to reverse after a year of transactions.",
@@ -1098,7 +1098,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "odoo-training": {
     metaTitle: "Odoo Training for Users, Admins, Developers",
-    metaDescription: "Role-based Odoo training on your own configured system: curriculum design, hands-on labs, assessment, recordings and a support channel afterwards. What makes training stick.",
+    metaDescription: "Role-based Odoo training on your own configured system: curriculum design, hands-on labs, assessment, recordings and a support channel afterwards.",
     lede: "Training on a demo database teaches people a system they will never use. We train on yours, with your data.",
     intro: [
       "Adoption failures are usually described as training failures, and they usually are not. People do not resist the software, they resist not knowing what to do when the screen does not match what they were shown. That happens when training runs on a generic instance, when it is delivered as one long session a fortnight before go-live, and when the exceptions are left out because they complicate the slides.",
@@ -1215,7 +1215,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   /* ───────────── CLOUD ───────────── */
   "odoo-saas-hosting": {
     metaTitle: "Odoo Hosting and Multi-Tenant SaaS Platforms",
-    metaDescription: "Managed Odoo hosting and multi-tenant SaaS operations: sizing, provisioning, backups with tested restores, patching, monitoring, isolation and a documented exit path.",
+    metaDescription: "Managed Odoo hosting and multi-tenant SaaS operations: sizing, provisioning, backups with tested restores, patching, monitoring and a documented exit path.",
     lede: "Hosting is judged on the worst day, not the average one. The questions that matter are the restore, the patch and the exit.",
     intro: [
       "Two different jobs share this name. One is running your own Odoo instance properly: sized correctly, backed up in a way that has been tested, patched on a schedule and watched by something that wakes a human. The other is running a platform where you sell Odoo to your own customers, which adds tenant provisioning, isolation, per-tenant backup and a support model.",
@@ -1334,7 +1334,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "odoo-audit": {
     metaTitle: "Odoo Health Audit: Code, Database, Security",
-    metaDescription: "An independent audit of a live Odoo instance: code quality, database performance, security posture, workflow efficiency and licence exposure, with a written report and a ranked fix list.",
+    metaDescription: "An independent audit of a live Odoo instance: code quality, database performance, security, workflow efficiency, licence exposure and a ranked fix list.",
     lede: "An audit is worth buying when you need an independent answer, especially about work that someone else did.",
     intro: [
       "Most audits get commissioned for one of three reasons: the system has become slow and nobody can say why, a vendor relationship is ending and you need to know what you are inheriting, or an upgrade is being considered and the custom code is an unknown. All three need the same thing, which is somebody reading what is actually installed rather than what the documentation claims.",
@@ -1453,7 +1453,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   /* ───────────── COMPLIANCE ───────────── */
   "odoo-localization": {
     metaTitle: "Odoo Localization: Country Setup and Reports",
-    metaDescription: "How an Odoo localization engagement runs: requirement confirmation with your adviser, chart of accounts, document layouts, bilingual output, testing and the maintenance that follows.",
+    metaDescription: "How an Odoo localization engagement runs: requirements with your adviser, chart of accounts, document layouts, bilingual output, testing and maintenance.",
     lede: "Localization is a delivery job with an adviser attached. Your accountant states the requirement, we configure it and prove it in the system.",
     intro: [
       "Every localization engagement has the same shape regardless of the country. Somebody who is professionally accountable, your accountant, auditor or in-house finance lead, states what the local requirement is. We configure the system to produce it, test it against documents they will recognise, and show them the trail from a transaction to the output. Then we agree who watches for changes, because local requirements move and a system that was correct last year is not automatically correct now.",
@@ -1570,7 +1570,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "odoo-e-invoicing": {
     metaTitle: "Odoo E-invoicing: Build, Test and Go-Live",
-    metaDescription: "How an e-invoicing project runs in Odoo: confirming the requirement with your adviser, data readiness, sandbox testing, failure handling, archiving and the monitoring that follows.",
+    metaDescription: "How an e-invoicing project runs in Odoo: confirming the requirement with your adviser, data readiness, sandbox testing, failure handling and archiving.",
     lede: "E-invoicing turns invoicing into an integration. The invoice is no longer finished when you print it, and the project has to be designed around that.",
     intro: [
       "The change that catches teams out is not the file format. It is that an external system now has an opinion about your invoice. Something can be rejected, held, or accepted only after a delay, which means invoicing acquires states it never had before, and somebody has to own the ones that go wrong.",
@@ -1689,7 +1689,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   /* ───────────── HR ───────────── */
   "odoo-payroll-setup": {
     metaTitle: "Odoo Payroll Setup: Rule Books and Parallel Runs",
-    metaDescription: "How a payroll configuration project runs: rule capture from your policy and adviser, structure build, parallel runs against known payslips, bank output, and handover to your team.",
+    metaDescription: "How a payroll configuration project runs: rule capture from your policy and adviser, structure build, parallel runs against known payslips, bank output.",
     lede: "Payroll is the one system where being nearly right is the same as being wrong. It is proved by parallel running, not by demonstration.",
     intro: [
       "Payroll projects are judged on a single question: does it produce the same payslip your existing process produces, for every employee, including the awkward ones. Nothing else counts, and no amount of configuration review substitutes for running both systems side by side on the same period and reconciling to the last unit.",
@@ -1813,7 +1813,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   /* ───────────── RETAIL ───────────── */
   "odoo-pos-deployment": {
     metaTitle: "Odoo POS Deployment for Retail and Restaurants",
-    metaDescription: "Rolling out Odoo POS across sites: hardware proving, menu and product setup, offline behaviour, staff training, a pilot store, and the multi-site rollout that follows.",
+    metaDescription: "Rolling out Odoo POS across sites: hardware proving, menu and product setup, offline behaviour, staff training, a pilot store, then the wider rollout.",
     lede: "A POS rollout is judged at the counter during the busiest hour. Everything in the plan works backwards from that.",
     intro: [
       "Back-office software gets a second chance. A till does not. If it is slow, if the receipt printer stalls, if the connection drops and the queue stops moving, the staff invent a workaround the same day and you spend the next month unpicking it. So the whole approach is built around what happens at the counter under pressure, not around a feature list.",
@@ -1934,7 +1934,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   /* ───────────── DIGITAL ───────────── */
   "odoo-ecommerce": {
     metaTitle: "Odoo eCommerce Development: Shop and Checkout",
-    metaDescription: "Building an Odoo shop that trades: catalogue structure, checkout and payment, shipping and fulfilment, performance, migration without losing rankings, and post-launch iteration.",
+    metaDescription: "Building an Odoo shop that trades: catalogue structure, checkout and payment, shipping and fulfilment, performance, and migration without losing rankings.",
     lede: "A shop is not a website. It is an operations project with a storefront on the front of it.",
     intro: [
       "The design is the visible part and the smallest part of the risk. What decides whether an Odoo shop works is the catalogue structure, whether the checkout survives a real card failure, whether stock shown online is the stock you have, and whether a customer who ordered at midnight gets a parcel without anybody re-keying anything. Those are operations questions, and they belong in the plan before anyone chooses a colour.",

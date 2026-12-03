@@ -73,7 +73,7 @@ export const COMPARISONS: Comparison[] = [
     category: "Enterprise ERP",
     framing: "The large-enterprise suite against a mid-market platform. Where the SAP overhead is earned, and where it is not.",
     metaTitle: "Odoo vs SAP",
-    metaDescription: "Odoo vs SAP compared on deployment, source access, customisation, ecosystem and implementation shape, including where SAP is the better choice and how a migration to Odoo runs.",
+    metaDescription: "Odoo vs SAP compared on deployment, source access, customisation and ecosystem, including where SAP is the better choice and how a migration to Odoo runs.",
     intro: [
       "This page compares Odoo with SAP's enterprise line: S/4HANA, and the older ECC systems still in service. SAP Business One is a different product with a different implementation shape and it has its own page.",
       "Both are real ERP systems and both will run a business. What decides the purchase is not a feature list, it is the size and shape of organisation each one is built for, and how much of your process you are willing to replace with a template.",
@@ -144,7 +144,7 @@ export const COMPARISONS: Comparison[] = [
     category: "Cloud ERP",
     framing: "Vendor-run cloud against a platform you can host yourself. The trade is control for accountability.",
     metaTitle: "Odoo vs NetSuite",
-    metaDescription: "Odoo vs NetSuite compared on deployment, source access, customisation, upgrades and implementation shape, including where NetSuite is the better choice and how a migration to Odoo runs.",
+    metaDescription: "Odoo vs NetSuite compared on deployment, source access, customisation and upgrades, including where NetSuite wins and how a migration to Odoo runs.",
     intro: [
       "NetSuite is a cloud ERP owned by Oracle. It is delivered as a service: Oracle runs it, Oracle upgrades it, and there is no version you install on your own server.",
       "That single fact drives most of the differences below. If you want one vendor accountable for the whole stack, it is an argument for NetSuite. If you want the code and the database, it is an argument for Odoo.",
@@ -215,7 +215,7 @@ export const COMPARISONS: Comparison[] = [
     category: "Mid-market ERP",
     framing: "Two mid-market ERPs aimed at the same buyer. The tie-breaker is usually how deep you already are in Microsoft.",
     metaTitle: "Odoo vs Microsoft Dynamics 365 Business Central",
-    metaDescription: "Odoo vs Microsoft Dynamics 365 Business Central compared on deployment, source access, extensions, ecosystem and upgrades, including where Business Central is the better choice.",
+    metaDescription: "Odoo vs Microsoft Dynamics 365 Business Central compared on deployment, source access, extensions and upgrades, and where Business Central wins.",
     intro: [
       "Business Central is Microsoft's ERP for small and mid-sized businesses, descended from Navision. It is sold and implemented through the Microsoft partner channel.",
       "Odoo and Business Central compete for the same buyer, and the honest tie-breaker is rarely a feature. It is whether your organisation already runs on Microsoft 365, Azure and the Power Platform, and whether your IT function is a Microsoft function.",
@@ -286,7 +286,7 @@ export const COMPARISONS: Comparison[] = [
     category: "Business app suite",
     framing: "A suite of connected apps against one application with modules. It is a data model question, not a feature count.",
     metaTitle: "Odoo vs Zoho",
-    metaDescription: "Odoo vs Zoho compared on data model, deployment, customisation and implementation shape, including when Zoho is the better choice and how a migration to Odoo runs.",
+    metaDescription: "Odoo vs Zoho compared on data model, deployment and customisation, including when Zoho is the better choice and how a migration to Odoo runs.",
     intro: [
       "Zoho publishes a large set of business applications from one vendor: CRM, accounting, inventory, HR, help desk and more, sold individually and as a bundle.",
       "The structural difference is that Zoho is a set of applications that integrate with each other, while Odoo is one application whose modules share a single database. That shows up on the day one record has to be right in four places at the same moment.",
@@ -357,7 +357,7 @@ export const COMPARISONS: Comparison[] = [
     category: "Accounting software",
     framing: "Accounting software against an ERP. Most businesses asking this question do not need to move yet.",
     metaTitle: "Odoo vs QuickBooks",
-    metaDescription: "Odoo vs QuickBooks compared honestly: what each is built for, when moving to an ERP is justified, when staying is the right call, and how a migration actually runs.",
+    metaDescription: "Odoo vs QuickBooks compared: what each is built for, when moving to an ERP is justified, when staying is the right call, and how a migration runs.",
     intro: [
       "QuickBooks is accounting software. Odoo is an ERP that includes accounting. Comparing them feature by feature is the wrong exercise, because they are built for different jobs.",
       "The real question is whether the business has outgrown bookkeeping. Plenty have not, and moving early costs money and slows things down.",
@@ -430,7 +430,7 @@ export const COMPARISONS: Comparison[] = [
     category: "Finance and ERP portfolio",
     framing: "Sage is several products, not one. The comparison changes completely depending on which one you have been quoted.",
     metaTitle: "Odoo vs Sage",
-    metaDescription: "Odoo vs Sage compared product by product: which Sage you are actually comparing, where each fits, when Sage is the better choice, and how a migration to Odoo runs.",
+    metaDescription: "Odoo vs Sage compared product by product: which Sage you are comparing, where each fits, when Sage is the better choice, and how a migration to Odoo runs.",
     intro: [
       "Sage is a portfolio rather than a single product. Sage 50 and Sage 200 sit at the accounting and small business end, Sage Intacct is cloud financial management, and Sage X3 targets larger operations with manufacturing and distribution.",
       "So the first question is which Sage product is on the table. Against Sage 50 the comparison is accounting software against an ERP. Against Sage X3 it is one ERP against another. Answering the wrong one of those wastes a month.",
@@ -502,7 +502,7 @@ export const COMPARISONS: Comparison[] = [
     category: "Accounting software",
     framing: "The bookkeeping standard most Indian businesses already run, against one connected system. Entry speed against shared data.",
     metaTitle: "Odoo vs Tally",
-    metaDescription: "Odoo vs Tally compared on what each is built for, when Tally is still the right answer, what an Odoo migration involves, and where the switching cost actually sits.",
+    metaDescription: "Odoo vs Tally compared on what each is built for, when Tally is still the right answer, what an Odoo migration involves, and where the switching cost sits.",
     intro: [
       "Tally is the accounting system a very large number of Indian small and mid-sized businesses run on, and most Indian accountants know it. TallyPrime is the current product.",
       "Odoo is an ERP. The comparison is not accounting feature against accounting feature, it is whether your business needs the system that surrounds the ledger.",
@@ -576,7 +576,7 @@ export const COMPARISONS: Comparison[] = [
     category: "Mid-market ERP",
     framing: "SAP's product for smaller companies, sold only through partners. Often a group decision rather than a product decision.",
     metaTitle: "Odoo vs SAP Business One",
-    metaDescription: "Odoo vs SAP Business One compared on deployment, extension model, add-ons, partners and upgrades, including when Business One is the better choice and how a migration runs.",
+    metaDescription: "Odoo vs SAP Business One compared on deployment, extension model, add-ons, partners and upgrades, including when Business One is the better choice.",
     intro: [
       "SAP Business One is SAP's product for small and mid-sized businesses. It is a different product from S/4HANA, with a different architecture and a different implementation shape, and it is sold and implemented through SAP partners.",
       "It competes with Odoo directly. In practice the decision is often settled by something outside the feature list: a parent company already on SAP, or a partner with a proven add-on for your industry.",
@@ -648,7 +648,7 @@ export const COMPARISONS: Comparison[] = [
     category: "Open-source ERP",
     framing: "Two open-source ERPs. ERPNext has no paid edition, and for some buyers that settles it.",
     metaTitle: "Odoo vs ERPNext",
-    metaDescription: "Odoo vs ERPNext compared on licensing, architecture, ecosystem, hiring and upgrades, including the cases where ERPNext is the better choice and how a move between them runs.",
+    metaDescription: "Odoo vs ERPNext compared on licensing, architecture, ecosystem, hiring and upgrades, including where ERPNext is the better choice and how a move runs.",
     intro: [
       "ERPNext is an open-source ERP built on the Frappe framework, in Python with MariaDB underneath. Odoo Community is open source too, with a paid Enterprise edition on top of it.",
       "That difference is the honest centre of this comparison. ERPNext has no edition split: what is in the product is in the product. Odoo has features that exist only in the paid edition, and buyers who find that out late are right to be annoyed about it.",
@@ -719,7 +719,7 @@ export const COMPARISONS: Comparison[] = [
     category: "No system yet",
     framing: "The most common system we replace, and still the right answer for more businesses than software vendors admit.",
     metaTitle: "Odoo vs Spreadsheets",
-    metaDescription: "When spreadsheets are still the right answer and when they stop being one: the signs a business has outgrown them, what an Odoo rollout replaces, and how the move actually runs.",
+    metaDescription: "When spreadsheets are still the right answer and when they stop being one: the signs a business has outgrown them, and how the move to Odoo actually runs.",
     intro: [
       "Most businesses run on spreadsheets before they run on anything else, and for a while that is correct. They are fast, they impose no process, and everyone can already use one.",
       "This page is about the point where that stops being true, and about the point before it, where buying an ERP costs money and buys very little.",

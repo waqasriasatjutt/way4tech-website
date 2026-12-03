@@ -456,7 +456,7 @@ export const SERVICES_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'events',
     metaTitle: 'Odoo for Event Planners: rollout plan, modules, and event data preparation',
     metaDescription:
-      'How an events agency, wedding planner, caterer or venue rolls out Odoo: the booking diary, package margin, supplier paperwork, crew rosters, payment milestones, and the sequence to follow.',
+      'How an events agency, wedding planner or caterer rolls out Odoo: booking diary, package margin, supplier paperwork, crew rosters and payment milestones.',
     summary:
       'Agencies, wedding planners, caterers and venues. A diary that refuses clashes, package margin you can see before you sell, and milestones that get chased.',
     intro:

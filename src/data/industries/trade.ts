@@ -27,7 +27,7 @@ export const TRADE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'jewellery retail',
     metaTitle: 'Odoo for Jewellery Retail: rollout plan, modules, and rate setup',
     metaDescription:
-      'How a jeweller rolls out Odoo: the daily metal rate, making and wastage on the counter price, old gold buy-back, goods out on memo, and stock counted in grams as well as pieces.',
+      'How a jeweller rolls out Odoo: the daily metal rate, making and wastage on the counter price, old gold buy-back, goods on memo, and stock counted in grams.',
     summary:
       'Showrooms, the goldsmith bench and the bullion counter. How the daily rate, making charges and weight reconciliation get agreed before the tills are switched on.',
     intro:
@@ -112,7 +112,7 @@ export const TRADE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'fuel retail',
     metaTitle: 'Odoo for Fuel Stations: rollout plan, modules, and wet stock control',
     metaDescription:
-      'How a filling station or forecourt group rolls out Odoo: tank and nozzle setup, shift reconciliation, tanker deliveries, wet stock variance, fleet credit accounts and the forecourt shop.',
+      'How a filling station rolls out Odoo: tank and nozzle setup, shift reconciliation, tanker deliveries, wet stock variance and fleet credit accounts.',
     summary:
       'Single sites and forecourt groups. Tank and nozzle setup, shift reconciliation, wet stock variance and credit fleet accounts, in the order they have to be built.',
     intro:
@@ -282,7 +282,7 @@ export const TRADE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'equipment rental',
     metaTitle: 'Odoo for Equipment Rental: rollout plan, modules, and fleet setup',
     metaDescription:
-      'How a plant or tool hire business rolls out Odoo: unit level fleet records, rate cards, availability across a date range, off-hire and damage, workshop jobs and inspection certificates.',
+      'How a plant or tool hire business rolls out Odoo: unit level fleet records, rate cards, availability by date range, off-hire and damage, workshop jobs.',
     summary:
       'Plant yards, tool hire shops and access fleets. Unit level records, rate cards, availability and off-hire, in the sequence that stops a machine being promised twice.',
     intro:
@@ -367,7 +367,7 @@ export const TRADE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'bottled water delivery',
     metaTitle: 'Odoo for Water Delivery: rollout plan, modules, and container control',
     metaDescription:
-      'How a bottling plant or home and office water business rolls out Odoo: the returnable container ledger, deposits, coupon books and subscriptions, round reconciliation, and batch testing.',
+      'How a water bottling and home delivery business rolls out Odoo: the returnable container ledger, deposits, coupon books, rounds and batch testing.',
     summary:
       'Bottling plants, distributors and home and office rounds. The container ledger, deposits, coupons and the daily run reconciliation, built before anything else is switched on.',
     intro:

@@ -1,0 +1,110 @@
+---
+/*
+ * Screenshot tour for solution, suite, industry and product pages.
+ *
+ * Reads src/data/solution-gallery.ts by page key ("suites/garage",
+ * "industries/car-wash", "products/w4t-garage-management") and renders
+ * nothing when the page has no entry, so a template can carry the tag
+ * unconditionally. Every image is a real screen from the product's own guide,
+ * served from public/shots/ as WebP in two widths with width and height set,
+ * so the grid reserves its space before anything loads (no layout shift).
+ * Clicking a picture opens it full size in a <dialog>; without JavaScript the
+ * link simply opens the image.
+ */
+import { pageGallery } from '~/data/solution-gallery';
+
+export interface Props {
+  /** Page key, or several to try in order (first one with a tour wins). */
+  page: string | string[];
+  /** Product or sector name for the heading, e.g. "Garage Management". */
+  name?: string;
+  /** Overrides for the links under the grid. */
+  demo?: { url: string; label?: string } | null;
+  guide?: string | null;
+  pdf?: string | null;
+  class?: string;
+}
+const { page, name, class: cls = 'mt-14' } = Astro.props;
+const keys = Array.isArray(page) ? page : [page];
+const key = keys.find((k) => pageGallery(k)) ?? keys[0];
+const g = pageGallery(key);
+const demo = Astro.props.demo !== undefined ? Astro.props.demo : g?.demo;
+const guide = Astro.props.guide !== undefined ? Astro.props.guide : g?.guide;
+const pdf = Astro.props.pdf !== undefined ? Astro.props.pdf : g?.pdf;
+const id = `tour-${key.replace(/[^a-z0-9]+/gi, '-')}`;
+---
+{g && g.shots.length > 0 && (
+  <section class={`shot-tour ${cls}`} aria-labelledby={id} data-shot-tour>
+    <h2 id={id} class="h3">{name ? `${name} on screen` : 'See it on screen'}</h2>
+    <p class="mt-3 text-ink-700">
+      {g.shots.length} real screens from the software, taken from {guide ? <a href={guide} class="font-medium text-brand-600 hover:text-brand-700">the step by step guide</a> : 'the user guide'}. Click any picture to see it full size.
+    </p>
+    <div class="mt-6 grid gap-6 sm:grid-cols-2">
+      {g.shots.map((s, i) => (
+        <figure class="flex flex-col">
+          <a href={s.src} class="block overflow-hidden rounded-xl border border-ink-200 bg-ink-50 shadow-sm transition hover:border-brand-300"
+             data-shot-index={i} data-full={s.src} data-caption={s.caption} aria-label={`Open full size: ${s.caption}`}>
+            <img src={s.small} srcset={`${s.small} ${s.sw}w, ${s.src} ${s.w}w`}
+                 sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 100vw"
+                 width={s.w} height={s.h} alt={s.alt} loading="lazy" decoding="async"
+                 class="h-auto w-full" />
+          </a>
+          <figcaption class="mt-2 text-sm text-ink-600">{s.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+    {(demo || guide || pdf) && (
+      <div class="mt-8 flex flex-wrap gap-3">
+        {demo && <a href={demo.url} target="_blank" rel="noopener" class="btn-primary">See it live &#8599;</a>}
+        {guide && <a href={guide} class="btn-secondary">Read the full guide</a>}
+        {pdf && <a href={pdf} class="btn-secondary">Download the PDF guide</a>}
+      </div>
+    )}
+    <dialog class="shot-tour-dialog m-auto max-h-[95vh] w-[min(96vw,1400px)] rounded-xl bg-white p-0 shadow-2xl backdrop:bg-ink-900/80">
+      <figure class="relative">
+        <img alt="" class="block h-auto max-h-[85vh] w-full object-contain" data-dialog-img />
+        <figcaption class="flex items-center justify-between gap-4 px-4 py-3 text-sm text-ink-700">
+          <span data-dialog-cap></span>
+          <span class="flex flex-none gap-2">
+            <button type="button" class="rounded-lg border border-ink-200 px-3 py-1" data-dialog-prev aria-label="Previous screen">&larr;</button>
+            <button type="button" class="rounded-lg border border-ink-200 px-3 py-1" data-dialog-next aria-label="Next screen">&rarr;</button>
+            <button type="button" class="rounded-lg border border-ink-200 px-3 py-1" data-dialog-close aria-label="Close">&times;</button>
+          </span>
+        </figcaption>
+      </figure>
+    </dialog>
+  </section>
+)}
+
+<script>
+  for (const tour of document.querySelectorAll<HTMLElement>('[data-shot-tour]')) {
+    const dlg = tour.querySelector<HTMLDialogElement>('dialog');
+    const img = tour.querySelector<HTMLImageElement>('[data-dialog-img]');
+    const cap = tour.querySelector<HTMLElement>('[data-dialog-cap]');
+    const links = [...tour.querySelectorAll<HTMLAnchorElement>('a[data-full]')];
+    if (!dlg || !img || !cap || typeof dlg.showModal !== 'function') continue;
+    let at = 0;
+    const show = (i: number) => {
+      at = (i + links.length) % links.length;
+      const a = links[at];
+      const thumb = a.querySelector('img');
+      img.src = a.dataset.full || '';
+      img.alt = thumb?.alt || '';
+      cap.textContent = a.dataset.caption || '';
+    };
+    links.forEach((a, i) => a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      show(i);
+      dlg.showModal();
+    }));
+    tour.querySelector('[data-dialog-prev]')?.addEventListener('click', () => show(at - 1));
+    tour.querySelector('[data-dialog-next]')?.addEventListener('click', () => show(at + 1));
+    tour.querySelector('[data-dialog-close]')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(at - 1);
+      if (e.key === 'ArrowRight') show(at + 1);
+    });
+  }
+</script>

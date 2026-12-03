@@ -1,0 +1,90 @@
+---
+title: "Audit trail and lock dates in Odoo 20 Community: an audit log nobody can edit, lock rules and month-end close"
+metaTitle: "Odoo 20 Audit Trail, Lock Rules and Close"
+description: "Add a tamper-evident audit log, lock rules per journal and user group, duplicate bill checks, exception flags and a month-end close to Odoo 20 Community."
+targetQuery: "odoo audit trail accounting"
+category: "Operations"
+summary: "The audit log with old and new values and a SHA-256 hash chain, lock rules beyond the lock dates, duplicate vendor bills, seven exception checks and a month-end close checklist with CFO sign-off."
+published: 2026-12-03
+updated: 2026-12-03
+series: "odoo-accounting-pro"
+seriesOrder: 3
+modules:
+  - name: "Accounting Pro Audit and Controls"
+    technical: "wt_accounting_pro_audit"
+    version: "20.0"
+    note: "USD 99, Odoo 20 Community, needs Invoicing"
+demo:
+  url: "https://accountingpro-demo.way4tech.com/"
+  label: "Accounting Pro demo"
+related: ["odoo-accounting-pro", "odoo-20-vendor-bill-approval-workflow", "odoo-audit-log-import-export-recent-records"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Can an administrator delete or edit the audit log?"
+    a: "Not through Odoo. The log is read-only in code and in the access rights for every user, administrators included. Each entry is chained to the previous one with SHA-256, and Verify Integrity names the first entry that was changed directly in the database."
+  - q: "What does the audit log record?"
+    a: "Changes to posted journal entries and their items, payments, accounts, taxes, journals and partner bank accounts: who, when, the field, the old value and the new value. Postings, resets to draft, cancellations and deletions are recorded too."
+  - q: "How is a lock rule different from Odoo's lock date?"
+    a: "Odoo's lock dates apply to a whole company. A lock rule applies to chosen journals and user groups, can let the CFO post anyway, and can stop non-CFO users from back-dating entries by more than a set number of days. Locked entries cannot be reset to draft either."
+  - q: "How are duplicate vendor bills found?"
+    a: "Same vendor and reference, or, if you switch it on, same vendor and the same total within a window of days (7 by default). The company chooses to warn and flag the bill or to block posting."
+  - q: "Can a user clear their own exception?"
+    a: "No. A reviewer clears an exception with a reason, and nobody can clear an exception on an entry they posted."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+An auditor asks three things about a ledger: who changed what, whether closed periods stayed closed, and what looked odd. Odoo 20 Community tracks some field changes in the chatter and has one lock date per company. Accounting Pro Audit and Controls (`wt_accounting_pro_audit`) adds a log that nobody can edit, lock rules per journal and user group, duplicate bill checks, exception flags and a month-end close with a CFO sign-off.
+
+The examples come from the demo company, Larkfield Trading Co.
+
+## The audit log
+
+Every change to posted journal entries and their items, payments, accounts, taxes, journals and partner bank accounts is written to the log: the user, the time, the field, the old value and the new value. Postings, resets to draft, cancellations and deletions are logged as events of their own.
+
+<Shot src="/odoo-guides/odoo-20-accounting-audit-trail-lock-dates/audit-log.webp" alt="Audit log on the demo listing changes with date, user, object, field, old value and new value" width={1600} height={1000} caption="The audit log: who, when, old value and new value." />
+
+No user can change or delete a log entry, not even an administrator through the interface. Each entry carries a SHA-256 hash of its content and of the entry before it. Verify Integrity recomputes the chain and names the first entry that was altered in the database, which is the evidence an auditor needs that the log itself was not touched.
+
+## Lock rules beyond the lock date
+
+A lock rule names journals, user groups or both, and a date on or before which nothing can be posted. It can let the CFO post anyway, and it can set a back-dating limit: users who are not CFO cannot post an entry dated more than so many days in the past. Entries inside a locked period cannot be reset to draft.
+
+<Shot src="/odoo-guides/odoo-20-accounting-audit-trail-lock-dates/lock-rules.webp" alt="Lock rules on the demo: sales and purchases closed before go-live, and clerks limited to entries no older than 45 days" width={1600} height={1000} caption="Two rules on the demo: a go-live lock and a 45 day back-dating limit for clerks." />
+
+## Duplicate vendor bills
+
+A bill from the same vendor with the same reference is flagged as a possible duplicate. Switch on Match on Amount and Date and a bill from the same vendor with the same total within the window (7 days by default) is flagged too. The company chooses Warn and flag, or Block posting.
+
+## Exceptions to review
+
+Seven checks run when an entry posts. Each one can be switched off in Settings.
+
+| Check | Flags an entry when |
+|---|---|
+| Unusual amount | The total is a set multiple (3 by default) of the partner's or account's average, once there are at least 5 earlier documents |
+| Round amount | The total is a multiple of a round figure (1,000 by default) |
+| Weekend posting | It was posted on a Saturday or Sunday |
+| After-hours posting | It was posted outside working hours (7:00 to 19:00 by default) |
+| Posted by non-accountant | The user who posted it has no accounting role |
+| Back-dated entry | Its date is more than a set number of days (30 by default) before the posting day |
+| Possible duplicate | The duplicate bill check matched it |
+
+<Shot src="/odoo-guides/odoo-20-accounting-audit-trail-lock-dates/exceptions.webp" alt="Exceptions list on the demo with open and cleared items: unusual amount, round amount, possible duplicate, posted by non-accountant, back-dated entry, after-hours and weekend posting" width={1600} height={1000} caption="Open exceptions waiting for a reviewer." />
+
+A reviewer clears each exception with a reason. Nobody can clear an exception on an entry they posted themselves.
+
+## Month-end close
+
+A close period is built from your task templates, each with an owner, a due date and an activity. The close shows progress and overdue tasks. Only the CFO signs it off, and with Lock on Sign-off (on by default) signing off creates a lock rule for the period end. A signed-off close can be reopened by the CFO.
+
+<Shot src="/odoo-guides/odoo-20-accounting-audit-trail-lock-dates/close.webp" alt="Close November 2026 on the demo, signed off, with its tasks, owners, due dates and status" width={1600} height={1000} caption="November 2026, signed off by the CFO." />
+
+<Callout title="The Auditor role">
+Give an external auditor the read-only Auditor role. They see the audit log, the exceptions, the close and the reports, and can change nothing.
+</Callout>
+
+## Next
+
+The [fixed assets chapter](/odoo-guides/odoo-20-fixed-assets-deferred-revenue/) covers depreciation that posts itself. Back to the [Accounting Pro guide](/odoo-guides/odoo-accounting-pro/).

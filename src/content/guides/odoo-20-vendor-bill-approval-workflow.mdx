@@ -1,0 +1,102 @@
+---
+title: "Vendor bill and payment approval in Odoo 20 Community: multi-level maker-checker before posting"
+metaTitle: "Odoo 20 Bill and Payment Approval Workflow"
+description: "Make vendor bills, credit notes, payments and manual entries in Odoo 20 Community wait for one or more approvers before posting, with no self-approval."
+targetQuery: "odoo vendor bill approval workflow"
+category: "Operations"
+summary: "Approval rules by document type, amount, journal, partner tag or analytic account; levels that start at their own amount; posting blocked until approved; a Waiting for Me list; and a logged CFO override."
+published: 2026-12-03
+updated: 2026-12-03
+series: "odoo-accounting-pro"
+seriesOrder: 2
+modules:
+  - name: "Accounting Pro Approvals"
+    technical: "wt_accounting_pro_approvals"
+    version: "20.0"
+    note: "USD 69, Odoo 20 Community, needs Invoicing"
+  - name: "Accounting Pro Assets Approvals"
+    technical: "wt_accounting_pro_assets_approvals"
+    version: "20.0"
+    note: "Free bridge, approval of asset disposals and sales"
+  - name: "Accounting Pro Batch Payment Approvals"
+    technical: "wt_accounting_pro_batch_approval"
+    version: "20.0"
+    note: "Free bridge, approval of payment batches"
+demo:
+  url: "https://accountingpro-demo.way4tech.com/"
+  label: "Accounting Pro demo"
+related: ["odoo-accounting-pro", "odoo-20-accounting-audit-trail-lock-dates", "odoo-sale-purchase-approval-workflow"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Which documents can need approval?"
+    a: "Vendor bills, customer credit notes, outgoing payments and manual journal entries. With the free bridges, asset disposals and payment batches too."
+  - q: "Can the person who entered a bill approve it?"
+    a: "No. The person who created or submitted a document can never approve it. An option also stops one person from approving more than one level of the same document."
+  - q: "What if the amount changes after approval?"
+    a: "An increase above the approved amount needs a new approval before the document can post."
+  - q: "What happens in an emergency?"
+    a: "The CFO can approve at once with a mandatory reason. The skipped levels, the CFO's name and the reason stay on the request and on the document."
+  - q: "Does the register payment button still work?"
+    a: "Yes. When the payment needs approval, the wizard creates the payment and holds it for approval instead of posting it."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+In Odoo 20 Community anyone with accounting rights can post a bill and pay it. Most auditors will ask who checked a large bill before it was paid, and the honest answer is often the same person who typed it. Accounting Pro Approvals (`wt_accounting_pro_approvals`) puts a maker-checker step in front of the documents that move money: vendor bills, customer credit notes, outgoing payments and manual journal entries.
+
+The examples come from the demo company, Larkfield Trading Co., which has five rules and bills in every state: waiting, approved, rejected and overridden.
+
+## Approval rules
+
+A rule applies to one document type in one company, from an amount in company currency. It can be narrowed to chosen journals, partner tags or analytic accounts. Each rule has levels, and each level starts at its own amount, so small bills stop at the first level and large ones climb higher.
+
+<Shot src="/odoo-guides/odoo-20-vendor-bill-approval-workflow/rule-form.webp" alt="Approval rule for vendor bills from 5,000 with two levels: Finance Manager from 5,000 and CFO from 20,000, each with named approvers" width={1600} height={1000} caption="The demo's vendor bill rule: the finance manager from 5,000, the CFO as well from 20,000." />
+
+The demo has five rules:
+
+| Document | From | Levels |
+|---|---|---|
+| Vendor bills | 5,000 | Finance Manager from 5,000, CFO from 20,000 |
+| Outgoing payments | 10,000 | Anyone in the CFO group |
+| Manual journal entries | 2,000 | Anyone in the Approver group |
+| Customer credit notes | 1,000 | Finance Manager |
+| Asset disposals and sales | 5,000 | Finance Manager, through the free Assets Approvals bridge |
+
+Approvers are named users or a group. A group is resolved per company, so the same rule works in a multi-company database.
+
+## Posting is blocked until approved
+
+When a document matches a rule, Confirm does one of two things, as set in Settings: it submits the document for approval, or it refuses with a message. The document shows who it is waiting for. Nothing posts until the last level has approved, and an option posts it automatically at that point.
+
+<Shot src="/odoo-guides/odoo-20-vendor-bill-approval-workflow/bill-pending.webp" alt="Vendor bill in draft on the demo with a banner showing it waits for approval, the levels and the approvers, and Approve and Reject buttons" width={1600} height={1000} caption="A 26,500 bill: the finance manager has approved, the CFO is next." />
+
+If someone raises the amount after approval, the document needs a new approval. The register payment wizard holds a payment that needs approval as a draft and submits it, instead of failing.
+
+## Waiting for Me
+
+Every approver has a Waiting for Me list with what waits for them. Each new document also creates an activity and, if switched on, an email. Approve and Reject both go into the chatter, and a rejection needs a reason; the requester gets an activity to fix or cancel the document.
+
+<Shot src="/odoo-guides/odoo-20-vendor-bill-approval-workflow/approval-mine.webp" alt="Waiting for Me list on the demo showing approval requests with document, partner, amount, requester and current level" width={1600} height={1000} caption="What waits for the signed-in approver." />
+
+## Every level on record
+
+The request keeps each level with its approvers, the decision, who made it, when and why. Decided requests cannot be deleted. All Requests filters by status, type, requester or overrides, which is the list an auditor asks for.
+
+<Shot src="/odoo-guides/odoo-20-vendor-bill-approval-workflow/approval-request.webp" alt="Approval request on the demo approved through a CFO override, with the skipped level, the CFO's name and the reason recorded" width={1600} height={1000} caption="An override: the level skipped, by whom and why." />
+
+## The emergency override
+
+When a payment cannot wait for the whole chain, the CFO can approve at once. The reason is mandatory, and the skipped levels, the name and the reason stay on the request and on the document. It is the one way round the rules, and it is visible.
+
+<Callout title="Two settings to decide on day one">
+Turn on "one level per person" if you do not want the same manager approving both levels of a large bill. Turn on automatic posting after the last approval only if the clerk does not need to check the bill again before it posts.
+</Callout>
+
+## With other modules
+
+Two free bridges extend approvals. Assets Approvals makes asset disposals and sales wait for approval before their entries post. Batch Payment Approvals puts a whole payment batch through the same rules before the money leaves. The Recurring module submits generated documents for approval when a rule applies.
+
+## Next
+
+Approval controls what gets posted. The [audit chapter](/odoo-guides/odoo-20-accounting-audit-trail-lock-dates/) covers what happens after: the log, lock rules and exceptions. Back to the [Accounting Pro guide](/odoo-guides/odoo-accounting-pro/).

@@ -70,7 +70,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.2",
   "price": 79.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/w4_direct_print/",
@@ -115,7 +115,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.1.1.1",
   "price": 59.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/w4_pos_print/",
@@ -152,7 +152,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.1.1.1",
   "price": null,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/w4_resto_base/",
@@ -263,7 +263,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.2",
+  "latestVersion": "20.0.1.1.3",
   "price": 149.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/w4_resto_delivery/",
@@ -596,7 +596,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.1.0",
+  "latestVersion": "20.0.2.1.1",
   "price": null,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/w4_resto_print_bridge/",
@@ -989,14 +989,16 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "suite": "Tools and Utilities",
   "version": "19.0.1.0.0",
   "versions": [
-   "19.0"
+   "19.0",
+   "20.0"
   ],
   "latestVersion": "20.0.1.0.0",
   "price": 399.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/w4t_auto_parts_wholesale/",
   "storeUrls": {
-   "19.0": "https://apps.odoo.com/apps/modules/19.0/w4t_auto_parts_wholesale/"
+   "19.0": "https://apps.odoo.com/apps/modules/19.0/w4t_auto_parts_wholesale/",
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/w4t_auto_parts_wholesale/"
   },
   "published": true
  },
@@ -1231,7 +1233,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/w4t_pharmacy_management/",
@@ -1306,7 +1308,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.6",
+  "latestVersion": "20.0.1.0.7",
   "price": 30.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/themes/19.0/way4tech_enterprise_theme/",
@@ -1367,7 +1369,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 89.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_account_asset/",
@@ -1406,7 +1408,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_accounting_dashboard/",
@@ -1415,6 +1417,568 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_dashboard/"
   },
   "published": true
+ },
+ "wt-accounting-pro": {
+  "technical": "wt_accounting_pro",
+  "name": "Accounting Pro",
+  "summary": "Base of the Accounting Pro suite: the Accounting Pro app, four finance roles (User, Approver, CFO, Auditor), company settings for report periods and ageing buckets, shared by reports, approvals, audit and the CFO dashboard.",
+  "intro": [
+   "The shared foundation of the Accounting Pro suite for Odoo 20 Community."
+  ],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Accounting Pro app with Reports, Approvals, Control, Closing and Configuration menus",
+     "Roles: User, Approver, CFO / Manager, and a read-only Auditor",
+     "Default report period per company, following your fiscal year",
+     "Ageing buckets per company, e.g. 30,60,90,120 or 15,45",
+     "Multi-company: every setting is per company",
+     "Installs next to other community accounting apps without conflicts"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": null,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-approvals": {
+  "technical": "wt_accounting_pro_approvals",
+  "name": "Accounting Pro Approvals",
+  "summary": "Configurable multi-level approval rules for vendor bills, customer credit notes, outgoing payments and manual journal entries. Amount thresholds in company currency, journals, partner tags and analytic conditions, no self-approval, posting blocked until approved, reasons in the chatter, activities and email to approvers, and a logged CFO emergency override.",
+  "intro": [
+   "Maker-checker control on the documents that move money."
+  ],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Vendor bills, customer credit notes, outgoing payments, manual journal entries",
+     "Conditions: company, journals, minimum amount, partner tags, analytic accounts",
+     "Multi-level sequences with an amount per level",
+     "Approvers by name or by group, resolved per company",
+     "Creator and requester can never approve; optional one level per person",
+     "Posting and confirming blocked until approved; amount increases need a new approval",
+     "Approve and reject with reasons in the chatter",
+     "Activities and email to approvers; Waiting for Me list"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.1",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.1",
+  "price": 69.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-assets": {
+  "technical": "wt_accounting_pro_assets",
+  "name": "Accounting Pro Assets",
+  "summary": "Fixed asset management for Odoo 20 Community: asset categories, straight line, declining balance and declining then straight line depreciation, prorata, salvage value, assets created from vendor bills, depreciation schedules posted automatically, pause and resume, revaluation and impairment, partial and full disposal or sale with the gain or loss entry, transfers between locations and analytic accounts, asset register with drill-down and Excel export, and deferred revenue and expenses on the same engine.",
+  "intro": [
+   "Fixed assets, deferred expenses and deferred revenue on one depreciation engine."
+  ],
+  "sections": [
+   {
+    "heading": "Everything it does",
+    "bullets": [
+     "Straight line, declining balance, declining then straight line",
+     "Prorata by days, extra last period",
+     "Starts on the acquisition date, the first of the month or the next month",
+     "Salvage value, by amount or %",
+     "Assets taken over with depreciation already booked",
+     "Assets created from vendor bill lines, per unit",
+     "Daily posting job, or post up to today by hand",
+     "Pause and resume, schedule moved out"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 99.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-assets-approvals": {
+  "technical": "wt_accounting_pro_assets_approvals",
+  "name": "Accounting Pro Assets Approvals",
+  "summary": "Connects Accounting Pro Assets with Accounting Pro Approvals: disposals and sales above an amount wait for multi-level approval before the disposal entry is posted, and entries generated by assets are not mistaken for manual journal entries.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "Everything it does",
+    "bullets": [
+     "Approval rules for asset disposals and sales",
+     "Amount is the book value removed or the sale price",
+     "Depreciation and revaluation entries are not treated as manual entries",
+     "Installs automatically with both modules"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": null,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-audit": {
+  "technical": "wt_accounting_pro_audit",
+  "name": "Accounting Pro Audit and Controls",
+  "summary": "Tamper-evident audit log of posted entries, payments, accounts, taxes, journals and bank accounts with old and new values; lock rules per journal and group beyond Odoo lock dates; back-dating limits; duplicate vendor bill detection; exception flags for unusual, round, weekend and after-hours postings; and a month-end close checklist with owners, due dates and CFO sign-off.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Audit log of posted entries and items, payments, accounts, taxes, journals, partner bank accounts",
+     "Immutable in code and in access rights; SHA-256 hash chain with integrity check",
+     "Lock rules per journal and user group; back-dating limit for non-CFO users",
+     "Duplicate vendor bill detection: reference, or amount within N days; warn or block",
+     "Exception flags: unusual amount, round amount, weekend, after hours, non-accountant, back-dated, duplicate",
+     "Exceptions list, cleared with a reason by someone other than the poster",
+     "Month-end close: templates, owners, due dates, activities, progress, CFO sign-off and reopen",
+     "Sign-off can lock the period automatically"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 99.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-bank": {
+  "technical": "wt_accounting_pro_bank",
+  "name": "Accounting Pro Bank",
+  "summary": "Import bank statements (CSV and Excel with a saved column map per bank, OFX, QIF, CAMT.053, MT940) with duplicate file and duplicate line protection, reconcile them on a fast two-pane screen with suggestions, partial matching, write-offs and auto-match rules, reconcile all matched lines at once, undo with a logged reason, and print the bank reconciliation report in PDF or Excel.",
+  "intro": [
+   "Bank statements in, reconciled, and proven."
+  ],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "CSV and Excel with saved column maps; OFX / QFX, QIF, CAMT.053, MT940",
+     "Journal found from the account number; currency checked",
+     "Duplicate file and duplicate transaction protection; the file kept with the statement",
+     "Partner found from the counterparty account number or name",
+     "Suggestions by reference, amount and partner; search any open item",
+     "Several items per bank line, partial amounts, write-offs with taxes",
+     "Match rules with tolerance; write-off rules with fixed, percentage or label amounts",
+     "Auto-match on import and nightly; Reconcile all matched"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 79.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-batch-approval": {
+  "technical": "wt_accounting_pro_batch_approval",
+  "name": "Accounting Pro Batch Payment Approvals",
+  "summary": "Bridge between Accounting Pro Batch Payments and Accounting Pro Approvals: payment batches go through the approval levels (their own rules, or the outgoing payment rules on the batch total) before they are paid, and the payments of an approved batch need no second approval.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Vendor Payment Batches as a document type in approval rules",
+     "Outgoing payment rules apply to the batch total when no batch rule exists",
+     "No self-approval, levels, override, as in Accounting Pro Approvals",
+     "Installs by itself with both modules"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": null,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-batch-payment": {
+  "technical": "wt_accounting_pro_batch_payment",
+  "name": "Accounting Pro Batch Payments",
+  "summary": "Select the vendor bills to pay, review amounts and vendor bank accounts, pay them in one batch (one payment per vendor, partial payments allowed), export the bank file in ISO 20022 pain.001 or CSV with protection against exporting twice, and email each vendor a remittance advice. With Accounting Pro Approvals the batch goes through maker-checker approval first.",
+  "intro": [
+   "The weekly payment run, done in minutes."
+  ],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "\"Pay in a Batch\" from the vendor bills list",
+     "One payment per vendor, or per bill",
+     "Partial payments, settled as partials",
+     "Checks for missing bank accounts, currency and amounts before paying",
+     "ISO 20022 pain.001.001.03 and CSV bank files",
+     "Second export of a file only by the CFO, logged",
+     "Remittance advice PDF by email",
+     "Approval of the batch with Accounting Pro Approvals (free bridge)"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 49.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-budget": {
+  "technical": "wt_accounting_pro_budget",
+  "name": "Accounting Pro Budget",
+  "summary": "Budgets for Odoo 20 Community by period, account and analytic account: budget vs actual vs committed, variance and percentage used, monthly or quarterly split, revisions with full history, and control at posting: warn, block, or hold the vendor bill or journal entry until the CFO approves the overrun. Budget columns on the Accounting Pro profit and loss.",
+  "intro": [
+   "Budget control that acts when the money is committed, not at month end."
+  ],
+  "sections": [
+   {
+    "heading": "Everything it does",
+    "bullets": [
+     "Budget lines per account, analytic account and period",
+     "Split yearly lines into months or quarters",
+     "Actual from posted journal items, analytic share respected",
+     "Committed from confirmed purchase orders",
+     "Available, variance, variance % and percentage used",
+     "Report only, warn, block or CFO approval",
+     "Tolerance percentage before the control applies",
+     "Check on vendor bills, receipts and manual entries"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 69.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-budget-purchase": {
+  "technical": "wt_accounting_pro_budget_purchase",
+  "name": "Accounting Pro Budget Purchase",
+  "summary": "Adds purchase orders to Accounting Pro Budget: confirmed orders not yet billed count as committed spend, and confirming a purchase order that would exceed the budget warns, blocks or waits for the CFO, the same way vendor bills do.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "Everything it does",
+    "bullets": [
+     "Committed from confirmed orders, untaxed, in company currency",
+     "Billing moves an amount from committed to actual",
+     "Expense account from the product and fiscal position",
+     "Analytic distribution respected",
+     "Warn, block or CFO approval on confirmation",
+     "Installs automatically with Budget and Purchase"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": null,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-budget-reports": {
+  "technical": "wt_accounting_pro_budget_reports",
+  "name": "Accounting Pro Budget Reports",
+  "summary": "Connects Accounting Pro Budget with Accounting Pro Reports: pick a budget on the interactive profit and loss to add Budget, Over / (Under) Budget and Achieved % columns to every line, prorated to the report period, in the screen, Excel and PDF.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "Everything it does",
+    "bullets": [
+     "Budget, over or under budget and achieved %",
+     "Budget lines prorated by days to the period",
+     "Works with comparison columns and unfolded accounts",
+     "In the Excel and PDF exports",
+     "Installs automatically with Budget and Reports"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": null,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-cheque": {
+  "technical": "wt_accounting_pro_cheque",
+  "name": "Accounting Pro Cheques",
+  "summary": "Register of post-dated cheques received and issued with holding accounts: register, deposit, clear on their date, bounce with the invoices reopened and an optional bank fee charged back, endorse to a vendor, maturity reminders, cheque books with numbering, and cheque printing on any bank layout with the amount in words in one or two languages.",
+  "intro": [
+   "Every cheque, received or issued, from the day it is written to the day the bank pays it."
+  ],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Cheques received and issued, post-dated or not",
+     "PDC holding accounts for received and issued cheques",
+     "Allocation to several invoices or bills, partial amounts, rest on account",
+     "Register, deposit, clear, bounce, endorse to a vendor, cancel",
+     "Clearing posts to the bank outstanding account, ready to reconcile",
+     "Bounce with bank fee, charge back and optional credit hold",
+     "Maturity reminders as activities",
+     "Cheque books with leaf numbering"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 59.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-credit-sale": {
+  "technical": "wt_accounting_pro_credit_sale",
+  "name": "Accounting Pro Credit Control for Sales",
+  "summary": "Bridge between Accounting Pro Follow-ups and Credit Control and Sales: confirmed orders not yet invoiced count against the customer credit limit, and confirming a sales order over the limit, with invoices overdue too long or on credit hold warns, blocks or goes to the CFO for approval.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Open orders count in the credit used",
+     "Credit check on confirming a quotation",
+     "Warn, block (CFO may confirm), CFO approval",
+     "Installs by itself with Sales and Follow-ups"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": null,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-dashboard": {
+  "technical": "wt_accounting_pro_dashboard",
+  "name": "Accounting Pro CFO Dashboard",
+  "summary": "One screen for the CFO: cash and bank balances, receivable and payable ageing, overdue totals, top debtors, approvals waiting, open exceptions, month-end close progress and a twelve-month profit and loss trend, each figure opening the documents behind it.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Cash and bank balances per journal",
+     "Receivable and payable ageing, overdue totals, top five debtors",
+     "Revenue and net profit for the default period, with change against the previous period",
+     "Twelve-month income, expense and net trend",
+     "Approvals waiting, with yours marked (Accounting Pro Approvals)",
+     "Open exceptions and month-end close progress (Accounting Pro Audit and Controls)",
+     "Every tile opens the report, list or document behind it",
+     "Readable by the Auditor role; works with multi-company"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 39.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-followup": {
+  "technical": "wt_accounting_pro_followup",
+  "name": "Accounting Pro Follow-ups and Credit Control",
+  "summary": "Customer follow-up levels by days overdue (email, PDF letter, activity, credit hold), manual and automatic runs with a full history, statements of account in PDF for any period, promises to pay, disputed invoices, and customer credit limits by amount and days overdue that warn, block or need the CFO when an invoice is posted.",
+  "intro": [
+   "Get paid on time and stop selling to customers who do not pay."
+  ],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Follow-up levels by days overdue, per company",
+     "Email template, PDF letter, activity, credit hold per level",
+     "Manual run with review, or automatic every morning",
+     "Full history per customer: level, amount, email, letter, activity, hold",
+     "Promises to pay and disputed invoices",
+     "Statement of account PDF for any period, by email in one click",
+     "Credit limit by amount and by days overdue",
+     "Warn, block or CFO approval when posting an invoice"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 59.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-recurring": {
+  "technical": "wt_accounting_pro_recurring",
+  "name": "Accounting Pro Recurring",
+  "summary": "Recurring journal entries, vendor bills and customer invoices for Odoo 20 Community: any interval in days, weeks, months or years, end date or number of runs, draft or posted, automatic reversal for accruals, preview of the next runs, pause and resume, one document per run date, and posting that respects Accounting Pro approvals and budget control.",
+  "intro": [
+   "Rent, subscriptions, retainers and accruals created on time, every time."
+  ],
+  "sections": [
+   {
+    "heading": "Everything it does",
+    "bullets": [
+     "Journal entries, vendor bills and customer invoices",
+     "Make any existing document recurring",
+     "Every N days, weeks, months or years",
+     "Month ends stay month ends",
+     "Ends never, on a date or after a number of runs",
+     "Create as draft or post automatically",
+     "Accruals reversed the next day",
+     "Preview of the next six runs"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 39.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-accounting-pro-reports": {
+  "technical": "wt_accounting_pro_reports",
+  "name": "Accounting Pro Reports",
+  "summary": "Live interactive financial reports for Odoo 20 Community: Profit and Loss, Balance Sheet, Trial Balance, General Ledger, Partner Ledger, Aged Receivable and Payable, Cash Flow (direct and indirect) and Tax Report, with drill-down to journal items, period comparison, month-by-month columns, filters, unfolding, editable report layouts and export to Excel and PDF.",
+  "intro": [
+   "Interactive financial statements that read straight from the journal items."
+  ],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Profit and Loss, Balance Sheet, Trial Balance, General Ledger, Partner Ledger",
+     "Aged Receivable and Aged Payable at any past date",
+     "Cash Flow Statement, direct and indirect method, reconciled to cash",
+     "Tax report by tax and by tax group",
+     "Comparison: previous period, previous year, 1 to 12 columns, month by month, variance and %",
+     "Drill-down: line, account, journal items, entry",
+     "Filters: date presets, journals, analytic plans and accounts, partners, draft entries, companies",
+     "Editable report layouts with formulas; IFRS style layouts included"
+    ]
+   }
+  ],
+  "category": "Accounting/Accounting",
+  "suite": "Accounting and Finance",
+  "version": "20.0.1.0.1",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.1",
+  "price": 89.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
  },
  "wt-agriculture-farm": {
   "technical": "wt_agriculture_farm",
@@ -1543,7 +2107,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 199.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_ai_assistant/",
@@ -1604,7 +2168,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 79.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_appointment_booking/",
@@ -1870,7 +2434,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.1.1.1",
   "price": 49.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_backup_agent_link/",
@@ -1946,7 +2510,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 79.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_bank_statement_import/",
@@ -1985,7 +2549,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 15.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_barcode_scanner_offline/",
@@ -2044,7 +2608,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 149.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_barcode_warehouse/",
@@ -2108,7 +2672,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 99.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_budget_control/",
@@ -2147,7 +2711,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 99.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_caller_id/",
@@ -2267,7 +2831,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.2",
+  "latestVersion": "20.0.1.0.3",
   "price": 1299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_carwash_management/",
@@ -2276,6 +2840,65 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_carwash_management/"
   },
   "published": true
+ },
+ "wt-cod-order-verification": {
+  "technical": "wt_cod_order_verification",
+  "name": "COD Order Verification",
+  "summary": "Confirm every cash on delivery order before it ships: customer confirm link, WhatsApp click-to-chat, SMS, agent call queue, risk score with reasons, blacklist, delivery hold, auto-cancel and refused parcel (RTO) tracking.",
+  "intro": [
+   "In markets where most online orders are paid in cash at the door, a large share of parcels are refused when the rider arrives, and the shop pays shipping both ways. This module makes every cash on delivery order confirmed before it is packed.",
+   "Courier modules can report outcomes through stock.picking._cod_courier_update ('delivered', 'refused' or 'returned') or sale.order._cod_set_returned."
+  ],
+  "sections": [
+   {
+    "heading": "Features",
+    "bullets": [
+     "Finds COD orders on its own: website orders paid with Odoo's Cash on Delivery method, plus a Cash on Delivery tick box on backend quotations for phone and social media orders.",
+     "Delivery hold: the delivery of an unconfirmed order cannot be validated. Choose Block, Warn, then allow or Do not hold. The transfer shows a red banner.",
+     "Auto-cancel: orders nobody confirmed within a set number of hours are cancelled, the stock is released and the cancellation is counted as a return you did not pay for.",
+     "Retry schedule: each missed call sets the next call time, and the wait grows with each attempt. A customer who asks to be called at 7 pm gets a call back at 7 pm, not a cancellation.",
+     "Risk score from 0 to 100, with the reasons: earlier refusals by the same phone or email (matched after normalising, so 0300-1234567 and +92 300 1234567 are the same person), first order, order value over a limit, missing city, incomplete street address, several open COD orders from one phone, a blacklisted phone or email, and an invalid phone number. Every weight and threshold is a setting.",
+     "High risk handling: a high score sends the order to a manager for approval, or asks for prepayment. The website checkout can hide Cash on Delivery for high risk carts and blacklisted customers, so they pay online instead.",
+     "Phone numbers that make sense: Pakistan mobile (03xx) and landline rules with +92 and 0092 forms, plus India, Bangladesh, Egypt, UAE, Saudi Arabia, Qatar, Kuwait, Oman and Bahrain, and E.164 for everyone else.",
+     "Blacklist of phones and emails with a reason. After a set number of refusals the module suggests an entry, and a manager blocks or dismisses it."
+    ]
+   },
+   {
+    "heading": "See it in Odoo 20",
+    "bullets": [
+     "Dashboard: Orders to call now, confirmation rate, refusal rate at the door, return cost avoided and lost, refusals by city and by product. Click a tile to open the list behind it.",
+     "Call queue for agents: Every unconfirmed COD order, grouped by To Call, No Answer, Call Back and Wrong Number. Each card shows the phone, city, risk score, attempts and next call time, with one-click outcome buttons.",
+     "Risk score with the reasons: The COD Check tab on the sales order: status, score, each signal with its points, the normalised phone, the confirmation link and code, and the full call history.",
+     "Customer confirmation page: What the customer sees from the link: the shop, items, amount to pay and delivery city. No phone, email or street is shown. Confirm or cancel in one tap.",
+     "The same page on a phone: Most COD customers open the link on a phone, so the buttons are big and the page is short.",
+     "WhatsApp button on the order: The agent presses WhatsApp. Odoo opens wa.me with the customer's number in international form and a prefilled message.",
+     "The prefilled WhatsApp message: The text Odoo puts in the WhatsApp message for this demo order, shown as a preview: order number, amount, the confirmation link and the 6-digit code. It is translatable, so it can go out in Urdu or Arabic.",
+     "Delivery on hold: Validating the delivery of an unconfirmed COD order is blocked with a clear message. In warning mode the user can still ship after a confirmation."
+    ]
+   },
+   {
+    "heading": "How it works",
+    "bullets": [
+     "A customer orders on your website and picks Cash on Delivery, or a salesperson ticks Cash on Delivery on a quotation and confirms it.",
+     "The order gets a risk score. Low and medium risk orders go to the call queue and the customer receives the confirmation link. High risk orders wait for a manager or a prepayment.",
+     "The customer confirms on the link, or an agent confirms on the phone or WhatsApp. The delivery is released.",
+     "Nobody answers in time? The order is cancelled and the stock goes back on the shelf.",
+     "If the parcel still comes back, record it as refused or returned. Repeat refusers are suggested for the blacklist and score higher next time."
+    ]
+   }
+  ],
+  "category": "Sales/Sales",
+  "suite": "Payments and Shipping",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 69.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
  },
  "wt-construction-management": {
   "technical": "wt_construction_management",
@@ -2310,7 +2933,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.3.2",
+  "latestVersion": "20.0.1.4.0",
   "price": 99.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_construction_management/",
@@ -2467,7 +3090,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 249.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_coworking_space/",
@@ -2505,7 +3128,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_crm_dashboard/",
@@ -2670,7 +3293,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.1.0",
   "price": 24.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_debrand_odoo/",
@@ -2743,7 +3366,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 129.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_delivery_carrier_connector/",
@@ -2752,6 +3375,124 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_delivery_carrier_connector/"
   },
   "published": true
+ },
+ "wt-delivery-melhor-envio": {
+  "technical": "wt_delivery_melhor_envio",
+  "name": "Melhor Envio Shipping Connector",
+  "summary": "Ship Brazilian orders through Melhor Envio from Odoo: live Correios, Jadlog, Loggi, J&T and Azul Cargo prices at checkout and on the quotation, labels paid from the Melhor Envio wallet and attached to the delivery order, tracking, cancellation, CPF, CNPJ, CEP and NF-e checks.",
+  "intro": [
+   "Melhor Envio is the shipping platform most Brazilian online shops use to buy Correios, Jadlog, Loggi, J&T and Azul Cargo labels at contracted prices. This module connects it to the delivery methods that ship with Odoo, without any other connector underneath."
+  ],
+  "sections": [
+   {
+    "heading": "What it does",
+    "bullets": [
+     "Adds Melhor Envio as a delivery method provider, sandbox or production",
+     "Connects the account with the Melhor Envio OAuth2 flow, from a button, and refreshes the token on its own before it expires",
+     "Quotes live prices at the website checkout and on the quotation",
+     "Picks the cheapest service, the fastest one, or one fixed service, and lets a salesperson compare every service on the quotation",
+     "Builds the parcels from the product shipping sizes, or from Odoo packages and package types",
+     "Declares the goods value as insurance, with optional AR and MP",
+     "Sends the label: cart, payment from the Melhor Envio wallet, generate, print, and the label lands on the delivery order",
+     "Puts the tracking code and the tracking link on the delivery order",
+     "Cancels a label, which returns the money to the wallet",
+     "Updates the status of every open label on a schedule",
+     "Checks CPF, CNPJ, CEP and the NF-e access key before calling Melhor Envio, and supports both content declaration and NF-e shipments"
+    ]
+   }
+  ],
+  "category": "Inventory/Delivery",
+  "suite": "Payments and Shipping",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 79.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-delivery-ninjavan": {
+  "technical": "wt_delivery_ninjavan",
+  "name": "Ninja Van Shipping",
+  "summary": "Ninja Van connector for all six Ninja Van countries: book orders from the delivery, attach the airway bill PDF, track by signed webhooks, collect cash on delivery and reconcile the Ninja Van COD payout.",
+  "intro": [
+   "A Ninja Van delivery method for Odoo's own shipping framework, for every country Ninja Van serves: Singapore, Malaysia, the Philippines, Indonesia, Vietnam and Thailand. One delivery method per country account."
+  ],
+  "sections": [
+   {
+    "heading": "What it does",
+    "bullets": [
+     "OAuth client credentials token, cached until five minutes before it expires and renewed on a 401, as Ninja Van requires",
+     "Creates the Ninja Van order (Order API 4.2) when the delivery is validated, or with Send to Shipper: sender and recipient with each country's own address fields, weight and measurements, items, service type and level (Standard, Express, Same Day, Next Day), pickup date and time slot, delivery time slot and instructions, insured value",
+     "Cash on delivery taken from the order: orders paid with the Cash on Delivery payment method, a Collect COD tick for phone orders, or every open balance. Split deliveries collect once",
+     "Fetches the airway bill PDF once and attaches it to the transfer; when Ninja Van is still processing the order, it is fetched on the Pending Pickup webhook or by a scheduled job",
+     "Tracking number and public tracking link on the transfer",
+     "Cancels the order at Ninja Van while it is waiting for pickup",
+     "Webhook endpoint that checks the X-Ninjavan-Hmac-Sha256 signature, maps every Ninja Van event onto one status list, posts it in the chatter, keeps the history with reasons and proof of delivery, and ignores late or repeated events",
+     "Pricing: fixed price, a rate table, or the Ninja Van price API where it exists (Indonesia only)",
+     "COD settlements: load the delivered COD parcels, enter what Ninja Van paid, confirm; the COD reconciliation report shows collected, settled, short and outstanding amounts"
+    ]
+   }
+  ],
+  "category": "Inventory/Delivery",
+  "suite": "Payments and Shipping",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 79.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-delivery-pk-couriers": {
+  "technical": "wt_delivery_pk_couriers",
+  "name": "PostEx, Trax, BlueEx, M&P and Call Courier Shipping",
+  "summary": "Book PostEx, Trax, BlueEx, M&P and Call Courier shipments from the delivery order, print the label, track every parcel, map cities, and reconcile the courier COD payment against your invoices.",
+  "intro": [
+   "Most online orders in Pakistan are paid in cash on the doorstep, and the cash comes back days later in a courier payment, less the courier's charges and tax. This module books the parcels with five couriers and then closes the loop on the money."
+  ],
+  "sections": [
+   {
+    "heading": "What it does",
+    "bullets": [
+     "Books the shipment from the delivery order, by button or on validation",
+     "Takes the COD amount from the invoice balance or the order total",
+     "Reads weight and pieces from the transfer",
+     "Attaches the courier's own airway bill PDF (PostEx, Trax), or prints a plain 4x6 label of its own for the others",
+     "Keeps a city table per courier, synced from the courier's city list, with aliases for the spellings customers type",
+     "Tracks every parcel on a schedule and by button, maps each courier's statuses onto one list (booked, picked up, in transit, out for delivery, attempted, delivered, returned, cancelled) and posts changes in the chatter",
+     "Cancels a booking at the courier where the courier allows it"
+    ]
+   },
+   {
+    "heading": "COD settlement",
+    "bullets": [
+     "Import the courier's payment statement, CSV or XLSX, with a column map per courier, or fetch payment status by API from PostEx and Trax",
+     "Every line is matched to its delivery and invoice by tracking number",
+     "Short payments, over payments, duplicates and unknown tracking numbers are flagged",
+     "Posting clears the customer invoices, books the courier charges and tax, and leaves the net payout on a COD receivable account for the bank deposit",
+     "Lists delivered COD the courier has not paid after a set number of days"
+    ]
+   }
+  ],
+  "category": "Inventory/Delivery",
+  "suite": "Payments and Shipping",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 79.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
  },
  "wt-dental-clinic-pos": {
   "technical": "wt_dental_clinic_pos",
@@ -2839,7 +3580,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 1299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_dental_management/",
@@ -2950,7 +3691,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 129.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_doc_capture/",
@@ -3058,7 +3799,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 69.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_documents_dms/",
@@ -3138,12 +3879,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Accounting/Accounting",
   "suite": "Accounting and Finance",
-  "version": "19.0.1.1.0",
+  "version": "19.0.1.1.1",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.1.1.3",
   "price": 149.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_dynamic_financial_reports/",
@@ -3188,7 +3929,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.2.1",
+  "latestVersion": "20.0.2.2.2",
   "price": 1299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_enterprise_salon/",
@@ -3233,7 +3974,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.2.0",
+  "latestVersion": "20.0.1.2.2",
   "price": 800.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_enterprise_school/",
@@ -3258,7 +3999,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 10.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/themes/19.0/wt_enterprise_theme/",
@@ -3340,7 +4081,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 249.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_equipment_rental/",
@@ -3441,7 +4182,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 249.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_event_management/",
@@ -3500,7 +4241,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 149.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_face_attendance/",
@@ -3562,7 +4303,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.3.2",
+  "latestVersion": "20.0.1.3.3",
   "price": 850.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_facility_enterprise/",
@@ -3636,7 +4377,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.2.0",
+  "latestVersion": "20.0.1.2.1",
   "price": 349.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_facility_management/",
@@ -3765,7 +4506,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 399.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_freight_forwarding/",
@@ -3836,7 +4577,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_fuel_station/",
@@ -3893,7 +4634,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 199.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_gantt_view/",
@@ -3949,7 +4690,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 69.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_grid_view/",
@@ -4045,7 +4786,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.0.0",
+  "latestVersion": "20.0.2.0.1",
   "price": 249.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_gym_management/",
@@ -4107,7 +4848,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 49.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_helpdesk/",
@@ -4145,7 +4886,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.1",
+  "latestVersion": "20.0.1.2.0",
   "price": 49.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hospital_management/",
@@ -4178,12 +4919,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Hospital",
   "suite": "Healthcare",
-  "version": "19.0.1.0.2",
+  "version": "19.0.1.0.3",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.2",
+  "latestVersion": "20.0.1.0.3",
   "price": 249.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hospital_management_enterprise/",
@@ -4253,12 +4994,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Hospital",
   "suite": "Healthcare",
-  "version": "19.0.1.1.1",
+  "version": "19.0.1.1.2",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.1",
+  "latestVersion": "20.0.1.1.3",
   "price": 500.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hospital_management_ultimate/",
@@ -4297,7 +5038,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 2000.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hotel_management/",
@@ -4368,7 +5109,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 129.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hr_referral_program/",
@@ -4444,7 +5185,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.3.0.2",
+  "latestVersion": "20.0.3.0.3",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_advances/",
@@ -4611,7 +5352,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.3.1.0",
+  "latestVersion": "20.0.3.1.1",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_assets/",
@@ -4698,7 +5439,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.4.9.4",
+  "latestVersion": "20.0.4.9.5",
   "price": null,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_core/",
@@ -4774,7 +5515,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.2.0",
+  "latestVersion": "20.0.2.2.1",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_documents/",
@@ -4852,7 +5593,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.4.0.2",
+  "latestVersion": "20.0.4.0.3",
   "price": 25.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_expense/",
@@ -4930,7 +5671,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.4.5.0",
+  "latestVersion": "20.0.4.5.1",
   "price": 30.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_leave/",
@@ -5007,7 +5748,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.3.2.0",
+  "latestVersion": "20.0.3.2.1",
   "price": 25.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_letters/",
@@ -5087,7 +5828,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.2.0",
+  "latestVersion": "20.0.2.2.1",
   "price": 25.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_lifecycle/",
@@ -5155,7 +5896,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.5.0.2",
+  "latestVersion": "20.0.5.0.3",
   "price": 30.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_loans/",
@@ -5246,7 +5987,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 29.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_onboarding/",
@@ -5323,7 +6064,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.3.1.2",
+  "latestVersion": "20.0.3.1.3",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_overtime/",
@@ -5391,7 +6132,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.4.3.0",
+  "latestVersion": "20.0.4.3.1",
   "price": 45.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_payroll/",
@@ -5432,7 +6173,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.4.0",
+  "latestVersion": "20.0.1.4.1",
   "price": 35.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_payroll_absence/",
@@ -5516,7 +6257,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.3",
+  "latestVersion": "20.0.1.0.4",
   "price": 40.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_payroll_bank_files/",
@@ -5592,7 +6333,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.0.0",
+  "latestVersion": "20.0.2.0.1",
   "price": 30.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_payroll_pk/",
@@ -5625,7 +6366,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.3.0",
+  "latestVersion": "20.0.2.3.1",
   "price": 25.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_payroll_portal/",
@@ -5699,7 +6440,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 39.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_recruitment/",
@@ -5776,7 +6517,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.1.0",
+  "latestVersion": "20.0.2.1.1",
   "price": 15.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_rewards/",
@@ -5842,7 +6583,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.3.1.1",
+  "latestVersion": "20.0.3.1.2",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_service_requests/",
@@ -5919,7 +6660,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.3",
+  "latestVersion": "20.0.1.1.4",
   "price": 25.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_shifts/",
@@ -6045,7 +6786,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.4.0.2",
+  "latestVersion": "20.0.4.0.3",
   "price": 25.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_training/",
@@ -6121,7 +6862,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.1.1",
+  "latestVersion": "20.0.2.1.2",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_travel/",
@@ -6197,7 +6938,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.3.1.1",
+  "latestVersion": "20.0.3.1.2",
   "price": 15.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_wfh/",
@@ -6234,7 +6975,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 25.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hrms_workforce_structure/",
@@ -6362,7 +7103,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_insurance_broker/",
@@ -6401,7 +7142,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_inventory_dashboard/",
@@ -6456,7 +7197,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.2",
+  "latestVersion": "20.0.1.0.3",
   "price": 299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_jewelry_management/",
@@ -6501,7 +7242,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.2",
   "price": 59.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_label_designer/",
@@ -6584,7 +7325,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.2",
+  "latestVersion": "20.0.1.1.3",
   "price": 200.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_labour_camp/",
@@ -6693,7 +7434,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 199.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_laundry_management/",
@@ -6816,13 +7557,61 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_legal_practice/",
   "storeUrls": {
    "19.0": "https://apps.odoo.com/apps/modules/19.0/wt_legal_practice/",
    "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_legal_practice/"
+  },
+  "published": true
+ },
+ "wt-lims": {
+  "technical": "wt_lims",
+  "name": "Laboratory Management (LIMS)",
+  "summary": "Pathology and diagnostic lab management: patients, test catalogue with reference ranges, lab requests, barcode samples, result entry with Low/High/Critical flags, pathologist verification, PDF lab reports with QR verification, analyzer CSV import, patient portal and invoicing.",
+  "intro": [
+   "A laboratory information management system for pathology and diagnostic labs, built on Odoo 20 Community."
+  ],
+  "sections": [
+   {
+    "heading": "How a Sample Moves Through the Lab",
+    "bullets": [
+     "Book: Reception picks the patient, doctor, tests or panels, priority and discount, then confirms.",
+     "Collect: One barcode sample per tube type. Print 50 x 25 mm labels and take payment at the desk.",
+     "Analyse: The lab receives the sample, enters results or imports the analyser CSV. Flags appear at once.",
+     "Verify: The technician submits; the pathologist reviews, adds comments and signs.",
+     "Report: A PDF report with letterhead, signature and QR code is printed or emailed.",
+     "Deliver: Patients download their reports from the portal at any time."
+    ]
+   },
+   {
+    "heading": "Module Features",
+    "bullets": [
+     "Patients and Doctors: Automatic patient ID, gender, date of birth with age in years, or months and days for infants, contact details and a visit history button. Referring doctors and clinics carry an optional commission rate for the referral report.",
+     "Test Catalogue: Departments, sample types with tube colour, price, turnaround time and method per test. Parameters with units, decimals and result type: numeric, text, choice list or positive / negative.",
+     "Reference Ranges by Age and Gender: Separate bands for newborns, infants, children, men and women, with critical limits. The range printed for each patient is picked automatically.",
+     "Panels and Profiles: Bundle tests at a package price: thyroid profile, fever panel, diabetes care, pre-operative and full body checkup ship ready to use.",
+     "Barcode Samples and Labels: One accession number per tube type, collected and received times, small label printing and rejection with a reason (haemolysed, clotted, insufficient, mislabelled). A rejection opens a new sample and an activity to recollect.",
+     "Result Entry with Flags: Enter results per request or on a department worksheet. Low, High and Critical flags are coloured as you type. The previous results of the same patient are shown with an up or down trend. Result cells stay locked until the sample is collected.",
+     "Critical Value Alerts: A critical result posts a note on the request and schedules an activity for the pathologist, once per value.",
+     "Verification and Amendments: Only a pathologist can verify. Verified results are locked; an amendment saves the previous version with its reason and prints an amended report with a new version number."
+    ]
+   }
+  ],
+  "category": "Industries",
+  "suite": "Industry Apps",
+  "version": "20.0.1.1.1",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.1.1",
+  "price": 399.0,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_lims/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_lims/"
   },
   "published": true
  },
@@ -6873,7 +7662,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 89.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_map_view/",
@@ -6944,7 +7733,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 129.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_marketing_automation/",
@@ -6983,7 +7772,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.0.0",
+  "latestVersion": "20.0.2.0.1",
   "price": 1499.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_medical_billing/",
@@ -7022,7 +7811,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 79.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_migration_base/",
@@ -7061,7 +7850,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 100.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_migration_quickbooks/",
@@ -7101,7 +7890,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 120.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_migration_tally/",
@@ -7138,7 +7927,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.2",
   "price": 249.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_n8n_connector/",
@@ -7256,6 +8045,518 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   },
   "published": true
  },
+ "wt-payment-easypaisa": {
+  "technical": "wt_payment_easypaisa",
+  "name": "Easypaisa Payment Provider",
+  "summary": "Accept Easypaisa payments (Easypay hosted checkout, mobile account, card and shop payments) in Odoo 20 eCommerce, customer portal, sales orders and payment links, with server-side status inquiry, IPN listener, pending payment checks and refund recording.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "Features",
+    "bullets": [
+     "Easypay hosted checkout with the two-step confirmation, signed with your hash key (AES, as Easypaisa specifies).",
+     "Three payment methods: Easypaisa mobile account, card through Easypaisa, and Easypaisa shop (OTC token). Turn each on or off.",
+     "Status confirmed with Easypaisa through the inquiry API or the IPN. A changed browser address can never mark an order as paid.",
+     "IPN listener that only accepts notifications from Easypaisa servers for your store.",
+     "Scheduled check of unconfirmed payments, and automatic cancellation once the payment window closes.",
+     "Check Easypaisa Status button on any pending transaction.",
+     "Amount and currency check on every confirmation. PKR only, with a clear message for other currencies.",
+     "Payment window in Pakistan time, set in hours."
+    ]
+   },
+   {
+    "heading": "How to get your Easypaisa merchant account",
+    "bullets": [
+     "Apply for an Easypaisa online merchant account (Easypay) through the Easypaisa business website or your Telenor Microfinance Bank relationship manager. Have your CNIC or company registration, NTN, bank account details and website address ready.",
+     "After approval you receive access to the Easypaisa merchant portal with your Store ID and a Hash Key.",
+     "For status checks, create a partner account under Manage Partner Accounts in the portal. This gives an API username and password. Note your merchant account number.",
+     "Ask Easypaisa for sandbox credentials to test before going live."
+    ]
+   },
+   {
+    "heading": "See it in Odoo 20",
+    "bullets": [
+     "Website checkout: At the payment step the customer chooses Easypaisa, Card (via Easypaisa) or Easypaisa Shop (OTC).",
+     "Credentials and Easypaisa options: Configuration tab of the provider: Store ID, Hash Key and API account (dummy values, secrets masked), the IPN URL to copy, the checkout flow, amount format and timing options.",
+     "Payment methods: Turn the Easypaisa account, card and shop methods on or off and set their order.",
+     "Customer portal: Pay Now on an invoice: Customers open their invoice in the portal and pay it with any active Easypaisa method.",
+     "Payment link from the back office: On an invoice or quotation, use \"Generate a Payment Link\" and send it to the customer. The link opens the same payment form, so the customer can pay with Easypaisa.",
+     "Pending transaction with Check status: \"Check Easypaisa Status\" asks Easypaisa for the latest state of a payment that is still pending.",
+     "Mobile account flow (optional): With the \"Mobile account number on this site\" flow, the customer types the Easypaisa number in Odoo and approves the request on the phone.",
+     "Refund: Mark Refund as Sent: Easypaisa has no merchant refund API, so a refund made from Odoo stays pending with instructions. Send it from the Easypaisa merchant portal, then press \"Mark Refund as Sent\" to record it."
+    ]
+   },
+   {
+    "heading": "Setup in 5 steps",
+    "bullets": [
+     "Install the module. The Pakistani Rupee is activated for you.",
+     "Open Invoicing / Accounting > Configuration > Payment Providers > Easypaisa.",
+     "Enter the Store ID and Hash Key, and the API username, password and account number if you have them.",
+     "Copy the IPN URL shown on the provider into the IPN settings of the Easypaisa merchant portal.",
+     "Leave Live off to test on the Easypaisa sandbox and make a test payment. Then turn Live on and publish the provider."
+    ]
+   }
+  ],
+  "category": "Accounting/Payment Providers",
+  "suite": "Payments and Shipping",
+  "version": "20.0.1.0.2",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.2",
+  "price": 79.0,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_payment_easypaisa/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_payment_easypaisa/"
+  },
+  "published": true
+ },
+ "wt-payment-interswitch": {
+  "technical": "wt_payment_interswitch",
+  "name": "Interswitch Payment Provider Nigeria",
+  "summary": "Accept Interswitch Web Checkout (Quickteller Business) payments in NGN and USD on the website shop, customer portal, invoices, quotations and payment links. Server-side requery, signed webhooks, pending payment checks and refund recording.",
+  "intro": [
+   "Interswitch payment provider for Odoo 20: redirect Web Checkout, transaction requery, HMAC-SHA512 webhooks, status cron and manual refund flow."
+  ],
+  "sections": [
+   {
+    "heading": "Where Your Customers Can Pay",
+    "bullets": [
+     "Website shop checkout: Card, Bank Transfer and USSD appear on the eCommerce payment step. The customer finishes on the Interswitch page.",
+     "Invoices in the customer portal: Customers open their invoice online and press Pay Now. The invoice is marked paid once Interswitch confirms.",
+     "Quotations and sales orders: Ask for a prepayment or full payment when the customer signs the quotation online.",
+     "Payment links: Use Generate a Payment Link on an invoice or order and send it by WhatsApp or email.",
+     "Accounting: Every payment becomes a payment transaction and a posted customer payment, with the Interswitch payment reference kept on it.",
+     "Refunds: Start a full or partial refund from the payment in Odoo, send it from Quickteller Business, then mark it as sent."
+    ]
+   },
+   {
+    "heading": "What Is Inside",
+    "bullets": [
+     "Interswitch Web Checkout (redirect). Odoo posts merchant code, pay item ID, transaction reference, amount in kobo and currency 566 (or 840 for US dollars) to the Interswitch payment page. Card details never touch your Odoo.",
+     "Sandbox and production. With Live unticked the provider uses the Interswitch sandbox for checkout and requery. Tick Live to use production.",
+     "Server-side requery. The values Interswitch posts back to your site are never trusted. Odoo calls the transaction requery API and checks the response code and the amount before it confirms a payment. A paid amount that differs from the order is flagged, not accepted.",
+     "Webhooks with signature check. TRANSACTION.COMPLETED and TRANSACTION.UPDATED events are checked against the X-Interswitch-Signature header (HMAC-SHA512 of the body with your webhook secret). A wrong or missing signature is refused.",
+     "Pending payments are followed up. A scheduled action requeries unconfirmed payments every 15 minutes and cancels the ones Interswitch never received after the expiry time you choose (24 hours by default).",
+     "Check Interswitch Status button on each transaction for a manual check.",
+     "Refunds recorded in Odoo. The standard Refund button creates a pending refund; once you have sent it from Quickteller Business, press Mark Refund as Sent and Odoo books the refund payment.",
+     "Clean references. Odoo references such as INV/2026/00012 are turned into Interswitch-safe references, made unique so a test copy of your database never reuses a production reference."
+    ]
+   },
+   {
+    "heading": "See it in Odoo 20",
+    "bullets": [
+     "Website checkout: At the payment step the customer chooses Card, Bank Transfer or USSD and is sent to the Interswitch payment page.",
+     "Credentials: Configuration tab of the provider: Merchant Code and Pay Item ID (the public sandbox values from the Interswitch documentation), optional USD pay item, Webhook Secret, the Webhook URL to copy into Quickteller Business and the status check timings.",
+     "Payment methods: Card with its Verve, Visa and Mastercard brands, plus Bank Transfer and USSD. Turn each one on or off to match what your Interswitch account offers.",
+     "Customer portal: Pay Now on an invoice: Customers open their invoice in the portal and pay it through Interswitch.",
+     "Payment link from the back office: On an invoice or quotation, use \"Generate a Payment Link\" and send it to the customer. The link opens the same payment form, so the customer can pay with Interswitch.",
+     "Pending transaction with Check status: A payment that Interswitch has not confirmed yet stays pending. \"Check Interswitch Status\" runs the requery on demand.",
+     "Confirmed transaction: A confirmed payment keeps the Interswitch payment reference and is linked to its invoice and customer payment.",
+     "Refund waiting to be sent: A partial refund started from Odoo. Send it from Quickteller Business, then press Mark Refund as Sent."
+    ]
+   },
+   {
+    "heading": "Get Your Interswitch Details",
+    "bullets": [
+     "Sign up for Quickteller Business at Interswitch and complete the business onboarding.",
+     "In the Quickteller Business dashboard, open the developer or integration settings and copy your Merchant Code and Pay Item ID.",
+     "Under Developer Tools > Webhooks, add the Webhook URL shown on the Odoo provider form, select the transaction events and copy the secret.",
+     "For testing, the Interswitch documentation publishes sandbox values (merchant code MX6072, pay item 9405967). Use them while Live is unticked."
+    ]
+   },
+   {
+    "heading": "Good to Know",
+    "bullets": [
+     "Currencies: NGN, and USD where your Interswitch account accepts dollar payments.",
+     "The customer picks card, transfer or USSD on the Interswitch page. The options shown there depend on your Interswitch account.",
+     "Saved cards (tokenization) are not offered. Customers pay on the Interswitch page each time.",
+     "Refunds are sent from Quickteller Business and recorded in Odoo with Mark Refund as Sent. Odoo does not call a refund API.",
+     "Interswitch only answers status checks for the last three months, so older unconfirmed payments are no longer checked.",
+     "Your Odoo must be reachable from the internet over HTTPS for webhooks and the return page.",
+     "Works with Odoo 20 Community and Enterprise. Depends only on the standard Payment module."
+    ]
+   }
+  ],
+  "category": "Accounting/Payment Providers",
+  "suite": "Payments and Shipping",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 69.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-payment-jazzcash": {
+  "technical": "wt_payment_jazzcash",
+  "name": "JazzCash Payment Provider",
+  "summary": "Accept JazzCash Mobile Wallet, card and shop voucher payments in Odoo 20: website checkout, portal invoices and orders, payment links, refunds and automatic status checks.",
+  "intro": [
+   "JazzCash payment provider for Odoo 20 (hosted checkout v1.1, Mobile Wallet REST v2.0, Status Inquiry, IPN and refunds)."
+  ],
+  "sections": [
+   {
+    "heading": "JazzCash Payment Provider for Odoo 20",
+    "bullets": [
+     "Works wherever Odoo takes payments: Built on Odoo's standard payment framework, the same way as the Stripe and Razorpay providers. Customers can pay at eCommerce checkout, on the customer portal (invoices and sales orders), and through \"Generate a Payment Link\" on invoices and quotations. Confirmed payments post to your journal through Accounting's normal payment flow.",
+     "Wallet, card and voucher: Three payment methods: JazzCash Mobile Wallet, Card via JazzCash (Visa, MasterCard) and Voucher. With a voucher, the customer pays at any JazzCash shop. You can also let customers type their wallet number and the last 6 digits of their CNIC in Odoo, then approve the payment on their phone.",
+     "Payments that settle themselves: JazzCash notifies Odoo through the IPN URL. A scheduled action also asks JazzCash for the status of every pending payment, so a customer who closes the browser still gets their order confirmed. Each pending transaction has a \"Check status with JazzCash\" button.",
+     "Refunds from Odoo: Use Odoo's standard Refund button on the payment for a full or partial refund of card and wallet payments. The refund is recorded as its own transaction and payment.",
+     "Every message signed and checked: Requests are signed with HMAC-SHA256 using your Integrity Salt. Every answer is verified in constant time before Odoo trusts it. The amount (in paisa) and the currency must match the order, or the payment is put in error. Passwords, hashes, MPIN, CNIC and mobile numbers are masked in the logs, and CNICs are never stored.",
+     "PKR done right: The installer activates the Pakistani Rupee. JazzCash is only offered on PKR orders and invoices, and the provider form warns you when your company currency is not PKR. Sandbox and live endpoints switch with the standard \"Live\" toggle."
+    ]
+   },
+   {
+    "heading": "See it in Odoo 20",
+    "bullets": [
+     "Website checkout: At the payment step the customer chooses JazzCash Wallet, Card via JazzCash (Visa, MasterCard) or JazzCash Voucher.",
+     "Credentials and JazzCash options: Configuration tab of the provider: Merchant ID, Password, Integrity Salt and MPIN (dummy values, secrets masked), the wallet option, status check timing and the URLs to register with JazzCash.",
+     "Payment methods: Turn the wallet, card and voucher methods on or off and set their order.",
+     "Customer portal: Pay Now on an invoice: Customers open their invoice in the portal and pay it with any active JazzCash method.",
+     "Payment link from the back office: On an invoice or quotation, use \"Generate a Payment Link\" and send it to the customer. The link opens the same payment form, so the customer can pay with JazzCash.",
+     "Pending transaction with Check status: A voucher payment waiting at a JazzCash shop. The JazzCash reference, response code and message are on the transaction, and \"Check status with JazzCash\" asks JazzCash for the latest state.",
+     "Wallet number collected in Odoo (optional): With \"Collect Wallet Number in Odoo\" switched on, the customer types the JazzCash mobile number and the last 6 digits of the CNIC, then approves the payment on the phone.",
+     "Refund from Odoo: On a confirmed JazzCash card or wallet payment, the standard Refund button sends a full or partial refund."
+    ]
+   },
+   {
+    "heading": "Setup in 5 steps",
+    "bullets": [
+     "Install the module. PKR is activated, and the JazzCash provider is created with its payment methods.",
+     "Open Website (or Accounting) > Configuration > Payment Providers > JazzCash.",
+     "Enter your Merchant ID, Password and Integrity Salt. While \"Live\" is off, use your sandbox credentials.",
+     "Publish the provider, make a sandbox payment, then switch to Live with your live credentials."
+    ]
+   },
+   {
+    "heading": "How to get your JazzCash merchant credentials",
+    "bullets": [
+     "Apply for a JazzCash online payments merchant account on the JazzCash website, or through your JazzCash business contact.",
+     "For testing, sign up on the JazzCash sandbox (sandbox.jazzcash.com.pk). Its Integration Credentials page shows a test Merchant ID, Password and Integrity Salt.",
+     "After the account review, JazzCash sends your live Merchant ID, Password and Integrity Salt. To refund wallet payments from Odoo, also enter the Merchant MPIN from the merchant portal."
+    ]
+   }
+  ],
+  "category": "Accounting/Payment Providers",
+  "suite": "Payments and Shipping",
+  "version": "20.0.1.0.2",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.2",
+  "price": 89.0,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_payment_jazzcash/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_payment_jazzcash/"
+  },
+  "published": true
+ },
+ "wt-payment-payfast-pk": {
+  "technical": "wt_payment_payfast_pk",
+  "name": "PayFast Pakistan Payment Provider (GoPayFast)",
+  "summary": "Take PKR payments in Odoo 20 through PayFast Pakistan (gopayfast.com): Visa, Mastercard, UnionPay and PayPak cards, bank accounts and mobile wallets on the hosted PayFast page. Works in eCommerce checkout, invoice and quotation portal payment and payment links. Server-side token, validation hash check on every return and IPN, pending status cron, optional API refunds.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What you get",
+    "bullets": [
+     "Works everywhere Odoo takes payment: eCommerce checkout, invoices and quotations in the customer portal, \"Generate Payment Link\" on invoices and sales orders, and payment transactions in Accounting. Confirmed payments reconcile the invoice or confirm the order the standard way.",
+     "Card, bank account, mobile wallet: Visa, Mastercard, UnionPay and PayPak cards, bank account payments and mobile wallets on the PayFast hosted page. The method the customer picks in Odoo is pre-selected on PayFast.",
+     "Amount locked server side: Odoo requests the PayFast access token itself, bound to the basket and the amount. The Secured Key never reaches the browser, and the amount PayFast echoes back is checked against the order.",
+     "Every notification verified: The validation hash is checked on the customer return and on the server IPN with a constant-time compare. A wrong or missing hash is refused. Duplicate notifications are applied once.",
+     "No stuck payments: A scheduled action asks PayFast for the status of payments that never came back, and a \"Check status with PayFast\" button does the same on demand.",
+     "Refunds and clear errors: Full and partial refunds from Odoo when PayFast enables the refund API on your account. Declines show the PayFast reason (invalid OTP, insufficient balance, card expired and so on) on the transaction."
+    ]
+   },
+   {
+    "heading": "See it in Odoo 20",
+    "bullets": [
+     "Website checkout: At the payment step the customer chooses Card (Visa, Mastercard, UnionPay, PayPak), Bank Account or Mobile Wallet and is sent to PayFast.",
+     "Credentials: Configuration tab of the provider: production and UAT Merchant ID and Secured Key (secrets masked; the UAT values are the public PayFast sample merchant), merchant name, store ID, the refund option and a connection test.",
+     "Payment methods: Turn the card, bank account and mobile wallet methods on or off and set their order.",
+     "Customer portal: Pay Now on an invoice: Customers open their invoice in the portal and pay it with any active PayFast method.",
+     "Payment link from the back office: On an invoice or quotation, use \"Generate a Payment Link\" and send it to the customer. The link opens the same payment form, so the customer can pay with PayFast Pakistan.",
+     "Pending transaction with Check status: \"Check status with PayFast\" asks PayFast for the latest state of a pending payment. The PayFast order date used for the inquiry is shown on the transaction.",
+     "PayFast UAT test page: The real PayFast UAT (test) page, reached from the Odoo checkout with the public sample merchant 102. This page belongs to PayFast; Odoo only sends the customer there.",
+     "Payment Providers menu: The four Pakistan gateways from Way4Tech side by side under Configuration > Payment Providers, here in test mode."
+    ]
+   },
+   {
+    "heading": "Setup in 5 steps",
+    "bullets": [
+     "Install the module. A PayFast Pakistan provider appears under Payment Providers, in test mode with the public PayFast UAT sample merchant so you can try it at once.",
+     "Enter your production Merchant ID and Secured Key from the PayFast merchant portal.",
+     "Optional: set the merchant name shown on the PayFast page, your Store ID, and switch on API refunds if PayFast enabled them for you.",
+     "Click Test PayFast connection and make sure your prices are in PKR.",
+     "Turn on Live, publish the provider, and place a small real order."
+    ]
+   },
+   {
+    "heading": "Good to know",
+    "bullets": [
+     "PayFast Pakistan accepts PKR only. Other currencies are hidden at checkout.",
+     "Without the refund API, refunds are made in the PayFast merchant portal.",
+     "Your Odoo site must be reachable over HTTPS so PayFast can send the payment notification."
+    ]
+   }
+  ],
+  "category": "Accounting/Payment Providers",
+  "suite": "Payments and Shipping",
+  "version": "20.0.1.0.2",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.2",
+  "price": 59.0,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_payment_payfast_pk/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_payment_payfast_pk/"
+  },
+  "published": true
+ },
+ "wt-payment-paymongo": {
+  "technical": "wt_payment_paymongo",
+  "name": "PayMongo Payment Provider Philippines",
+  "summary": "Accept GCash, Maya, GrabPay, QR Ph, cards, ShopeePay, BillEase and online banking in PHP through PayMongo on the website shop, customer portal, invoices and payment links. Hosted checkout, signed webhooks, refunds from Odoo and automatic status checks.",
+  "intro": [
+   "PayMongo payment provider for Odoo 20: Checkout Sessions, webhooks, refunds, status sync."
+  ],
+  "sections": [
+   {
+    "heading": "Where Your Customers Can Pay",
+    "bullets": [
+     "Website shop checkout: GCash, Maya, GrabPay, QR Ph and Card appear as separate choices on the eCommerce payment step.",
+     "Invoices in the customer portal: Customers open their invoice online and press Pay Now. The invoice is marked paid on its own.",
+     "Quotations and sales orders: Ask for a prepayment or full payment when the customer signs the quotation online.",
+     "Payment links: Use Generate Payment Link on an invoice or order and send it by Viber, Messenger or email.",
+     "Accounting: Every payment becomes a payment transaction and a posted customer payment, ready to reconcile.",
+     "Refunds from Odoo: Refund the whole amount or part of it from the customer payment. PayMongo sends the money back to the wallet, card or bank."
+    ]
+   },
+   {
+    "heading": "What Is Inside",
+    "bullets": [
+     "PayMongo Checkout Sessions. Odoo creates the checkout session on the server and sends the customer to the PayMongo hosted page. Card and wallet details never touch your Odoo.",
+     "Test and live keys. Use your sk_test_ key while Live is unticked and your sk_live_ key once you go live. Odoo refuses a key that does not match the mode.",
+     "Payment confirmed with the PayMongo API. When the customer comes back, Odoo asks PayMongo for the real status and checks the amount and currency before it marks anything as paid.",
+     "Webhooks with signature check. The Paymongo-Signature header is checked with your webhook secret, using the test or live signature that matches the provider mode. Old or tampered events are refused, and a repeated event does not change a payment twice.",
+     "Register Webhook button. One click creates the webhook in your PayMongo account and stores its secret.",
+     "Full and partial refunds through the standard Odoo Refund button on the customer payment. Refunds stay pending until PayMongo confirms them.",
+     "Pending payments are followed up. A scheduled action checks open payments and refunds every 15 minutes and expires checkout sessions still unpaid after the time you choose (24 hours by default).",
+     "Check PayMongo Status button on each transaction for a manual check."
+    ]
+   },
+   {
+    "heading": "See it in Odoo 20",
+    "bullets": [
+     "Website checkout: At the payment step the customer chooses GCash, Maya, GrabPay, QR Ph or Card and is sent to the PayMongo checkout for that method.",
+     "Credentials: Configuration tab of the provider: Secret Key and Webhook Secret (dummy test values, secrets masked), the Webhook URL, the Register Webhook button and the expiry time for unpaid sessions.",
+     "Payment methods: Every PayMongo method is an Odoo payment method. Switch on the ones your PayMongo account accepts.",
+     "Customer portal: Pay Now on an invoice: Customers open their invoice in the portal and pay it with a wallet, QR Ph or card.",
+     "Payment transactions: Confirmed, pending and cancelled PayMongo payments and a partial refund, each with the method the customer used.",
+     "A confirmed GCash payment: The transaction keeps the PayMongo checkout session and payment ids for reconciliation and refunds.",
+     "A pending payment: Check PayMongo Status asks PayMongo for the latest state. The scheduled action does the same every 15 minutes.",
+     "Refund from the customer payment: The standard Odoo Refund button on the payment sends a full or partial refund to PayMongo."
+    ]
+   },
+   {
+    "heading": "Get Your PayMongo Keys",
+    "bullets": [
+     "Create a merchant account at paymongo.com. Test keys are available right away; live keys come after PayMongo activates your account.",
+     "In the PayMongo dashboard open Developers and then API keys. Copy the secret key (sk_test_ or sk_live_) and, if you like, the public key.",
+     "Ask PayMongo to enable the methods you want (GCash, Maya, GrabPay, QR Ph, online banking and so on) on your account."
+    ]
+   },
+   {
+    "heading": "Good to Know",
+    "bullets": [
+     "Currency: Philippine peso (PHP) only, as PayMongo settles in PHP.",
+     "Saved cards (tokenization) are not offered. Customers pay on the PayMongo page each time.",
+     "A failed attempt does not close the PayMongo page; the customer can try again with another wallet or card on the same page.",
+     "Refunds started in the PayMongo dashboard are not copied into Odoo. Start refunds from Odoo to keep both sides in step.",
+     "Your Odoo must be reachable from the internet over HTTPS for webhooks and the return page.",
+     "Works with Odoo 20 Community and Enterprise. Depends only on the standard Payment module."
+    ]
+   }
+  ],
+  "category": "Accounting/Payment Providers",
+  "suite": "Payments and Shipping",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 69.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-payment-safepay": {
+  "technical": "wt_payment_safepay",
+  "name": "Safepay Payment Provider Pakistan",
+  "summary": "Accept Visa and Mastercard payments in PKR through Safepay (Pakistan) on the website shop, customer portal, invoices, quotations and payment links. Hosted checkout, signed webhooks, refunds from Odoo and automatic status checks.",
+  "intro": [
+   "Safepay payment provider for Odoo 20: hosted checkout, webhooks, refunds, status sync."
+  ],
+  "sections": [
+   {
+    "heading": "Where Your Customers Can Pay",
+    "bullets": [
+     "Website shop checkout: Safepay appears next to your other payment methods on the eCommerce payment step.",
+     "Invoices in the customer portal: Customers open their invoice online and press Pay Now. The invoice is marked paid on its own.",
+     "Quotations and sales orders: Ask for a prepayment or full payment when the customer signs the quotation online.",
+     "Payment links: Use Generate Payment Link on an invoice or order and send it by WhatsApp or email.",
+     "Accounting: Every payment becomes a payment transaction and a posted customer payment, ready to reconcile.",
+     "Refunds from Odoo: Refund the whole amount or part of it from the payment in Odoo. Safepay sends the money back to the card."
+    ]
+   },
+   {
+    "heading": "What Is Inside",
+    "bullets": [
+     "Safepay Express Checkout (v3). Odoo creates the payment session on the server and sends the customer to the Safepay hosted page. Card details never touch your Odoo.",
+     "Sandbox and production. With Live unticked the provider talks to the Safepay sandbox. Tick Live to use production.",
+     "Payment confirmed with the Safepay API. On return, Odoo asks Safepay for the real status and checks the amount and currency before it marks anything as paid.",
+     "Webhooks with signature check. The X-SFPY-SIGNATURE header is checked with your webhook secret. A wrong or missing signature is refused. A repeated event does not change a payment twice.",
+     "Full and partial refunds through the standard Odoo Refund button on the payment.",
+     "Pending payments are followed up. A scheduled action checks unpaid sessions every 15 minutes and cancels them after the expiry time you choose (24 hours by default).",
+     "Check Safepay Status button on each transaction for a manual check.",
+     "Multi-company. One Safepay provider per company, each with its own keys."
+    ]
+   },
+   {
+    "heading": "See it in Odoo 20",
+    "bullets": [
+     "Website checkout: At the payment step the customer chooses Card (Visa, Mastercard) and is sent to the Safepay checkout.",
+     "Credentials: Configuration tab of the provider: API Key, Secret Key and Webhook Secret (dummy values, secrets masked), the Webhook URL to copy into Safepay and the expiry time for unpaid sessions.",
+     "Payment methods: The card method with its Visa and Mastercard brands.",
+     "Customer portal: Pay Now on an invoice: Customers open their invoice in the portal and pay it by card through Safepay.",
+     "Payment link from the back office: On an invoice or quotation, use \"Generate a Payment Link\" and send it to the customer. The link opens the same payment form, so the customer can pay with Safepay.",
+     "Pending transaction with Check status: \"Check Safepay Status\" asks Safepay for the latest state of a payment that is still pending.",
+     "Refund from Odoo: On a confirmed Safepay payment, the standard Refund button sends a full or partial refund to Safepay.",
+     "Payment Providers menu: The four Pakistan gateways from Way4Tech side by side under Configuration > Payment Providers, here in test mode."
+    ]
+   },
+   {
+    "heading": "Get Your Safepay Keys",
+    "bullets": [
+     "Create a merchant account at getsafepay.com. For testing, sign up on the Safepay sandbox dashboard.",
+     "In the Safepay dashboard open Developers and then API. Copy the API key (it starts with sec_) and the Secret key.",
+     "Open Developers and then Endpoints. Add an endpoint with the Webhook URL shown on the Odoo provider form, then press View shared secret and copy it.",
+     "Sandbox and production have different keys. Use the sandbox keys while Live is unticked on the provider."
+    ]
+   },
+   {
+    "heading": "Good to Know",
+    "bullets": [
+     "Currencies: PKR and USD. Your Safepay account must be enabled for the currency you charge in.",
+     "Saved cards (tokenization) are not offered. Customers enter their card on the Safepay page each time.",
+     "Refunds started in the Safepay dashboard are not copied into Odoo. Start refunds from Odoo to keep both sides in step.",
+     "Your Odoo must be reachable from the internet over HTTPS for webhooks and the return page.",
+     "Works with Odoo 20 Community and Enterprise. Depends only on the standard Payment module."
+    ]
+   }
+  ],
+  "category": "Accounting/Payment Providers",
+  "suite": "Payments and Shipping",
+  "version": "20.0.1.0.2",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.2",
+  "price": 59.0,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_payment_safepay/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_payment_safepay/"
+  },
+  "published": true
+ },
+ "wt-payment-vipps-mobilepay": {
+  "technical": "wt_payment_vipps_mobilepay",
+  "name": "Vipps MobilePay Payment Provider",
+  "summary": "Accept Vipps (Norway) and MobilePay (Denmark, Finland) payments in NOK, DKK and EUR on the website shop, customer portal, invoices, quotations and payment links. ePayment API, signed webhooks, manual or automatic capture, cancel and partial refunds from Odoo.",
+  "intro": [
+   "Vipps MobilePay payment provider for Odoo 20: ePayment API redirect checkout, capture, cancel, refunds, HMAC webhooks and status checks."
+  ],
+  "sections": [
+   {
+    "heading": "Where Your Customers Can Pay",
+    "bullets": [
+     "Website shop checkout: Vipps shows for Norwegian customers paying in NOK, MobilePay for Danish and Finnish customers paying in DKK or EUR.",
+     "Invoices in the customer portal: Customers open their invoice online, press Pay Now and confirm in the app. The invoice is marked paid on its own.",
+     "Quotations and sales orders: Ask for a prepayment or full payment when the customer signs the quotation online.",
+     "Payment links: Use Generate Payment Link on an invoice or order and send it by SMS or email.",
+     "Capture when you ship: Reserve the amount at checkout and capture it, in full or in parts, when the goods leave the warehouse. Or let Odoo capture at once.",
+     "Refunds from Odoo: Refund the whole amount or part of it from the payment in Odoo. The money goes back to the customer's Vipps or MobilePay account."
+    ]
+   },
+   {
+    "heading": "What Is Inside",
+    "bullets": [
+     "ePayment API with web redirect. Odoo creates the payment on the server and sends the customer to the Vipps MobilePay landing page, which opens the app on the phone.",
+     "Test and production. With Live unticked the provider talks to apitest.vipps.no with your test keys. Tick Live to use api.vipps.no.",
+     "Payment confirmed with the API. On return, Odoo reads the payment from Vipps MobilePay and checks the amount and currency before it marks anything as paid.",
+     "Automatic or manual capture. Untick Capture Amount Manually and Odoo captures as soon as the customer confirms. Tick it to capture later from Odoo with the standard Capture and Void buttons, partial captures included.",
+     "Full and partial refunds through the standard Odoo Refund button, on the transaction or on the customer payment. Several partial refunds on one payment are fine.",
+     "Webhooks registered for you. One button registers this database with the Webhooks API and stores the secret. Every call is checked: body hash and HMAC-SHA256 signature. A wrong or missing signature is refused.",
+     "Missed webhooks are covered. A scheduled action asks Vipps MobilePay about open and authorized payments every 10 minutes, and a Check Status button does the same for one transaction.",
+     "Safe retries. Every create, capture, cancel and refund call carries its own idempotency key, so a timeout never charges or refunds twice."
+    ]
+   },
+   {
+    "heading": "See it in Odoo 20",
+    "bullets": [
+     "Website checkout: At the payment step a customer in Norway sees Vipps. Customers in Denmark and Finland paying in DKK or EUR see MobilePay.",
+     "Credentials and webhook: Configuration tab of the provider: Merchant Serial Number, Client ID, Client Secret and Subscription Key (dummy values, secrets masked), the webhook registered with one button, and Capture Amount Manually.",
+     "Payment methods: Vipps and MobilePay as two payment methods on one provider.",
+     "Customer portal: Pay Now on an invoice: Customers open their invoice in the portal and pay it with Vipps.",
+     "Payment link from an invoice: Generate a Payment Link on any invoice or order and send it to the customer.",
+     "Transactions in every state: Confirmed, authorized, pending, cancelled and refund transactions, in NOK, DKK and EUR.",
+     "Authorized payment, capture when you ship: With manual capture the order stays Authorized. Capture all or part of it, void it, or ask Vipps MobilePay for the latest status.",
+     "Refund from the customer payment: The standard Refund button on the customer payment sends a full or partial refund to Vipps MobilePay."
+    ]
+   },
+   {
+    "heading": "Get Your Vipps MobilePay Keys",
+    "bullets": [
+     "Order the online payment product (Vipps MobilePay Online / ePayment) for your company in the Vipps MobilePay business portal.",
+     "In the business portal open Developer, pick the sales unit and press Show keys. Copy the Merchant Serial Number, Client ID, Client Secret and Subscription Key.",
+     "The test environment has its own sales unit and keys. Use those while Live is unticked on the provider, together with the Vipps MobilePay test app."
+    ]
+   },
+   {
+    "heading": "Good to Know",
+    "bullets": [
+     "Currencies: NOK, DKK and EUR. Vipps is offered for Norway and NOK, MobilePay for Denmark and Finland with DKK or EUR. You can change the countries and currencies on each payment method.",
+     "If another provider (for example Adyen or Stripe) also offers Vipps or MobilePay, the checkout still lists each wallet once.",
+     "A customer has about 10 minutes to confirm in the app. Unconfirmed payments are cancelled in Odoo once Vipps MobilePay reports them as expired.",
+     "Recurring payments and saved wallets are not part of this module.",
+     "Refunds started in the business portal are not copied into Odoo. Start refunds from Odoo to keep both sides in step.",
+     "Works with Odoo 20 Community and Enterprise. Depends only on the standard Payment module."
+    ]
+   }
+  ],
+  "category": "Accounting/Payment Providers",
+  "suite": "Payments and Shipping",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 99.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
  "wt-plm-eco": {
   "technical": "wt_plm_eco",
   "name": "PLM",
@@ -7328,7 +8629,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 149.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_plm_eco/",
@@ -7431,7 +8732,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.1.1.1",
   "price": 129.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_pos_bridge/",
@@ -7469,7 +8770,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_pos_dashboard/",
@@ -7535,7 +8836,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 39.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_pos_kitchen_display/",
@@ -7591,7 +8892,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.3.0.0",
+  "latestVersion": "20.0.3.0.1",
   "price": 949.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_pos_saloon/",
@@ -7708,7 +9009,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": null,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_print_suite/",
@@ -7744,7 +9045,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 249.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_printing_press/",
@@ -7817,7 +9118,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_project_dashboard/",
@@ -7911,7 +9212,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.18.2",
+  "latestVersion": "20.0.1.18.3",
   "price": 900.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_project_pro/",
@@ -7983,7 +9284,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_purchase_dashboard/",
@@ -8018,7 +9319,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.3.0.0",
+  "latestVersion": "20.0.3.0.1",
   "price": 500.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_pwa_push/",
@@ -8054,7 +9355,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 199.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_queue_system/",
@@ -8445,7 +9746,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.1",
+  "latestVersion": "20.0.1.1.2",
   "price": 149.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_real_estate_portal/",
@@ -8556,7 +9857,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 99.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_rental_management/",
@@ -8698,7 +9999,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_restaurant_management/",
@@ -8761,7 +10062,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 199.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_salary_package_configurator/",
@@ -8799,7 +10100,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 20.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_sale_dashboard/",
@@ -8859,7 +10160,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.4.6.2",
+  "latestVersion": "20.0.4.8.0",
   "price": 500.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_sale_distributor/",
@@ -8946,7 +10247,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.8.0.0",
+  "latestVersion": "20.0.10.0.0",
   "price": 4599.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_sale_distributor_enterprise/",
@@ -8988,11 +10289,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Sales/Distribution",
   "suite": "Distribution and Van Sales",
-  "version": "20.0.1.0.0",
+  "version": "20.0.1.2.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.2.0",
   "price": null,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_sale_distributor_purchase/",
@@ -9061,7 +10362,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.1.0",
   "price": 400.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_sale_distributor_van/",
@@ -9113,7 +10414,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.1.1.1",
   "price": 15.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_sales_commission/",
@@ -9181,7 +10482,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.1.1",
+  "latestVersion": "20.0.2.2.0",
   "price": 59.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_salon_management/",
@@ -9230,7 +10531,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 49.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_school_academic_reports/",
@@ -9300,12 +10601,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Education",
   "suite": "Industry Apps",
-  "version": "19.0.1.1.2",
+  "version": "19.0.1.1.3",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.2",
+  "latestVersion": "20.0.1.2.0",
   "price": 59.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_school_management/",
@@ -9384,7 +10685,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_shop_floor/",
@@ -9464,7 +10765,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.5.9.0",
+  "latestVersion": "20.0.5.9.1",
   "price": 149.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_shopify_connector/",
@@ -9679,7 +10980,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 25.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_stock_aging/",
@@ -9718,7 +11019,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 199.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_tally_connector/",
@@ -10199,7 +11500,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 39.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/themes/19.0/wt_theme_realestate/",
@@ -10702,7 +12003,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.5",
+  "latestVersion": "20.0.1.1.0",
   "price": 49.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_transport_management/",
@@ -10792,7 +12093,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.6",
+  "latestVersion": "20.0.1.0.7",
   "price": 149.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_transport_management_enterprise/",
@@ -10865,7 +12166,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.2",
+  "latestVersion": "20.0.1.0.3",
   "price": 299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_travel_agency/",
@@ -10935,7 +12236,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 249.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_veterinary_management/",
@@ -11030,7 +12331,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.0.1",
   "price": 199.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_water_delivery/",
@@ -11069,7 +12370,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.1.1.2",
   "price": 299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_weighbridge/",
@@ -11108,7 +12409,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.1.1.1",
   "price": 149.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_whatsapp_connector/",
@@ -11212,7 +12513,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.2.2",
+  "latestVersion": "20.0.1.2.5",
   "price": 199.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_work_tracker/",
@@ -11407,7 +12708,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.4.0",
+  "latestVersion": "20.0.1.4.1",
   "price": 49.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_zkteco_adms/",

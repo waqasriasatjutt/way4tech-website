@@ -7,8 +7,8 @@ writes one entry per module with its versions, price and suite.
     python scripts/gen-catalogue.py [path/to/odoostore-19] [path/to/odoostore-20]
 
 Entries already in the catalogue that are no longer on either branch are kept
-as they are, so no live URL disappears. Modules that are on neither store
-listing and were never on the site are skipped.
+as they are, so no live URL disappears. Modules on a store branch that
+apps.odoo.com has not listed yet go in with published: false and no store link.
 """
 import ast
 import json
@@ -45,15 +45,16 @@ SUITES = [
     ('Labour Camp', r'^wt_labour_camp'),
     ('Jewelry', r'^wt_jewelry_'),
     ('Transport and Logistics', r'^(wt_transport_|wt_freight_forwarding|wt_delivery_carrier)'),
+    ('Payments and Shipping', r'^(wt_payment_|wt_delivery_|wt_cod_order)'),
     ('Distribution and Van Sales', r'^wt_sale_distributor'),
     ('Project and Work Tracker', r'^(wt_project_|wt_work_tracker|wt_gantt_view|wt_grid_view|wt_map_view)'),
     ('Healthcare', r'^(wt_hospital_|w4t_pharmacy|wt_dental_|wt_veterinary|wt_medical_billing)'),
     ('Turkish Localization', r'^wt_tr_'),
     ('Hardware and Desktop Apps', r'^(wt_weighbridge|wt_queue_system|wt_caller_id|wt_doc_capture|wt_pos_bridge|wt_tally_connector|wt_migration_|wt_label_designer|w4_direct_print|wt_direct_print|w4_pos_print|wt_print_suite|wt_backup_agent)'),
-    ('Accounting and Finance', r'^(wt_account_asset|wt_budget_control|wt_dynamic_financial|wt_bank_statement|wt_late_payment|wt_fbr_)'),
+    ('Accounting and Finance', r'^(wt_accounting_pro|wt_account_asset|wt_budget_control|wt_dynamic_financial|wt_bank_statement|wt_late_payment|wt_fbr_)'),
     ('Dashboards', r'(_dashboard$|^wt_dashboard_builder)'),
     ('Themes and Branding', r'(^wt_theme_|_theme$|^wt_custom_backend_theme|^wt_debrand)'),
-    ('Industry Apps', r'^(wt_salon|wt_enterprise_salon|wt_spa_pos|wt_pos_saloon|wt_gym|wt_school|wt_enterprise_school|wt_hotel|wt_event|wt_legal|wt_laundry|wt_printing_press|wt_solar|wt_fuel|wt_water|wt_coworking|wt_insurance|wt_agriculture|wt_equipment_rental|wt_rental_|wt_travel|wt_helpdesk|wt_shop_floor|wt_plm_|wt_appointment)'),
+    ('Industry Apps', r'^(wt_salon|wt_enterprise_salon|wt_spa_pos|wt_pos_saloon|wt_gym|wt_school|wt_enterprise_school|wt_hotel|wt_event|wt_legal|wt_laundry|wt_printing_press|wt_solar|wt_fuel|wt_water|wt_coworking|wt_insurance|wt_agriculture|wt_equipment_rental|wt_rental_|wt_travel|wt_helpdesk|wt_shop_floor|wt_plm_|wt_appointment|wt_lims)'),
     ('Sales, CRM and Messaging', r'^(wt_sales_commission|wt_quotation_followup|wt_auto_cancel|wt_auto_confirm|wt_whatsapp|wt_marketing|wt_ai_assistant|wt_shopify|wt_n8n|wt_duplicate_partner|wt_pwa_push)'),
 ]
 
@@ -274,9 +275,10 @@ def main():
         key = t.replace('_', '-')
         series = [s for s in REPOS if t in m[s]]
         live = [s for s in series if res[(s, t)][0]]
+        # Everything on a store branch is ready to sell: modules the store has not
+        # scanned yet are kept with published: false (no store link) until it does.
         if not live and key not in old:
             skipped.append(t)
-            continue
         base = m['19.0'].get(t) or m['20.0'][t]
         newest = m['20.0'].get(t) or base
         intro, sections = parse_description(base.get('description', ''))
@@ -360,7 +362,7 @@ def main():
     body = json.dumps(dict(sorted(cat.items())), indent=1, ensure_ascii=False)
     OUT.write_text(head + 'export const MODULE_CATALOG: Record<string, StoreModule> = ' + body + ';\n', encoding='utf-8')
     print(f'{len(cat)} entries, {sum(1 for v in cat.values() if v["published"])} published, '
-          f'{sum(1 for v in cat.values() if len(v["versions"]) > 1)} on both versions; skipped {skipped}', file=sys.stderr)
+          f'{sum(1 for v in cat.values() if len(v["versions"]) > 1)} on both versions; not listed yet {skipped}', file=sys.stderr)
 
 
 if __name__ == '__main__':

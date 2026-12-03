@@ -6,6 +6,9 @@ import { MODULE_CATALOG } from '~/data/modules-catalog';
 import { MODULE_MEDIA } from '~/data/module-media';
 import { PRODUCT_EXTRAS } from '~/data/product-extras';
 import Shots from '~/components/suite/Shots.astro';
+import { getLiveGuides, type Guide } from '~/lib/guides';
+import { DEMO_GROUPS, demoUrl } from '~/data/demos';
+import { SUITE_LINKS } from '~/data/suites';
 
 /*
  * One page per Way4Tech module. Two sources feed this route:
@@ -195,6 +198,25 @@ type Section = { heading: string; bullets: string[] };
 
 const media = product.technical ? MODULE_MEDIA[product.technical] : undefined;
 const extra = PRODUCT_EXTRAS[product.slug];
+
+/* Guide hub, live demo and suite page for this module. A guide claims a module
+   by listing it under modules in its frontmatter; the demo is the one on
+   /demos/ that points at that hub, so only demos checked live are linked. */
+const liveGuides = await getLiveGuides();
+const guideBySlug = new Map(liveGuides.map(g => [g.slug, g]));
+const guideHubs: Guide[] = [];
+if (product.technical) {
+  for (const g of liveGuides) {
+    if (!g.data.modules.some(m => m.technical === product.technical)) continue;
+    const hub = (g.data.series && guideBySlug.get(g.data.series)) || g;
+    if (!guideHubs.some(h => h.slug === hub.slug)) guideHubs.push(hub);
+  }
+}
+const allDemos = DEMO_GROUPS.flatMap(g => g.items);
+const hubDemo = guideHubs
+  .map(h => allDemos.find(d => d.guide === `/odoo-guides/${h.slug}/`))
+  .find(Boolean);
+const suitePage = SUITE_LINKS[product.suite] || '';
 const pageSections: Section[] = extra?.sectionsReplace
   ? product.sections.map((sec: Section) => extra.sectionsReplace?.[sec.heading] ? { heading: sec.heading, bullets: extra.sectionsReplace[sec.heading] } : sec)
   : product.sections;
@@ -483,6 +505,29 @@ const pageTitle = buildProductTitle(product.name);
               <a href={extra.demo.url} target="_blank" rel="noopener" class="font-semibold text-brand-600 hover:text-brand-700">Try the live demo &#8599;</a>
               <span> {extra.demo.note} Ask us for a demo login, or see <a href="/demos/" class="text-brand-600 hover:text-brand-700">the demo logins</a>.</span>
             </p>
+          )}
+
+          {(guideHubs.length > 0 || (hubDemo && !extra?.demo) || suitePage) && (
+            <div class="mt-8 rounded-2xl border border-ink-200 p-6">
+              <h2 class="text-lg font-semibold text-ink-900">Guide, demo and suite</h2>
+              <ul class="mt-3 space-y-2 text-ink-700">
+                {guideHubs.map(h => (
+                  <li>
+                    User guide: <a href={`/odoo-guides/${h.slug}/`} class="font-semibold text-brand-600 hover:text-brand-700">{h.data.title}</a>
+                    {h.data.pdf && <span>, also as a <a href={h.data.pdf.url} class="text-brand-600 hover:text-brand-700">{h.data.pdf.pages}-page PDF</a></span>}
+                  </li>
+                ))}
+                {hubDemo && !extra?.demo && (
+                  <li>
+                    Live demo: <a href={demoUrl(hubDemo)} target="_blank" rel="noopener" class="font-semibold text-brand-600 hover:text-brand-700">{hubDemo.name} &#8599;</a>
+                    <span> (logins on <a href="/demos/" class="text-brand-600 hover:text-brand-700">the demos page</a>)</span>
+                  </li>
+                )}
+                {suitePage && (
+                  <li>Suite: <a href={suitePage} class="font-semibold text-brand-600 hover:text-brand-700">{product.suite}</a></li>
+                )}
+              </ul>
+            </div>
           )}
 
           {extra?.shots && extra.shots.length > 0 && (

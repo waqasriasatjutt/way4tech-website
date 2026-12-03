@@ -76,7 +76,7 @@ const CORE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'retail',
     metaTitle: 'Odoo for Retail: rollout plan, modules, and what to prepare',
     metaDescription:
-      'How a multi-store retail chain actually rolls out Odoo: the operational problems it fixes, which modules matter, the store-by-store sequence, and what to prepare before kickoff.',
+      'How a multi-store retail chain rolls out Odoo: the problems it fixes, which modules matter, the store-by-store sequence, and what to prepare for kickoff.',
     summary:
       'Multi-store chains, cash offices and online. How the rollout is sequenced store by store, and what has to be true about your stock data first.',
     intro:
@@ -162,7 +162,7 @@ const CORE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'restaurant and F&B',
     metaTitle: 'Odoo for Restaurants: rollout plan, modules, and food cost control',
     metaDescription:
-      'What an Odoo rollout looks like for a restaurant or F&B group: recipe costing, kitchen flow, outlet stock, the modules involved, and the sequence that keeps service running.',
+      'What an Odoo rollout looks like for a restaurant or F&B group: recipe costing, kitchen flow, outlet stock, and the sequence that keeps service running.',
     summary:
       'Single sites and multi-outlet groups. Recipe costing, outlet stock, kitchen flow, and how to go live without disrupting service.',
     intro:
@@ -334,7 +334,7 @@ const CORE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'education',
     metaTitle: 'Odoo for Education: rollout plan, modules, and fee data preparation',
     metaDescription:
-      'How schools and education groups roll out Odoo: fee collection and arrears, student and staff records, the modules involved, and why the academic calendar decides the go-live date.',
+      'How schools and education groups roll out Odoo: fee collection and arrears, student and staff records, and why the academic calendar sets the go-live date.',
     summary:
       'Schools, institutes and campuses. Fee collection, arrears that reconcile, staff payroll, and why the academic calendar sets the go-live date.',
     intro:
@@ -420,7 +420,7 @@ const CORE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'manufacturing',
     metaTitle: 'Odoo for Manufacturing: rollout plan, modules, and BOM preparation',
     metaDescription:
-      'What an Odoo MRP rollout involves for a manufacturer: bills of material and routings, shop floor execution, costing, the modules involved, and the sequence that avoids stopping production.',
+      'What an Odoo MRP rollout involves: bills of material and routings, shop floor execution, costing, and the sequence that avoids stopping production.',
     summary:
       'Discrete and process plants. Bills of material that match the line, shop floor execution, real cost per unit, and a sequence that does not stop production.',
     intro:
@@ -505,7 +505,7 @@ const CORE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'salon and spa',
     metaTitle: 'Odoo for Salon and Spa: rollout plan, modules, and commission setup',
     metaDescription:
-      'How a salon or spa group rolls out Odoo: bookings tied to stock, back bar consumption, stylist commission that stops being disputed, the modules involved, and the branch-by-branch sequence.',
+      'How a salon or spa group rolls out Odoo: bookings tied to stock, back bar consumption, stylist commission that stops being disputed, and the branch order.',
     summary:
       'Salons, spas and multi-branch groups. Bookings linked to stock, back bar consumption, and commission that stops being argued about every month.',
     intro:
@@ -590,7 +590,7 @@ const CORE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'transport and logistics',
     metaTitle: 'Odoo for Logistics: rollout plan, modules, and trip cost capture',
     metaDescription:
-      'How a transport or logistics operator rolls out Odoo: trip costing, dispatch, freight billing rules, fleet maintenance and document expiry, with the modules involved and the phase order.',
+      'How a transport or logistics operator rolls out Odoo: trip costing, dispatch, freight billing rules, fleet maintenance, document expiry and phase order.',
     summary:
       'Trucking, freight and fleet operators. Trip costs captured as they happen, billing rules that stop being manual, and documents that do not expire quietly.',
     intro:
@@ -676,7 +676,7 @@ const CORE_INDUSTRIES: Record<string, IndustryDetail> = {
     noun: 'property',
     metaTitle: 'Odoo for Real Estate: rollout plan, modules, and rent roll migration',
     metaDescription:
-      'How property and leasing companies roll out Odoo: rent roll migration, deposits and tenant balances, maintenance tickets, owner reporting, with the modules involved and the phase order.',
+      'How property and leasing companies roll out Odoo: rent roll migration, deposits and tenant balances, maintenance tickets, owner reporting and phase order.',
     summary:
       'Landlords, leasing and property management. Rent roll migration, tenant balances that hold up, maintenance with a ticket, and owner reporting that is not assembled by hand.',
     intro:

@@ -338,7 +338,7 @@ export const WINDOWS_APPS: WindowsApp[] = [
     category: 'Accounting',
     tagline: 'Move a company from Tally or QuickBooks Desktop into Odoo, reconciled against the source trial balance.',
     metaTitle: 'Tally and QuickBooks to Odoo Migration Tool',
-    metaDescription: 'Free Windows app that moves accounts, contacts, products, open items and balances from Tally or QuickBooks Desktop into Odoo and reconciles the trial balance.',
+    metaDescription: 'Free Windows app that moves accounts, contacts, products, open items and balances from Tally or QuickBooks Desktop into Odoo and reconciles the balance.',
     intro: [
       'For accountants and implementers moving a company off Tally Prime, Tally.ERP 9 or QuickBooks Desktop, who need the opening position in Odoo to match the old books to the paisa.',
       'The desktop app reads Tally over the network or QuickBooks on the same PC, walks through mapping and a dry run, writes to Odoo, and finishes with a reconciliation of the source trial balance against Odoo, per account and per customer and vendor. A second run updates instead of duplicating.',

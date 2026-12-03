@@ -15,6 +15,8 @@ export interface Suite {
   catalogueSuite?: string;
   badge?: string;
   seoTitle: string;
+  /** The search phrase the page answers, used in its H2s. Lower case unless a name. */
+  keyword?: string;
   description: string;
   h1: string;
   lede: string;
@@ -56,6 +58,7 @@ export const SUITES: Suite[] = [
     name: 'Construction',
     catalogueSuite: 'Construction',
     seoTitle: 'Odoo Construction Management: BoQ and Job Costing',
+    keyword: 'construction management',
     description: 'Construction modules for Odoo 19 and 20: BoQ, job costing, material requisitions and RA billing in the base module, tenders, budget control and valuations in Enterprise, or Construction Cloud hosted.',
     h1: 'Construction software: Odoo modules or Construction Cloud',
     lede: 'Three ways to run a contracting business with us: the base Construction Management module, the Enterprise edition for a full commercial team, or Construction Cloud, the hosted system we run for you.',
@@ -112,7 +115,8 @@ export const SUITES: Suite[] = [
     tagline: 'Leasing, property portal and developer sales',
     name: 'Real Estate',
     catalogueSuite: 'Real Estate',
-    seoTitle: 'Real Estate Software on Odoo: Portal and Leasing',
+    seoTitle: 'Odoo Real Estate and Property Management Software',
+    keyword: 'real estate',
     description: 'Five real estate modules for Odoo 19 and 20: property management, Enterprise leasing and maintenance, a property portal website, developer sales with payment plans, and a listings marketplace.',
     h1: 'Real estate software on Odoo: portal, developer sales and property management',
     lede: 'Five modules that build on each other, from a property and lease register to a full property portal website with developer sales and a paid listings marketplace.',
@@ -171,7 +175,8 @@ export const SUITES: Suite[] = [
     tagline: 'POS, kitchen display, delivery and online ordering',
     name: 'Restaurant',
     catalogueSuite: 'Restaurant',
-    seoTitle: 'Restaurant Online Ordering and POS for Odoo',
+    seoTitle: 'Odoo Restaurant POS and Online Ordering',
+    keyword: 'restaurant',
     description: 'Restaurant suite for Odoo 19 and 20: POS for waiters, kitchen display, delivery riders, call centre, reservations, fiscal compliance, plus a commission-free ordering website.',
     h1: 'Restaurant suite and online ordering for Odoo',
     lede: 'A complete restaurant system on Odoo POS, and an ordering website on your own Odoo site that sends orders into the same inbox, till and kitchen. No commission per order.',
@@ -238,7 +243,8 @@ export const SUITES: Suite[] = [
     tagline: 'Online ordering with live stock per branch',
     name: 'Retail',
     catalogueSuite: 'Retail',
-    seoTitle: 'Retail Online Ordering for Odoo 20',
+    seoTitle: 'Odoo Retail Online Ordering with Branch Stock',
+    keyword: 'retail online ordering',
     description: 'Retail online ordering for Odoo 20: store picker, live stock per branch, variants, checkout for pickup or delivery, card or pay on collection, and the order straight into the branch POS.',
     h1: 'Retail online ordering for Odoo 20',
     lede: 'A storefront where the customer picks a branch and sees what that branch has in stock right now. Built on Odoo 20, multi-branch from the start.',
@@ -286,7 +292,8 @@ export const SUITES: Suite[] = [
     tagline: 'Job cards, inspections and technician time',
     name: 'Garage and Automotive',
     catalogueSuite: 'Garage and Automotive',
-    seoTitle: 'Garage Management Software on Odoo',
+    seoTitle: 'Odoo Garage Management Software for Workshops',
+    keyword: 'garage management',
     description: 'Garage Management for Odoo 19 and 20: job cards from estimate to invoice, vehicle history, inspections, bays and technician time, plus service plans and insurance claims in the Enterprise add-on.',
     h1: 'Garage management software on Odoo',
     lede: 'Run an auto workshop on Odoo: job cards from estimate to invoice, the vehicle and its history, red amber green inspections, bays and technician time, and the money side.',
@@ -340,9 +347,10 @@ export const SUITES: Suite[] = [
     tagline: 'Beds, worker papers and contractor billing',
     name: 'Labour Camp',
     catalogueSuite: 'Labour Camp',
-    seoTitle: 'Labour Camp Management Software for Odoo',
+    seoTitle: 'Odoo Labour Camp and Staff Accommodation Software',
+    keyword: 'labour camp management',
     description: 'Labour camp management for Odoo 19 and 20: rooms and beds, allocation, visa and ID expiry, permits, inspections, complaints, mess and buses, and monthly contractor billing.',
-    h1: 'Labour camp management software',
+    h1: 'Labour camp and staff accommodation software on Odoo',
     lede: 'Worker accommodation run bed by bed: who sleeps where, whose papers expire next, which contractor owes what this month. Built for camps in the UAE, Saudi Arabia and Qatar.',
     intro: [
       'Labour Camp Management keeps camps, blocks, rooms and beds, and allocates workers to beds with check-in and check-out. It watches visa, ID and permit expiry, records inspections, complaints, incidents and gate entries, and tracks meals, bus runs and utilities.',
@@ -388,7 +396,8 @@ export const SUITES: Suite[] = [
     group: 'Food, retail and trade',
     tagline: 'Trade-only dealer portal with fitment search',
     name: 'Auto Parts Wholesale',
-    seoTitle: 'Auto Parts Dealer Portal for Odoo',
+    seoTitle: 'Odoo Auto Parts Wholesale and Dealer Portal',
+    keyword: 'auto parts wholesale',
     description: 'Auto parts wholesale on Odoo: a trade-only dealer portal with vehicle fitment search, OEM and cross-reference part numbers, dealer pricing, pack quantities and one-click reorder.',
     h1: 'Auto parts wholesale and dealer portal for Odoo',
     lede: 'A trade-only shop for parts wholesalers: approved dealers log in, find parts by vehicle or part number, see their own prices and reorder in a click.',
@@ -436,7 +445,8 @@ export const SUITES: Suite[] = [
     group: 'Health, people and education',
     name: 'HR and Payroll',
     catalogueSuite: 'HR and HRMS',
-    seoTitle: 'HRMS and Payroll for Odoo Community',
+    seoTitle: 'Odoo HRMS and Payroll for Community Edition',
+    keyword: 'HRMS and payroll',
     description: 'HR and payroll modules for Odoo 19 and 20 Community: recruitment, leave, attendance, shifts, payroll with accounting and bank files, loans, expenses, appraisals and employee self service.',
     h1: 'HR and payroll software on Odoo Community',
     lede: 'Every HR module we publish, from hiring to the payslip and the bank file, on Odoo Community. Buy the WT HRMS Suite for the lot or pick single modules.',
@@ -525,7 +535,8 @@ export const SUITES: Suite[] = [
     tagline: 'Order taker and delivery apps, van stock and collections',
     name: 'Distribution and Van Sales',
     catalogueSuite: 'Distribution and Van Sales',
-    seoTitle: 'Van Sales and Distribution Software for Odoo',
+    seoTitle: 'Odoo Van Sales and FMCG Distribution Software',
+    keyword: 'van sales and distribution',
     description: 'Van sales and distribution for Odoo 19 and 20: order taker and delivery apps, van stock, cash collection, and Van Sales Enterprise for Odoo 20 with one price for everything, multi-company, Arabic and industry features.',
     h1: 'Distribution and van sales software on Odoo',
     lede: 'For distributors and FMCG companies that sell on routes: salesmen take orders at the shop, drivers deliver and collect cash, and managers see it all by route. Van Sales Enterprise for Odoo 20 puts all of it in one module at one price.',
@@ -613,7 +624,8 @@ export const SUITES: Suite[] = [
     group: 'Health, people and education',
     tagline: 'Patients, OPD, wards, pharmacy and medical billing',
     name: 'Hospital and Medical Billing',
-    seoTitle: 'Hospital Management and Medical Billing on Odoo',
+    seoTitle: 'Odoo Hospital Management and Medical Billing',
+    keyword: 'hospital management',
     description: 'Hospital management for Odoo 19 and 20 in four tiers, from OPD and wards to lab, insurance, ICU and a patient portal, plus pharmacy management and US medical billing and RCM.',
     h1: 'Hospital management and medical billing on Odoo',
     lede: 'A hospital system in four tiers that build on each other, a pharmacy module, and a separate revenue cycle product for US medical billing companies.',
@@ -674,7 +686,8 @@ export const SUITES: Suite[] = [
     tagline: 'CAFM: assets, planned maintenance, SLAs and contracts',
     name: 'Facility Management',
     catalogueSuite: 'Facility',
-    seoTitle: 'CAFM Facility Management Software on Odoo',
+    seoTitle: 'Odoo CAFM and Facility Management Software',
+    keyword: 'facility management (CAFM)',
     description: 'Facility management CAFM for Odoo 19 and 20: sites and assets, planned maintenance on interval or meter, work orders with SLA clocks, permit to work, and maintenance contracts with billing in Enterprise.',
     h1: 'Facility management (CAFM) software on Odoo',
     lede: 'For in-house maintenance teams, managing agents and FM contractors: the estate and its assets, planned and reactive work, the SLA clocks, and whether each contract makes money.',
@@ -732,7 +745,8 @@ export const SUITES: Suite[] = [
     group: 'Service businesses',
     tagline: 'Bookings, stylist commission, salon and spa POS',
     name: 'Salon and Spa',
-    seoTitle: 'Salon and Spa Software on Odoo',
+    seoTitle: 'Odoo Salon and Spa Management Software',
+    keyword: 'salon and spa management',
     description: 'Salon and spa modules for Odoo 19 and 20: appointments with a floor board and online booking, stylist commission, salon and spa POS, and loyalty, packages, memberships and gift cards.',
     h1: 'Salon and spa software on Odoo',
     lede: 'Bookings, the till and the regulars, for hair and beauty salons, barbers and spas. Start with the booking module and add the POS and loyalty pieces you need.',
@@ -793,7 +807,8 @@ export const SUITES: Suite[] = [
     tagline: 'Trips, fleet costing, freight forwarding and couriers',
     name: 'Transport and Logistics',
     catalogueSuite: 'Transport and Logistics',
-    seoTitle: 'Transport Management and Freight Software on Odoo',
+    seoTitle: 'Odoo Transport and Freight Forwarding Software',
+    keyword: 'transport and freight',
     description: 'Transport and logistics modules for Odoo 19 and 20: trips, drivers and fleet costs, rate cards and settlements, freight forwarding with customs, and a courier connector for Aramex, SMSA, Naqel, Leopards and TCS.',
     h1: 'Transport and logistics software on Odoo',
     lede: 'For fleet operators, freight forwarders and anyone who ships: what a trip earned and cost, the job file from quote to invoice, and courier labels from the delivery order.',
@@ -853,7 +868,8 @@ export const SUITES: Suite[] = [
     group: 'Tools and integrations',
     name: 'Project Pro and Work Tracker',
     catalogueSuite: 'Project and Work Tracker',
-    seoTitle: 'Project Pro, Timesheets and Work Tracker for Odoo',
+    seoTitle: 'Odoo Project Pro, Timesheet Grid and Work Tracker',
+    keyword: 'project and timesheet',
     description: 'Productivity modules for Odoo 19 and 20: Project Pro boards with approvals and automations, a Gantt chart, a timesheet grid, a map view, a project dashboard and the WT Work Tracker desktop agent.',
     h1: 'Project Pro, timesheets and work tracking for Odoo',
     lede: 'Run projects on boards people like using, plan them on a Gantt chart, fill timesheets on a grid, and see where the hours went.',
@@ -921,7 +937,8 @@ export const SUITES: Suite[] = [
     group: 'Service businesses',
     tagline: 'Memberships, door check-in, classes and PT',
     name: 'Gym and Fitness',
-    seoTitle: 'Gym Management Software on Odoo',
+    seoTitle: 'Odoo Gym Management Software: Members and Classes',
+    keyword: 'gym management',
     description: 'Gym and fitness club management for Odoo 19 and 20: membership plans with recurring billing and freeze, door check-in, a class timetable with waitlist, PT packages and trainer pay, and a member portal.',
     h1: 'Gym and fitness club software on Odoo',
     lede: 'Memberships that bill themselves, a door that checks who may come in, a class timetable with a waitlist, and personal training with trainer pay.',
@@ -974,7 +991,8 @@ export const SUITES: Suite[] = [
     group: 'Health, people and education',
     tagline: 'Admissions, fees, attendance, exams and report cards',
     name: 'School',
-    seoTitle: 'School Management Software on Odoo',
+    seoTitle: 'Odoo School Management System: Fees to Report Cards',
+    keyword: 'school management',
     description: 'School management for Odoo 19 and 20: admissions, fees, attendance, timetable, exams, report cards, result sheets and transcripts, plus library, hostel, canteen and multi-campus in Enterprise.',
     h1: 'School management software on Odoo',
     lede: 'From the admission form to the report card: students, fees, attendance, timetable and exams, with printable reports and an Enterprise add-on for the rest of campus life.',
@@ -1027,7 +1045,8 @@ export const SUITES: Suite[] = [
     group: 'Service businesses',
     tagline: 'Reservations, front desk, folios and housekeeping',
     name: 'Hotel',
-    seoTitle: 'Hotel Management PMS on Odoo',
+    seoTitle: 'Odoo Hotel Management System and PMS',
+    keyword: 'hotel management',
     description: 'Hotel management PMS for Odoo 19 and 20: room types and rooms, reservations with availability, check-in and check-out, folio billing, a housekeeping board and an occupancy dashboard.',
     h1: 'Hotel management software (PMS) on Odoo',
     lede: 'For hotels, resorts and guest houses: rooms, reservations, the front desk, the guest folio and housekeeping, on Odoo.',
@@ -1079,7 +1098,8 @@ export const SUITES: Suite[] = [
     tagline: 'Gold rate, making charges, old gold and hallmarks',
     name: 'Jewellery',
     catalogueSuite: 'Jewelry',
-    seoTitle: 'Jewellery and Gold Shop Software on Odoo',
+    seoTitle: 'Odoo Jewellery Software: Gold Rate, Making, Repairs',
+    keyword: 'jewellery management',
     description: 'Jewellery management for Odoo 19 and 20: a dated gold rate per gram and purity, making and wastage charges, old gold buy-back with a purity test, repair job cards, hallmark and HUID, and stock by weight.',
     h1: 'Jewellery and gold shop software on Odoo',
     lede: 'Price every piece from today\'s rate, its weight and purity, take old gold back at a tested purity, and keep the hallmark register straight.',
@@ -1129,7 +1149,8 @@ export const SUITES: Suite[] = [
     group: 'Service businesses',
     tagline: 'Booking files, PNR, visas and tour packages',
     name: 'Travel Agency',
-    seoTitle: 'Travel Agency Software on Odoo',
+    seoTitle: 'Odoo Travel Agency Software and Tour Booking',
+    keyword: 'travel agency',
     description: 'Travel agency and tour operator management for Odoo 19 and 20: booking files with PNR, passport and visa checks, flight, hotel, transfer and cruise segments, markup and commission, and fixed departures.',
     h1: 'Travel agency software on Odoo',
     lede: 'For travel agencies and tour operators: one booking file per trip, with the passengers, their papers, every segment and the margin.',
@@ -1181,7 +1202,8 @@ export const SUITES: Suite[] = [
     slug: 'print-suite',
     group: 'Tools and integrations',
     name: 'Print Suite',
-    seoTitle: 'Odoo Label Printing and Direct Print',
+    seoTitle: 'Odoo Label Printing and Direct Print to Printer',
+    keyword: 'label printing',
     description: 'Label printing and direct print for Odoo 19 and 20: design labels with barcodes and print them as PDF or Zebra ZPL, send any report straight to a printer, and print POS receipts without an IoT box.',
     h1: 'Label printing and direct print for Odoo',
     lede: 'Design product, lot and price labels, and send labels, invoices and delivery slips straight to the right printer, without the PDF preview and without a cloud print service.',
@@ -1236,7 +1258,8 @@ export const SUITES: Suite[] = [
     group: 'Service businesses',
     tagline: 'Rental orders, online rental shop and plant hire',
     name: 'Rental',
-    seoTitle: 'Rental Management Software on Odoo Community',
+    seoTitle: 'Odoo Rental Management Software for Community',
+    keyword: 'rental management',
     description: 'Rental modules for Odoo 19 and 20 Community: rental on the sales order with rate tables and deposits, an online rental shop with a date picker, and equipment rental with meters, off-hire and damage.',
     h1: 'Rental management software on Odoo Community',
     lede: 'Rent by the hour, day, week or month without Odoo Enterprise: rental orders, an online rental shop, and plant and tool hire unit by unit.',
@@ -1292,7 +1315,8 @@ export const SUITES: Suite[] = [
     slug: 'integrations',
     group: 'Tools and integrations',
     name: 'Integrations',
-    seoTitle: 'Shopify and n8n Connectors for Odoo',
+    seoTitle: 'Odoo Shopify Connector and n8n Integration',
+    keyword: 'Shopify and n8n',
     description: 'Integration modules for Odoo 19 and 20: a two-way Shopify connector for products, stock, orders, refunds and payouts, and an n8n connector with signed webhooks, a REST API and ready-made recipes.',
     h1: 'Shopify and n8n connectors for Odoo',
     lede: 'Two connectors we publish: Shopify for stores that sell online and keep the books in Odoo, and n8n for automating Odoo with everything else.',
@@ -1362,4 +1386,21 @@ export const INTEGRATION_SUITE: Record<string, { href: string; name: string }> =
 /** Module page slug to suite page, for the link block on /modules/<slug>/. */
 export const MODULE_SUITE: Record<string, { href: string; name: string }> = Object.fromEntries(
   SUITES.flatMap(s => asList(s.modulePages).map(m => [m, { href: `/suites/${s.slug}/`, name: s.name }])),
+);
+
+/** Store module key (/products/<key>/) to the suite that sells it, for the link block on module pages. */
+export const PRODUCT_SUITE: Record<string, { href: string; name: string }> = Object.fromEntries(
+  SUITES.flatMap(s => s.modules.map(m => [m.key, { href: `/suites/${s.slug}/`, name: s.name }])),
+);
+
+/**
+ * Guide slug (hub or chapter) to suite, for the link block on /odoo-guides/<slug>/.
+ * Read from each suite's own guide list, so a guide is tied to a suite only
+ * where the suite already points at it.
+ */
+export const GUIDE_SUITE: Record<string, { href: string; name: string }> = Object.fromEntries(
+  SUITES.flatMap(s => s.guides
+    .map(g => g.href.match(/^\/odoo-guides\/([a-z0-9-]+)\/$/)?.[1])
+    .filter((g): g is string => Boolean(g))
+    .map(g => [g, { href: `/suites/${s.slug}/`, name: s.name }])),
 );

@@ -2,6 +2,7 @@
 import Base from '~/layouts/Base.astro';
 import { SITE } from '~/data/site';
 import { getLiveGuides, seriesOf } from '~/lib/guides';
+import { GUIDE_SUITE, PRODUCT_SUITE } from '~/data/suites';
 
 export async function getStaticPaths() {
   const all = await getLiveGuides();
@@ -22,6 +23,10 @@ const toc = headings.filter(h => h.depth === 2);
 const bySlug = new Map(all.map(g => [g.slug, g]));
 const chapters = d.series ? seriesOf(d.series, all) : [];
 const hub = chapters.find(g => g.slug === d.series);
+/* The suite that sells what this guide teaches: from the suite's own guide
+   list first (this page or its hub), then from the modules the guide names. */
+const suiteLink = GUIDE_SUITE[guide.slug] || (d.series ? GUIDE_SUITE[d.series] : undefined)
+  || d.modules.map(m => PRODUCT_SUITE[m.technical.replace(/_/g, '-')]).find(Boolean);
 const related = d.related.map(s => bySlug.get(s)).filter((g): g is NonNullable<typeof g> => Boolean(g));
 
 const fmt = (dt: Date) => dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -218,11 +223,19 @@ const breadcrumbSchema = {
             </div>
           )}
 
+          {suiteLink && (
+            <div class="rounded-2xl border border-ink-200 p-5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">The suite</p>
+              <a href={suiteLink.href} class="mt-2 block font-semibold text-brand-700 hover:text-brand-800">{suiteLink.name} suite for Odoo</a>
+              <p class="mt-1 text-xs text-ink-500">Every module, its price and the demo.</p>
+            </div>
+          )}
+
           {d.demo && (
             <div class="rounded-2xl border border-ink-200 p-5">
               <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">Live demo</p>
               <a href={d.demo.url} rel="noopener" target="_blank" class="mt-2 block font-semibold text-brand-700 hover:text-brand-800">{d.demo.label}</a>
-              <p class="mt-1 text-xs text-ink-500">Ask us for a login.</p>
+              <p class="mt-1 text-xs text-ink-500">Demo logins are on the <a href="/demos/" class="underline hover:text-brand-700">demos page</a>, or ask us.</p>
             </div>
           )}
 

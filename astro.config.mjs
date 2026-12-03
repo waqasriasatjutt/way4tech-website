@@ -191,7 +191,7 @@ function isNoindexed(pathname) {
 // itself, but isNoindexed() below reads the index policy by URL shape and does
 // not know about it, so without this line the sitemap advertised a noindex URL.
 const SITEMAP_EXCLUDED = new Set([
-  '/404', '/404/', '/404.html', '/demos/', '/rss.xml', '/careers/apply/',
+  '/404', '/404/', '/404.html', '/rss.xml', '/careers/apply/',
 ]);
 
 // A /solutions/<slug>/ page that has an /industries/<slug>/ twin declares that

@@ -65,11 +65,17 @@ const effNoindex = ov?.noindex === true ? true : noindex;
  * Tab and SERP title: "Page | Way4Tech". A title that already names the brand
  * (some portal overrides and older pages carry "... | Way4Tech" themselves) is
  * not suffixed again, so the tab never reads "X | Way4Tech | Way4Tech".
+ * The suffix is also left off when it would push the title past the ~60
+ * characters a result shows: the cut would fall on the brand anyway, and the
+ * keyword is what has to be seen.
  */
+const TITLE_BUDGET = 60;
 const brandTitle = (t?: string) => {
   if (!t) return `${SITE.name} - ${SITE.tagline}`;
   const clean = t.trim().replace(/\s*[|\-–]\s*Way4Tech\s*$/i, '');
-  return /\bway4tech\b/i.test(clean) ? clean : `${clean} | ${SITE.name}`;
+  if (/\bway4tech\b/i.test(clean)) return clean;
+  const branded = `${clean} | ${SITE.name}`;
+  return branded.length > TITLE_BUDGET ? clean : branded;
 };
 const pageTitle = brandTitle(effTitle);
 const canonicalURL = effCanonical || new URL(Astro.url.pathname, SITE.url).toString();

@@ -57,6 +57,8 @@ export interface ServiceModuleLink {
 export interface ServiceDetail {
   /** <title>. Buying intent, not feature intent. */
   metaTitle: string;
+  /** The page H1: the query the page answers, shorter than the title. */
+  h1?: string;
   metaDescription: string;
   /** Hero paragraph. Replaces the short tagline where it exists. */
   lede: string;
@@ -89,7 +91,8 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   /* ───────────── CORE ───────────── */
   "odoo-implementation": {
-    metaTitle: "Odoo Implementation Services: Discovery to Go-Live",
+    metaTitle: "Odoo Implementation Services, Scoped to Go-Live",
+    h1: "Odoo implementation services",
     metaDescription: "How an Odoo implementation runs: process mapping, gap decisions, a prototype on your own data, migration reconciliation, UAT, cutover and hypercare.",
     lede: "An Odoo implementation is a decision project with software attached. We run the decisions first, then build once.",
     intro: [
@@ -229,7 +232,8 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   },
 
   "odoo-customization": {
-    metaTitle: "Odoo Customization: Custom Modules and Reports",
+    metaTitle: "Odoo Customization Services: Modules and Reports",
+    h1: "Odoo customization services",
     metaDescription: "Custom Odoo development done so it survives the next upgrade: specification, separate modules, tests, code review and handover. What we build and refuse.",
     lede: "Custom code is a liability you agree to carry. We keep it small, keep it in its own module, and write it so the next upgrade does not eat it.",
     intro: [
@@ -350,6 +354,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "odoo-development": {
     metaTitle: "Odoo Development Company: Modules Built to Last",
+    h1: "Odoo development company",
     metaDescription: "How Odoo development is done here: module architecture, automated tests, code review and a real upgrade path, so custom code survives the next release.",
     lede: "Most Odoo code is written once and discovered twice: at the next upgrade, and by whoever inherits it. It is worth writing for both.",
     intro: [
@@ -506,7 +511,8 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   },
 
   "odoo-support": {
-    metaTitle: "Odoo Support and Maintenance with SLA Tiers",
+    metaTitle: "Odoo Support and Maintenance Services with SLA",
+    h1: "Odoo support and maintenance",
     metaDescription: "What an Odoo support contract covers: triage and response tiers, monitoring, verified backups, patching, performance tuning and a monthly report.",
     lede: "Support is worth paying for when it prevents the outage, not just when it answers the phone afterwards.",
     intro: [
@@ -625,6 +631,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "hire-odoo-developer": {
     metaTitle: "Hire Odoo Developers: Dedicated or Part-Time",
+    h1: "Hire an Odoo developer",
     metaDescription: "How a dedicated Odoo developer engagement runs: role definition, trial period, working agreement, code standards, reporting and the exit plan.",
     lede: "A dedicated developer is a capacity decision. It works when you have a backlog and someone to own it, and it fails when neither is true.",
     intro: [
@@ -740,7 +747,8 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   },
 
   "odoo-integration": {
-    metaTitle: "Odoo Integration Services: APIs and Webhooks",
+    metaTitle: "Odoo Integration Services: APIs and Connectors",
+    h1: "Odoo integration services",
     metaDescription: "Odoo integration done so failures are visible: field mapping, master-of-record decisions, idempotency, retry, reconciliation and a log you can search.",
     lede: "Integrations are easy to demonstrate and hard to run. The work is not the connection, it is what happens on the day one side is down.",
     intro: [
@@ -862,6 +870,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "odoo-migration": {
     metaTitle: "Odoo Migration and Version Upgrade Services",
+    h1: "Odoo migration and upgrade services",
     metaDescription: "Upgrading Odoo without losing data or a week of trading: assessment, custom module porting, test conversions, a rehearsed cutover and a rollback point.",
     lede: "An upgrade is a rehearsal problem. The first conversion is never the one you go live on.",
     intro: [
@@ -981,7 +990,8 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   /* ───────────── STRATEGY ───────────── */
   "odoo-consultancy": {
-    metaTitle: "Odoo Consultancy: Architecture and Roadmap",
+    metaTitle: "Odoo Consultant: Architecture and ERP Roadmap",
+    h1: "Odoo consultants and consulting",
     metaDescription: "Independent Odoo advice for founders and CTOs: edition choice, hosting model, multi-company structure, cost modelling and a phased roadmap.",
     lede: "Advice you can act on, with the trade-offs stated. Including the times the answer is that Odoo is the wrong fit.",
     intro: [
@@ -1098,6 +1108,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "odoo-training": {
     metaTitle: "Odoo Training for Users, Admins, Developers",
+    h1: "Odoo training",
     metaDescription: "Role-based Odoo training on your own configured system: curriculum design, hands-on labs, assessment, recordings and a support channel afterwards.",
     lede: "Training on a demo database teaches people a system they will never use. We train on yours, with your data.",
     intro: [
@@ -1214,7 +1225,8 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   /* ───────────── CLOUD ───────────── */
   "odoo-saas-hosting": {
-    metaTitle: "Odoo Hosting and Multi-Tenant SaaS Platforms",
+    metaTitle: "Odoo Hosting: Managed Cloud and SaaS Platforms",
+    h1: "Odoo hosting and SaaS platforms",
     metaDescription: "Managed Odoo hosting and multi-tenant SaaS operations: sizing, provisioning, backups with tested restores, patching, monitoring and a documented exit path.",
     lede: "Hosting is judged on the worst day, not the average one. The questions that matter are the restore, the patch and the exit.",
     intro: [
@@ -1334,6 +1346,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
 
   "odoo-audit": {
     metaTitle: "Odoo Health Audit: Code, Database, Security",
+    h1: "Odoo health audit",
     metaDescription: "An independent audit of a live Odoo instance: code quality, database performance, security, workflow efficiency, licence exposure and a ranked fix list.",
     lede: "An audit is worth buying when you need an independent answer, especially about work that someone else did.",
     intro: [
@@ -1453,6 +1466,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   /* ───────────── COMPLIANCE ───────────── */
   "odoo-localization": {
     metaTitle: "Odoo Localization: Country Setup and Reports",
+    h1: "Odoo localization",
     metaDescription: "How an Odoo localization engagement runs: requirements with your adviser, chart of accounts, document layouts, bilingual output, testing and maintenance.",
     lede: "Localization is a delivery job with an adviser attached. Your accountant states the requirement, we configure it and prove it in the system.",
     intro: [
@@ -1569,7 +1583,8 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   },
 
   "odoo-e-invoicing": {
-    metaTitle: "Odoo E-invoicing: Build, Test and Go-Live",
+    metaTitle: "Odoo E-invoicing: ZATCA, Peppol and Clearance",
+    h1: "Odoo e-invoicing and clearance",
     metaDescription: "How an e-invoicing project runs in Odoo: confirming the requirement with your adviser, data readiness, sandbox testing, failure handling and archiving.",
     lede: "E-invoicing turns invoicing into an integration. The invoice is no longer finished when you print it, and the project has to be designed around that.",
     intro: [
@@ -1689,6 +1704,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   /* ───────────── HR ───────────── */
   "odoo-payroll-setup": {
     metaTitle: "Odoo Payroll Setup: Rule Books and Parallel Runs",
+    h1: "Odoo payroll setup",
     metaDescription: "How a payroll configuration project runs: rule capture from your policy and adviser, structure build, parallel runs against known payslips, bank output.",
     lede: "Payroll is the one system where being nearly right is the same as being wrong. It is proved by parallel running, not by demonstration.",
     intro: [
@@ -1813,6 +1829,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   /* ───────────── RETAIL ───────────── */
   "odoo-pos-deployment": {
     metaTitle: "Odoo POS Deployment for Retail and Restaurants",
+    h1: "Odoo POS deployment",
     metaDescription: "Rolling out Odoo POS across sites: hardware proving, menu and product setup, offline behaviour, staff training, a pilot store, then the wider rollout.",
     lede: "A POS rollout is judged at the counter during the busiest hour. Everything in the plan works backwards from that.",
     intro: [
@@ -1934,6 +1951,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
   /* ───────────── DIGITAL ───────────── */
   "odoo-ecommerce": {
     metaTitle: "Odoo eCommerce Development: Shop and Checkout",
+    h1: "Odoo eCommerce development",
     metaDescription: "Building an Odoo shop that trades: catalogue structure, checkout and payment, shipping and fulfilment, performance, and migration without losing rankings.",
     lede: "A shop is not a website. It is an operations project with a storefront on the front of it.",
     intro: [

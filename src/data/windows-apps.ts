@@ -160,7 +160,7 @@ export const WINDOWS_APPS: WindowsApp[] = [
     name: 'WT Local Backup Agent',
     category: 'Administration',
     tagline: 'A checked copy of your Odoo on your own PC or NAS, every night.',
-    metaTitle: 'Odoo Backup to Your Own PC or NAS',
+    metaTitle: 'Odoo Backup App for Windows: Save to PC or NAS',
     metaDescription: 'Free Windows service that copies your Odoo database and files to a PC or NAS every night, checks each copy and keeps daily, weekly and monthly ones.',
     intro: [
       'For companies whose Odoo runs on someone else\'s server (a partner VPS, a SaaS platform, Odoo.sh or Odoo Online) and who hold no copy of their own data.',

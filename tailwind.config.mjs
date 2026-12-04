@@ -58,6 +58,31 @@ export default {
       maxWidth: {
         '8xl': '88rem',
       },
+      // `prose-ink` is used by blog, guide and overlay bodies. Without this entry
+      // the typography plugin fell back to its own gray scale, so long-form text
+      // used a different grey from the rest of the site.
+      typography: ({ theme }) => ({
+        ink: {
+          css: {
+            '--tw-prose-body': theme('colors.ink.700'),
+            '--tw-prose-headings': theme('colors.ink.900'),
+            '--tw-prose-lead': theme('colors.ink.600'),
+            '--tw-prose-links': theme('colors.brand.700'),
+            '--tw-prose-bold': theme('colors.ink.900'),
+            '--tw-prose-counters': theme('colors.ink.500'),
+            '--tw-prose-bullets': theme('colors.brand.300'),
+            '--tw-prose-hr': theme('colors.ink.100'),
+            '--tw-prose-quotes': theme('colors.ink.900'),
+            '--tw-prose-quote-borders': theme('colors.brand.200'),
+            '--tw-prose-captions': theme('colors.ink.500'),
+            '--tw-prose-code': theme('colors.ink.900'),
+            '--tw-prose-pre-code': theme('colors.ink.100'),
+            '--tw-prose-pre-bg': theme('colors.ink.950'),
+            '--tw-prose-th-borders': theme('colors.ink.200'),
+            '--tw-prose-td-borders': theme('colors.ink.100'),
+          },
+        },
+      }),
       backgroundImage: {
         'odoo-gradient': 'linear-gradient(135deg, #6f2872 0%, #3a1640 100%)',
         'odoo-accent': 'linear-gradient(135deg, #00A09D 0%, #86388a 100%)',

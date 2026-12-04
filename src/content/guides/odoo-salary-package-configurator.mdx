@@ -1,0 +1,150 @@
+---
+title: "Salary package offers in Odoo: candidates pick their benefits and see net pay"
+metaTitle: "Salary Package Configurator for Odoo"
+description: "Send a job offer as a private link in Odoo Community: the candidate adjusts the benefits you allow, sees net pay and cost to company, and accepts online."
+targetQuery: "odoo salary package configurator"
+category: "Payroll and HR"
+summary: "Benefits, packages and gross to net rules set up once, then an offer per candidate that they open from a private link, adjust within your limits, and accept or decline. With the offer letter, the deadline job and the hire."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-hrms"
+seriesOrder: 14
+pdf:
+  url: "/downloads/guides/odoo-hrms-add-ons.pdf"
+  pages: 59
+modules:
+  - name: "Salary Package Configurator"
+    technical: "wt_salary_package_configurator"
+    version: "20.0"
+    note: "USD 199, Odoo 20 and 19 Community, needs only Employees"
+related: ["odoo-recruitment-job-offer-online-acceptance", "run-payroll-odoo-community", "odoo-employee-referral-program"]
+linkFrom: ["/products/wt-salary-package-configurator/"]
+faqs:
+  - q: "Does Odoo Community have a salary configurator?"
+    a: "No. Odoo's salary configurator is part of Enterprise payroll and contracts. The Salary Package Configurator module adds offers with adjustable benefits, a gross to net calculation and online acceptance to Odoo 19 and 20 Community, and it needs only the Employees app."
+  - q: "Can the candidate change any figure they like?"
+    a: "No. Only the benefits you mark Candidate Can Change move, and only between the minimum and maximum you set, or among the options you allow. Every figure is worked out again on the server, so an edited form is refused instead of saved."
+  - q: "How is net pay calculated?"
+    a: "By a rule set you write: an ordered list of rules, each a condition and an amount, such as tax bands and social security. Rules read the gross, the taxable gross and each benefit by its code. The module ships an example with three tax bands; it is a sample, not any country's tax law."
+  - q: "Does an accepted offer create the contract and the wage?"
+    a: "No. Create Employee makes the employee record with name, work email and phone, job, department, manager and start date. The agreed figures stay on the offer, frozen at acceptance; set the wage on the contract yourself."
+  - q: "What happens when the offer date passes?"
+    a: "A daily scheduled action marks every sent offer past its Valid Until date as Expired, and the link then tells the candidate the offer has closed. Extend puts an expired offer back out for the package's number of days."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+An offer letter is usually a PDF, and the reply is usually an email asking whether the car allowance could become cash, or what the pension top-up does to take-home pay. Each question costs a round of recalculation in a spreadsheet. The Salary Package Configurator turns the offer into a page the candidate can use: they open a private link, move the parts of the package you allow them to move, see the net pay and the cost to the company change, and accept or decline there.
+
+This chapter of the [Odoo HRMS guide](/odoo-guides/odoo-hrms/) covers the module from setup to hire. It is a standalone add-on, not one of the 26 suite modules: it needs only Odoo's Employees app and runs on Odoo 20 and 19 Community. The screens are from Odoo 20 with a fictional company, Meridian Trading LLC, and the module's own demo offers.
+
+## What you set up once
+
+The app is called **Salary Offers**. Under **Configuration** (users with the Configure Packages right) there are four lists: Packages, Benefits, Gross to Net Rules and All Rules. Users with Send Offers can build and send offers from existing packages but cannot change the setup. Both rights are under the user's access rights, in the Salary Offers section; the administrator gets Configure Packages on install.
+
+### Benefits
+
+A benefit is described once and reused in every package. It has:
+
+- a **Code**, the short name a rule uses to read it, for example `company_car`
+- a **Type**: Fixed Amount, Percentage of Gross, or Choice from Options
+- **Quoted Per**: Monthly or Yearly, so an amount you type as "150 a month" counts as 1,800 a year
+- **Taxable**: taxable benefits are added to the gross before deductions; the rest are paid on top as tax free
+- **Counts in Cost to Company**, and an **Employer Cost %** for the extra the employer pays on top of the benefit
+- a description on the **Shown to the Candidate** tab, printed under the benefit on the offer page
+
+<Shot src="/odoo-guides/odoo-salary-package-configurator/benefit-car.webp" alt="Benefit form in Odoo Salary Offers for Company Car, code company_car, type Choice from Options, quoted monthly, not taxable, counts in cost to company, with options own transport at 0, compact car at 350 and SUV at 600" width={1440} height={900} caption="A choice benefit: the candidate picks one of three car bands." />
+
+A choice benefit keeps its options on the **Options** tab, each with a name and an amount per period. The search has filters for Taxable, Tax Exempt and Candidate Chooses.
+
+### Gross to net rules
+
+A rule set is the calculation from gross to net. It is a list of rules run top to bottom. Each rule has a **Code**, a **Type** (Deduction from Gross, Addition to Net, or Employer Cost), a **Condition**, an **Amount** in yearly money, an **Explanation** shown to the candidate, and **Show to Candidate**, which you turn off for an internal cost such as the employer's share of social security.
+
+<Shot src="/odoo-guides/odoo-salary-package-configurator/ruleset-example.webp" alt="Rule set form in Odoo with five rules: income tax first, second and top band as deductions with conditions on taxable_gross, social security employee share as a deduction and employer share as an employer cost hidden from the candidate" width={1440} height={900} caption="The example rule set that ships with the module: three tax bands and social security." />
+
+A rule can read `gross`, `benefits`, `benefits_taxable`, `benefits_exempt`, `taxable_gross`, `months`, the running totals `total_deduction`, `total_addition` and `total_employer`, the code of every benefit in the offer, and the code of any rule above it. That is how a second tax band sits on top of the first. Expressions allow arithmetic, comparisons, `if ... else` and the functions `abs`, `min`, `max`, `round`, `int`, `float`, `bool`, `len` and `sum`.
+
+<Callout title="Rules are checked, not run as Python">Expressions are read by the module's own evaluator, never by Python's eval, so an HR user writing a tax band cannot reach the database. A typo is refused when the rule is saved. A rule that still fails on a real offer is skipped, counted as zero and named in a yellow banner on the offer. A deduction that comes out negative is also treated as zero.</Callout>
+
+The example set is a sample to copy, not a country's tax law. The **Country** field on a rule set is for your reference and changes nothing in the maths. Editing a rule changes every offer that uses the set, including offers already with candidates, so duplicate the set for a new tax year.
+
+### Packages
+
+A package pulls benefits together for a kind of role. It names the rule set, the currency and **Valid For (Days)**, how long a new offer stays open (14 by default). Each benefit line sets:
+
+- the **Default Value** or **Default Option** the offer starts with
+- **Allowed Options** for a choice benefit (empty means all of them)
+- **Mandatory**: off lets the candidate drop the benefit altogether
+- **Candidate Can Change**, with a **Minimum** and **Maximum** (a maximum of zero means no ceiling)
+
+<Shot src="/odoo-guides/odoo-salary-package-configurator/package-senior.webp" alt="Package form in Odoo for Senior Engineering with six benefit lines showing default values, mandatory and candidate can change toggles, and minimum and maximum, valid for 21 days" width={1440} height={900} caption="A package: the remote work stipend can move between 0 and 150 a month, the pension top-up between 0 and 15 per cent." />
+
+The **Introduction** tab holds the paragraph printed at the top of the candidate's page. The **Offers** smart button lists every offer on the package. An offer copies the package when it is made, so tightening a package next month never changes an offer already out.
+
+## Making and sending an offer
+
+**Offers, New.** Fill the candidate's name, email and phone. Picking a **Job Position** fills the job title and department. Pick the **Package**: the benefit lines are copied in, the currency is set and **Valid Until** moves to today plus the package's days. Enter the **Yearly Gross**, which must be above zero, and the expected start date.
+
+The **Benefits** tab shows each line with its amount for the period and per year, and the totals underneath: taxable and exempt benefits, taxable gross, deductions, additions, yearly and monthly net, employer cost and cost to company. Monthly net is the yearly net divided by 12.
+
+<Shot src="/odoo-guides/odoo-salary-package-configurator/offer-sent.webp" alt="Salary offer OFR/2026/0006 in Odoo for a chief technical officer candidate on the Senior Engineering package, yearly gross 145,000, valid until December 18, 14 days left, with six benefit lines and the totals" width={1440} height={1450} caption="An offer with the candidate. Days Left counts down to Valid Until." />
+
+To send it:
+
+1. **Send by Email** sends the template "Your offer from (company)" with the link to the candidate's email and moves the offer to **Sent**. An offer without an email address is refused.
+2. **Mark as Sent** records that it went out another way, for example a message you sent yourself, without an email.
+3. The **Candidate Link** tab shows the link to copy. **Preview Offer Page** opens what the candidate sees.
+
+<Shot src="/odoo-guides/odoo-salary-package-configurator/offer-link.webp" alt="Candidate Link tab of a salary offer in Odoo with the offer URL, a copy button and a Replace the Link button with a warning that anyone holding the link can read and answer the offer" width={1440} height={900} caption="The link is the candidate's only key. Replace the Link if it was forwarded by mistake." />
+
+**Replace the Link** (Configure Packages only) makes a new link and the old one stops working at once. A sent offer can still be corrected: the page reads the figures again on every visit. **Send Again** resends the email.
+
+## What the candidate sees
+
+The link opens a plain page with no login and no account. It works on a phone and without JavaScript, because each change is an ordinary form post and every figure is worked out on the server.
+
+<Shot src="/odoo-guides/odoo-salary-package-configurator/page.webp" alt="Candidate offer page with the company header, an introduction, the package table with gross salary, a monthly remote work stipend field, a health cover drop-down, a pension percentage field and a company car drop-down, then the take-home breakdown with tax bands and social security, net per year 112,310, net per month 9,359.17 and total cost to the company 165,410, and accept and decline sections" width={1440} height={2315} caption="The candidate's page. Fields appear only for benefits the package lets them change." />
+
+- **Your package** lists the gross and each benefit with its yearly value. A benefit the candidate can change shows a field with its limits ("Between 0.0 and 150.0") or a drop-down of the allowed options. A benefit that is not mandatory has an **Include this benefit** tick.
+- **Save my choices** stores the choices and recalculates. A figure outside the limits is refused and nothing changes; the page says so.
+- **What you take home** shows the gross, taxable benefits, taxable gross, each rule marked Show to Candidate with its explanation, the tax free benefits, net per year, net per month and the total cost to the company.
+- **Accept this offer** needs the tick "I have read the offer above and I accept it". The choices on screen are saved first, then the offer is accepted.
+- **Not for you?** takes an optional reason and declines the offer.
+
+After an answer, or once the date has passed, the same link shows a note instead of the forms: accepted on a date, declined, or closed on a date. A wrong or replaced link shows "This link does not work".
+
+## Answers, deadlines and the hire
+
+An accepted offer is stamped with the time and the address the answer came from, and the figures are frozen in **Figures at Acceptance** on the **Answer** tab. A declined offer keeps the **Reason Given**. Once answered, the gross, package, currency and date cannot be changed, and the offer cannot be deleted; archive it instead.
+
+<Shot src="/odoo-guides/odoo-salary-package-configurator/offer-accepted.webp" alt="Accepted salary offer in Odoo with the Answer tab showing sent on, accepted on and accepted from address, and the figures at acceptance, plus an Employee smart button" width={1440} height={900} caption="An accepted offer: when, from where, and the figures agreed." />
+
+Users with Configure Packages also see **Accept** and **Decline** on a sent offer, to record an answer given by phone, and **Set to Draft**, which clears the answer unless an employee was already made from the offer. **Extend** sets a new deadline of the package's number of days from today and puts an expired offer back to Sent.
+
+A scheduled action, **Salary Offers: close the ones past their date**, runs daily and marks sent offers past Valid Until as **Expired**. Drafts nobody sent are left alone.
+
+**Create Employee** on an accepted offer opens a short form with the name, work email and phone, job position and title, department, manager and start date, filled from the offer. It creates the employee and links it to the offer through the **Employee** smart button.
+
+<Shot src="/odoo-guides/odoo-salary-package-configurator/wizard.webp" alt="Create Employee dialog over an accepted offer in Odoo with employee name, work email, work phone, job position, job title, department, manager and start date" width={1440} height={900} caption="From accepted offer to employee record." />
+
+<Callout title="The wage is not set for you">The new employee gets the fields in that form and nothing else: no contract, no wage and no benefits. The listing says an accepted offer "becomes an employee", which is true, but set the salary on the employee's contract yourself, from the figures frozen on the offer.</Callout>
+
+## The offer letter and the lists
+
+**Print, Offer Letter** on an offer prints the candidate, role and expected start, the package per year, the gross to net lines, net per year and month, cost to company and the deadline, with the acceptance date once accepted.
+
+<Shot src="/odoo-guides/odoo-salary-package-configurator/letter.webp" alt="Printed offer of employment from Odoo with the candidate, role, package table, gross to net lines, net per year 75,210, net per month 6,267.50 and cost to company 109,760, accepted on a date" width={1440} height={1270} caption="The printed offer letter for an accepted offer." />
+
+Offers open as a board by status, with net pay and cost on each card. The same records show as a list with totals, a calendar of deadlines, a pivot by job and status, and a graph of cost by status. The filters are My Offers, Draft, Waiting on Candidate, Accepted, Declined, Expired, **Closing This Week** and Archived, and the list groups by status, package, department, responsible or the day it was sent.
+
+<Shot src="/odoo-guides/odoo-salary-package-configurator/offers-kanban.webp" alt="Salary Offers kanban in Odoo with columns Draft, Sent, Accepted and Refused, each card showing the candidate, job, reference, net and cost and the deadline" width={1440} height={900} caption="Offers by status, with net pay and cost to company on every card." />
+
+## A setup order that works
+
+1. Write the rule set for your country with your accountant, or copy the example and change the bands. Test it on a draft offer before any candidate sees it.
+2. Create the benefits once, with codes the rules can read.
+3. Build one package per kind of role and decide what each candidate may move.
+4. Send the first offer to yourself and play the candidate before you send a real one.
+
+For hiring the candidate before the offer, see [recruitment and job offers](/odoo-guides/odoo-recruitment-job-offer-online-acceptance/); for paying them after, [running payroll in Odoo Community](/odoo-guides/run-payroll-odoo-community/). The full step by step PDF, with every screen, is the [HRMS add-ons guide](/downloads/guides/odoo-hrms-add-ons.pdf).

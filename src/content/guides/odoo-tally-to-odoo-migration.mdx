@@ -1,0 +1,107 @@
+---
+title: "Tally to Odoo migration: ledgers, bill-wise balances and stock, checked against Tally's own trial balance"
+metaTitle: "Tally to Odoo Migration, Step by Step"
+description: "Export Masters and Transactions from TallyPrime as XML, upload them in Odoo 20 and get the same ledgers, open bills and stock, checked against Tally."
+targetQuery: "tally to odoo migration"
+category: "Integration"
+summary: "Moving a TallyPrime or Tally.ERP 9 company into Odoo 20 from Tally's own Export menu: which files to export, how groups become account types, bill-wise balances as open invoices, foreign currency, stock kept outside the ledgers, and the line by line check against Tally's trial balance."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-tally-quickbooks-migration"
+seriesOrder: 1
+modules:
+  - name: "Tally to Odoo Migration"
+    technical: "wt_migration_tally"
+    version: "20.0"
+    note: "USD 120, Odoo 20, installs the migration engine with it"
+  - name: "Accounting Data Migration (Engine)"
+    technical: "wt_migration_base"
+    version: "20.0"
+    note: "USD 79, the engine the Tally reader runs on"
+related: ["odoo-tally-quickbooks-migration", "odoo-quickbooks-desktop-to-odoo-migration"]
+linkFrom: ["/products/wt-migration-tally/"]
+sources: []
+faqs:
+  - q: "Do I need to install anything in Tally?"
+    a: "No. The module reads the XML files Tally's own Export (Alt+E) writes: Masters, Transactions, and for the check the ledger-wise Trial Balance and the Stock Summary. No TDL, no add-on and no network access to the Tally PC."
+  - q: "Which Tally versions does it read?"
+    a: "The steps and files were checked on TallyPrime 7.1. Tally.ERP 9 writes the same XML from its Export menu but was not available to check, and the module says so on its help tab."
+  - q: "Are my debtors moved as one balance or bill by bill?"
+    a: "Bill by bill. The opening bills on each party ledger and every New Ref, Agst Ref, Advance and On Account in the vouchers up to the cutover are followed, and each bill still open at the cutover becomes an open invoice, bill or credit note in Odoo with its date, its due date and the Tally bill number as the reference."
+  - q: "What about customers billed in US dollars?"
+    a: "Their bills stay in dollars at the rate of the voucher, as Tally booked them, and Odoo gets the currency rates it needs. Tally's Unadjusted Forex Gain/Loss line, which revalues foreign ledgers at today's rate, is shown on its own line in the check rather than posted."
+  - q: "Why does the fiscal year start change to 04-01?"
+    a: "When you pick Tally export files as the source, the project proposes 1 April, the usual Tally year start. Change it to your own year start, for example 07-01, before you analyse."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+import WhenLive from '../../components/guides/WhenLive.astro';
+
+Most of the work in a Tally migration is not the ledger list. It is getting receivables and payables right bill by bill, keeping the dollar customers in dollars, dealing with stock that Tally keeps in its inventory books rather than a ledger, and proving to the accountant that nothing moved. This chapter of the [migration guide](/odoo-guides/odoo-tally-quickbooks-migration/) covers the **Tally to Odoo Migration** module (USD 120) on Odoo 20, which does that from Tally's own export files. The screenshots use an invented Lahore trading company with PKR books starting 1 July 2025 and a cutover of 31 August 2026.
+
+## 1. Export four files from Tally
+
+No add-on in Tally. In TallyPrime, export everything as **XML (Data Interchange)**:
+
+| File | In TallyPrime | Needed |
+|---|---|---|
+| Master.xml | Alt+E Export, **Masters**, C Configure: type of master **All Masters**, then E | Yes |
+| Transactions.xml | Alt+E, **Transactions**, C: **All Vouchers**, period from the first day of the books to the cutover | For bill-wise items and the check |
+| TrialBal.xml | Display More Reports, **Trial Balance**, F2 from the start of the financial year to the cutover, F5 **Ledger-wise**, then Alt+E, Current | For the check against Tally |
+| StkSum.xml | **Stock Summary**, F2 from the start of the books to the cutover, F5 Stock Item-wise, then Alt+E, Current | Only if you keep inventory in Tally |
+
+The same steps are on the project's **How to export from Tally** tab, with TallyPrime screens. Vouchers dated after the cutover are ignored.
+
+<Callout title="Tally in Educational mode">
+Educational mode only takes report dates on the 1st, 2nd or 31st of a month and quietly falls back to today for any other date. A licensed Tally takes any date.
+</Callout>
+
+## 2. Create the project and upload
+
+In **Data Migration, Migrations**, create a project and set **Source** to **Tally export files (XML)**. The fiscal year start jumps to 04-01; set it to your own. Fill **Books begin from** (the first day of the books in Tally) and the **Cutover date**: both are required to analyse. On **Source files**, drop the XML files. Each file is recognised by what is inside it, not its name, and a table says what each one is: Masters, Transactions, Trial Balance ledger-wise, Stock Summary or Not recognised. Anything still missing is listed underneath.
+
+<Shot src="/odoo-guides/odoo-tally-to-odoo-migration/source-files.webp" alt="Source files tab of a Tally migration project listing Master.xml, Transactions.xml, TrialBal.xml and StkSum.xml, each recognised as masters, transactions, ledger-wise trial balance and stock summary" width={1440} height={900} caption="The four Tally files, each recognised by its content." />
+
+## 3. Analyse: what the module understands in Tally
+
+**Analyse** reads the files. If there is no masters export, it stops and says how to make one. What it reads:
+
+- **The group tree.** Each ledger's account type comes from walking up its groups to the first reserved group: Sundry Debtors and Creditors to receivable and payable, Bank Accounts and Cash-in-Hand to bank and cash, Bank OD to current liabilities, Fixed Assets, Investments, Duties and Taxes, Capital Account and Reserves to equity, Sales and Direct Incomes to income, Indirect Incomes to other income, Purchase Accounts and Direct Expenses to cost of revenue, Indirect Expenses to expenses. Your own sub-groups are followed.
+- **Parties.** Ledgers under Sundry Debtors and Sundry Creditors become customers and vendors with the mailing name, address, phone, mobile, e-mail and tax number from Tally.
+- **Bill-wise balances.** Opening bills from the ledger masters, then every bill allocation in the vouchers up to the cutover. What is still open becomes an open invoice, bill or credit note.
+- **Foreign currency.** A dollar customer's bills stay in dollars at the voucher's rate.
+- **Voucher types.** Your own types (such as an Export Invoice under Sales) are resolved to their base type; orders, delivery notes and other non-accounting types are left out, and so are cancelled, optional and deleted vouchers. The ledgers inside item invoices are read too.
+- **Inventory.** Stock items, stock groups, units including compound units such as Box of 12 Nos, godowns and opening stock.
+- **Taxes.** Ledgers under Duties and Taxes with a rate become taxes, waiting for your confirmation.
+
+<Shot src="/odoo-guides/odoo-tally-to-odoo-migration/analysis.webp" alt="Analysis tab with counts of ledgers, customers and vendors, products, units, godowns, tax ledgers, cost centres, open bills and vouchers read from the Tally files, followed by the notes from the reader" width={1440} height={900} caption="What was read from Tally, with the reader's notes." />
+
+The notes under the counts tell you about things to decide, for example that Tally shows an Unadjusted Forex Gain/Loss, that there was no transactions export so only the opening balances are used, or that the closing stock value is unknown.
+
+## 4. Stock that Tally keeps outside the ledgers
+
+TallyPrime normally keeps stock in its inventory books: the ledger openings then miss the opening stock value. When the module sees that, it adds two lines to the mapping, **Stock-in-Hand (Tally closing stock)** and **Change in Inventory (Tally)**, and posts the stock value at the cutover and the movement of the year so that Odoo's profit and loss matches Tally's. The value at the cutover comes from the Stock Summary; without it, type the **Closing stock value** on the Source files tab.
+
+## 5. Map, dry run and run
+
+The rest follows the engine's steps in the [hub](/odoo-guides/odoo-tally-quickbooks-migration/): **Suggest mapping**, check the accounts, confirm the taxes (Output and Input Sales Tax 18% in the example), **Dry run**, then **Start run**. Bank and cash ledgers can get their own bank or cash journal; cost centres become analytic accounts when Analytic Accounting is on in Odoo, and godowns become warehouses when Inventory is installed. Otherwise the dry run warns and skips them.
+
+<Shot src="/odoo-guides/odoo-tally-to-odoo-migration/open-invoices.webp" alt="Odoo customer invoices list in the migrated company showing the Tally bills still open at the cutover as posted invoices with their dates, due dates and amounts, one of them in US dollars" width={1440} height={900} caption="Tally's open bills, now Odoo invoices you can register payments on." />
+
+## 6. Compared with Tally's own trial balance
+
+When TrialBal.xml was uploaded, the **Reconciliation** tab has a section **Against the source's own trial balance**: Odoo compared with Tally's report line by line, the way Odoo's trial balance shows it. Party ledgers that share one receivable or payable account are added up together, Tally's Opening Stock is compared with the stock and stock change accounts, and the **Unadjusted Forex Gain/Loss** line is shown next to the foreign ledgers it belongs to, because the migration keeps the booked amounts while Tally revalues them. The check does not depend on the module's own arithmetic.
+
+<Shot src="/odoo-guides/odoo-tally-to-odoo-migration/reconciliation-pdf.webp" alt="Printed migration reconciliation stating the trial balance matches and the clearing account is zero, then each Odoo account against Tally's trial balance with the Tally ledgers it holds, the Tally amount, the Odoo amount and the difference" width={1440} height={900} caption="The printed check: each Odoo account against the Tally ledgers it holds, all differences zero." />
+
+<WhenLive slug="odoo-tally-integration">
+
+## Keeping Tally after go-live
+
+If the accountant keeps closing the books in Tally while sales and purchasing move to Odoo, you need the opposite direction: Odoo invoices posted into Tally as they happen. That is the [Odoo to Tally live connector](/odoo-guides/odoo-tally-integration/).
+
+</WhenLive>
+
+## Over the network instead of files
+
+The free [WT Migrator](/migrator/) desktop app reads Tally through its XML server on port 9000 (F1, Settings, Connectivity) without the Export menu, and sends the result to the project as a package. See the [hub](/odoo-guides/odoo-tally-quickbooks-migration/) for pairing.

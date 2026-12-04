@@ -1,0 +1,159 @@
+---
+title: "COD order verification in Odoo: confirm cash on delivery orders before they ship"
+metaTitle: "COD Order Verification in Odoo 20"
+description: "Confirm cash on delivery orders in Odoo 20 before they ship: a customer link, WhatsApp, SMS, a call queue, a risk score, a delivery hold and RTO tracking."
+targetQuery: "odoo cash on delivery order confirmation"
+category: "Operations"
+region: "Pakistan, India, Gulf"
+summary: "How COD Order Verification holds every cash on delivery order until the customer says yes: the confirmation link and code, WhatsApp click-to-chat, SMS, the agent call queue, the risk score, manager approval, the delivery hold, auto-cancel, refused parcels, the blacklist and the dashboard."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-courier-integration"
+seriesOrder: 5
+modules:
+  - name: "COD Order Verification"
+    technical: "wt_cod_order_verification"
+    version: "20.0"
+    note: "USD 69, runs on Odoo 20 Community, needs Sales, eCommerce and Inventory; SMS optional"
+related: ["odoo-courier-integration", "odoo-pakistan-courier-integration", "odoo-pakistan-payment-gateways", "odoo-whatsapp-cloud-api-integration"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "How do I stop fake cash on delivery orders in Odoo?"
+    a: "Hold the delivery until the customer confirms. COD Order Verification sends each cash order a private confirmation link, gives agents a call queue with one click outcomes, scores the order for risk with the reasons shown, and blocks validating the delivery until the order is confirmed."
+  - q: "Does the WhatsApp button need the WhatsApp Business API?"
+    a: "No. It opens WhatsApp's public click-to-chat link with the customer's number in international form and a message holding the confirmation link and code. The agent sends it from their own WhatsApp or WhatsApp Web, with no API account or monthly fee."
+  - q: "What happens when nobody confirms?"
+    a: "A scheduled action cancels pending orders nobody confirmed within the set number of hours (48 by default), unless a call back is booked for later. The stock goes back on the shelf and the shipping cost you did not spend is counted on the dashboard."
+  - q: "Does it need a courier module?"
+    a: "No. It works before the courier. Refused and returned parcels are recorded on the order. A courier module can report delivered, refused or returned through a hook on the delivery, but none of the courier modules in this series calls that hook yet."
+  - q: "Can Odoo hide cash on delivery at checkout for risky customers?"
+    a: "Yes. With the settings on, the website checkout drops the Cash on Delivery payment method for a blacklisted customer and for a cart whose risk score reaches the high threshold, so those customers pay online instead."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+In Pakistan, India, Bangladesh, Egypt and the Gulf most online orders are paid in cash at the door, and a share of them are refused when the rider arrives. The shop pays the courier to take the parcel out and again to bring it back. This chapter of the [courier integration guide](/odoo-guides/odoo-courier-integration/) covers **COD Order Verification** (`wt_cod_order_verification`, USD 69, Odoo 20), which turns the phone round from a spreadsheet into a routine inside Odoo: nothing leaves the warehouse until the customer has said yes. The screenshots come from the module's demo data on a test database: an invented clothing and gadgets shop in Lahore, prices in rupees, with placeholder phone numbers.
+
+## How it works
+
+1. A customer orders on the website and pays with **Cash on Delivery**, or a salesperson ticks **Cash on Delivery** on a quotation for a phone or social media order, and the order is confirmed.
+2. The order gets a risk score with the reasons. Low and medium risk orders go to the call queue and the customer gets the confirmation link. High risk orders wait for a manager, or for a prepayment.
+3. The customer taps **Yes, send my order** on the link, or an agent confirms on the phone or on WhatsApp. The delivery is released.
+4. Nobody answers in time: the order is cancelled and the stock goes back.
+5. If the parcel still comes back, record it as refused or returned. Repeat refusers are suggested for the blacklist and score higher next time.
+
+## Who does what
+
+Two groups under COD Verification: **COD Agent** works the call queue and records outcomes (it includes seeing all sales orders), **COD Manager** also approves high risk orders, records prepayments, manages the blacklist and the settings. The administrator is a COD Manager on install.
+
+The **COD Verification** app has a **Dashboard**, the **Call Queue**, **Orders** (Needs Approval, All COD Orders, Refused and Returned, Call Log), the **Blacklist**, **Reporting** (COD Analysis, Refusals by Product) and, for managers, **Configuration** (Settings, Return Reasons).
+
+## Step 1: the settings
+
+**COD Verification, Configuration, Settings** holds everything, with these defaults:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Delivery hold | Block validation | Block, Warn then allow, or Do not hold |
+| Auto-cancel after (hours) | 48 | Pending orders nobody confirmed are cancelled; 0 switches it off |
+| Retry a missed call after (minutes) | 120 | Multiplied by the attempt number, so the wait grows |
+| Call attempts | 4 | After the last one, no further call is scheduled and auto-cancel takes over |
+| Send the confirmation link automatically | On | Email (and SMS) when the check starts |
+| Also send it by SMS | On | Only when Odoo's SMS app is installed |
+| Confirm automatically below score | 0 (off) | Orders scoring below it are confirmed without a call |
+| Medium risk from / High risk from | 40 / 70 | The score bands |
+| High risk orders | Manager approval | Or ask for prepayment, or treat like any other order |
+| Hide COD at checkout for high risk carts | On | |
+| Hide COD at checkout for blacklisted customers | On | |
+| High order value | 25,000 | In the company currency |
+| Open COD orders per phone | 2 | More than this adds risk |
+| Suggest blacklisting after (refusals) | 2 | |
+| Average cost of one returned order | 450 | Used for the cost avoided and the default lost cost |
+
+<Shot src="/odoo-guides/odoo-cod-order-verification/settings.webp" alt="COD Verification settings page with the confirmation link and SMS options, call attempts and minutes between attempts, auto-cancel hours, the skip-the-call score, the delivery hold choice and the cost of a returned order" width={1440} height={900} caption="The settings with their defaults. Risk weights sit further down the same page." />
+
+And the weight of each risk signal: each earlier refusal 30, first order 10, high order value 15, incomplete street address 15, missing city 20, too many open COD orders 20, blacklisted phone or email 100, invalid phone number 30. The score is the sum, capped at 100.
+
+## Step 2: an order comes in
+
+On confirmation, any order paid through one of Odoo's pay on delivery methods, or with **Cash on Delivery** ticked, starts the check. **Start COD Check** on a confirmed order starts it by hand for an order flagged after the fact. A yellow banner on the order says it is not confirmed yet and the delivery is on hold.
+
+The **COD Check** tab shows the status, when the check started, the six digit **Confirmation Code** and the **Confirmation Link**, the **Risk Score** with each signal and its points, the normalised phone and whether it looks valid, and the full call history. **Recalculate** scores it again after you fix an address.
+
+<Shot src="/odoo-guides/odoo-cod-order-verification/order-risk.webp" alt="Sales order in Manager Approval with a yellow banner saying cash on delivery is not confirmed yet, and the COD Check tab showing the confirmation code and link, a risk score of 75 with each signal and its points, and the normalised phone" width={1440} height={900} caption="The COD Check tab: status, code, link and the reasons behind the score." />
+
+Phone numbers are normalised before they are compared, so 0300-1234567 and +92 300 1234567 are the same customer. Pakistan mobile and landline numbers are understood with their +92 and 0092 forms, and so are India, Bangladesh, Egypt, the UAE, Saudi Arabia, Qatar, Kuwait, Oman and Bahrain; other numbers are read as international.
+
+## Step 3: getting a yes
+
+**The customer link.** With the setting on, the customer gets an email (and an SMS when the SMS app is installed) with a private link. The page shows only the shop, the order number, the items, the amount to pay and the delivery city, never the phone, email or street. The customer taps **Yes, send my order** or **Cancel this order**. The link carries a long random token, the page is kept out of search engines and both the page and the answer are rate limited. **Send Confirm Link** on the order sends it again. **Customer Confirmed** on the order records a phone confirmation without opening the queue.
+
+<Shot src="/odoo-guides/odoo-cod-order-verification/confirm-page.webp" alt="Public order confirmation page showing the shop name, a greeting with the first name, the order number, the delivery city, the items, the amount to pay on delivery and the buttons Yes, send my order and Cancel this order" width={1440} height={760} caption="What the customer sees: no phone, email or street, only the order and the amount." />
+
+<Shot src="/odoo-guides/odoo-cod-order-verification/confirm-phone.webp" alt="The same confirmation page on a phone screen with the green Yes, send my order button and the Cancel this order button" width={390} height={844} caption="The same page on a phone, where most customers open it." />
+
+A customer who cannot open the link can type the order number and the six digit code at `/cod` on your website. Five wrong codes lock the order.
+
+**WhatsApp.** **WhatsApp** on the order opens WhatsApp's click-to-chat with the customer's number in international form and a ready message: the order, the amount, the link and the code. The text follows the customer's language, so it can be translated into Urdu or Arabic with Odoo's normal translation tools.
+
+<Shot src="/odoo-guides/odoo-cod-order-verification/whatsapp.webp" alt="Sales order waiting for confirmation with the header buttons Customer Confirmed, WhatsApp and Send Confirm Link and a yellow banner with a low risk score of 15" width={1440} height={900} caption="A low risk order waiting for a yes, with WhatsApp and Send Confirm Link in the header." />
+
+**The call queue.** **COD Verification, Call Queue** is a board of the orders to call, in four columns: **To Call**, **No Answer**, **Call Back** and **Wrong Number**. Each card shows the customer, the amount, the phone, the city, the risk, the number of calls and the next call time, with buttons:
+
+| Button | What happens |
+|---|---|
+| Confirmed | The order is confirmed through a phone call and leaves the queue |
+| No answer | The next call is set at the retry minutes times the attempt number; after the last attempt no call is set |
+| Call back | Pick a time in the future; the order is not auto-cancelled before it |
+| Wrong number | Moves to Wrong Number for someone to fix the phone or cancel |
+| WhatsApp | The same click-to-chat as on the order |
+| Cancel | Cancels the order as the customer asked |
+
+Every call is logged with its outcome under **Orders, Call Log**.
+
+<Shot src="/odoo-guides/odoo-cod-order-verification/queue.webp" alt="Call queue board with the columns To Call, No Answer, Call Back and Wrong Number, each card showing the customer, amount, order, phone, city, risk level, number of calls, next call time and the Confirmed, call, call back, wrong number, WhatsApp and cancel buttons" width={1440} height={900} caption="The call queue. Each card carries the next call time and the buttons for the outcome." />
+
+## Step 4: high risk orders
+
+A high risk order goes to **Manager Approval** or **Prepayment Required** instead of the queue, depending on the setting, and appears under **Orders, Needs Approval**. A manager presses **Approve COD**, which sends it to the queue and the customer the link, or **Prepayment Received** once the customer has paid in advance, which confirms it without a call, or cancels it.
+
+## Step 5: the delivery hold
+
+The delivery of an order still To Confirm, waiting for approval or waiting for prepayment is held. What validating it does depends on the setting:
+
+- **Block validation**: refused, with the order numbers and the instruction to confirm from the call queue first.
+- **Warn, then allow**: a window asks first. **Keep on Hold** stops, **Ship Anyway** validates and posts who did so in the chatter of the delivery.
+- **Do not hold**: no check.
+
+<Shot src="/odoo-guides/odoo-cod-order-verification/hold.webp" alt="Delivery order with a red banner saying it is on hold because the cash on delivery order is not confirmed, and an Invalid Operation window saying the delivery is on hold until the customer confirms and to confirm the order from the COD call queue first" width={1440} height={900} caption="Block validation: the warehouse cannot ship it until the order is confirmed." />
+
+A held delivery shows a red banner, **On hold: cash on delivery order not confirmed**, with the COD status, and the **COD On Hold** filter lists them.
+
+## Step 6: orders nobody confirms
+
+The scheduled action **COD: cancel orders nobody confirmed** runs every hour. It cancels orders still To Confirm whose check started more than the auto-cancel hours ago, except those with a call back booked for later. The order is cancelled, the stock released, and the shipping cost you did not spend counts as return cost avoided.
+
+## Step 7: refused and returned parcels
+
+When a confirmed parcel comes back, press **Refused / Returned** on the order or the delivery. Choose **Refused at the door** or **Returned for another reason**, a reason from **Configuration, Return Reasons**, the shipping cost lost (the average cost from the settings by default) and a note. **Cash Collected** marks a COD order delivered. **Orders, Refused and Returned** lists the returns.
+
+After the set number of refusals by the same phone or email, the module adds a **Suggested** entry to the **Blacklist**, with the count and the latest order. A manager presses **Block** or **Dismiss**. Entries can also be added by hand with a reason. A blocked phone or email adds 100 points to the score and, with the setting on, hides Cash on Delivery at the website checkout for that customer.
+
+<Shot src="/odoo-guides/odoo-cod-order-verification/blacklist.webp" alt="Blacklist list with one blocked phone number and six suggested entries for phones and emails with their refusal counts, the reason naming the latest refused order, and Block and Dismiss buttons" width={1440} height={900} caption="Suggested entries come from repeat refusals. A manager blocks or dismisses each one." />
+
+<Callout title="The courier hook is there, but no courier module calls it yet">
+The listing says courier modules can report delivered, refused or returned through a documented hook, and the hook exists: `picking._cod_courier_update('delivered' | 'refused' | 'returned', reason=..., shipping_cost=...)`. None of the courier modules in this series calls it in the version reviewed, so a Ninja Van return or a PostEx RTO does not mark the order refused on its own. Record returns with the button, or have the hook wired in for your courier.
+</Callout>
+
+## Step 8: the dashboard and reports
+
+**COD Verification, Dashboard** shows, for the last 7, 30 or 90 days or 12 months: orders to call now, the confirmation rate, the refusal rate at the door, the return cost avoided and lost, high risk orders waiting for a manager, COD orders in the period, and the refusals by city and by product. Click a tile to open the list behind it.
+
+<Shot src="/odoo-guides/odoo-cod-order-verification/dashboard.webp" alt="COD dashboard for the last 30 days with orders to call, confirmation rate, refusal rate at the door, return cost avoided and lost, high risk orders waiting, COD orders in the period, and tables of refusals by city and by product" width={1440} height={900} caption="The dashboard: confirmation and refusal rates, the money, and where the refusals come from." />
+
+**COD Analysis** is a pivot of COD orders by delivery city and status, and a graph of the weekly outcomes: confirmed, delivered, cancelled before shipping and refused. The **Call Log** has its own pivot of calls by agent and outcome. **Refusals by Product** shows, per product, orders shipped and orders refused or returned.
+
+## Where to go from here
+
+Pair it with a courier: the [Pakistani courier chapter](/odoo-guides/odoo-pakistan-courier-integration/) books the confirmed parcels with PostEx, Trax, BlueEx, M&P or Call Courier and settles the cash they collect.

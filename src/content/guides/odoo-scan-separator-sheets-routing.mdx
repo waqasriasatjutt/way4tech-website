@@ -1,0 +1,102 @@
+---
+title: "Separator sheets, QR labels and routing rules: one scanned stack filed on many Odoo records"
+metaTitle: "Odoo Scan Separator Sheets and QR Labels"
+description: "Scan a stack of paper once and file each part on its own Odoo record: separator sheets, QR labels, attach by reference and routing rules."
+targetQuery: "odoo scan separator sheet barcode split documents"
+category: "Operations"
+summary: "How WT Document Capture decides where a scan goes: routing rules and their order, attach by reference, rules that apply by themselves, and separator sheets and QR labels printed from Odoo that split one scanned stack into documents."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-document-capture-scanner"
+seriesOrder: 2
+modules:
+  - name: "WT Document Capture: Scanner & Hot Folder to Odoo"
+    technical: "wt_doc_capture"
+    version: "20.0"
+    note: "USD 129, Odoo 20 (also sold for Odoo 19), Community or Enterprise"
+related: ["odoo-document-capture-scanner", "odoo-scan-vendor-bills-ocr", "odoo-document-management-folders"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "How do I scan twenty delivery notes in one go and have each filed on its own order?"
+    a: "Print a separator sheet for each order from Odoo (select the orders, Action, Print separator sheet), put each sheet on top of its delivery note, and put the whole stack through the feeder. The agent splits the scan at every sheet, removes the sheets and files each part on its order."
+  - q: "What is the difference between a separator sheet and a QR label?"
+    a: "A separator sheet is a full A4 page that is removed from the scan and can be used again. A QR label is a small sticker for the first page of a document; it does the same routing, but the page stays in the document."
+  - q: "What does Attach by reference look for?"
+    a: "The reference read from the page, or a barcode on it. By default it searches purchase orders, sales orders, invoices and bills, and transfers by their number, and contacts by their internal reference. It files the document only when exactly one record matches."
+  - q: "Can a rule send scans to a record the agent's user cannot edit?"
+    a: "No. Everything is filed as the user the agent acts as. If that user may not change the record, the document waits in the inbox with a note saying who may not change what."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+This chapter of the [document capture guide](/odoo-guides/odoo-document-capture-scanner/) covers how a scan finds its way to the right place in Odoo 20: routing rules, attach by reference, rules that apply by themselves, and separator sheets and QR labels that split a stack. All of it is set in Odoo; the agent on the PC only reads the page and passes on what it found. The screenshots come from a test database with an invented trading company in Dubai.
+
+## Routing rules
+
+**Document Capture, Configuration, Routing rules** (Managers) lists the rules in the order they are tried; drag the handle to reorder.
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/rule-list.webp" alt="Odoo list of routing rules: Document Inbox, Attach by reference, Vendor bills, Freight invoices, Customer paperwork and Contracts archive, with the target, whether each applies automatically, keyword, vendor and how many documents it routed" width={1440} height={900} caption="Routing rules: what each one does and how many documents it has handled." />
+
+Each rule has a name, one **target**, a sequence, an optional company (empty means every company) and a note for your team:
+
+- **Document Inbox**: it waits for someone to file it.
+- **Attach by reference**: the reference or a barcode read from the page finds the record. **Look up references in** narrows the search to the models you pick; left empty it searches purchase orders, sales orders, invoices and bills, and transfers by number, and contacts by their internal reference. The match is exact first, then ignoring case, and only one matching record counts.
+- **Vendor bill draft**: with the free [Vendor Bills add-on](/odoo-guides/odoo-scan-vendor-bills-ocr/).
+- **Documents app**: needs Odoo Enterprise's Documents module.
+
+The module ships two rules, Document Inbox and Attach by reference, for every company. The rule form has a **Documents** button listing what it routed and a **Print separator sheet** button for a sheet that names the rule.
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/rule-reference.webp" alt="Odoo routing rule named Customer paperwork with the target Attach by reference and the lookup narrowed to contacts, so signed forms carrying a customer code are filed on that customer" width={1440} height={900} caption="Attach by reference narrowed to contacts: a form with CUST-0148 on it lands on that customer." />
+
+## Rules that apply by themselves
+
+Tick **Apply automatically** and fill a **Keyword** (any text that must appear on the page, not case sensitive), a **Vendor** (matched by the VAT number read from the page), or both. When both are filled, both must match. Automatic rules are tried, in sequence, for any document that nothing else filed, and the first that files it wins.
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/rule-auto.webp" alt="Odoo routing rule named Freight invoices with the target Vendor bill draft, Apply automatically ticked, the keyword Bill of lading and a freight company as vendor" width={1440} height={900} caption="An automatic rule: freight invoices become draft bills even when scanned to the inbox." />
+
+## The order things are decided in
+
+For each document Odoo goes down this list and stops at the first that files it:
+
+1. A **separator sheet** or QR label in front of the pages: to a record, to a reference, to a rule, or to the inbox.
+2. The **rule chosen on the PC** for that scan or hot folder.
+3. **Automatic rules**, in sequence.
+4. The **Document Inbox**.
+
+When a step cannot file the document, the reason goes on the document as a note: no record has that reference, the record was deleted, the rule chosen on the PC is archived or belongs to another company, the agent's user may not change the record. Everything is filed as the user the agent acts as, so the normal Odoo access rights apply.
+
+## Separator sheets
+
+A separator sheet is an A4 page with a large QR code. Put one on top of the pages that belong together, scan the whole stack, and the agent cuts the scan at every sheet and removes the sheets. The sheets can be kept and used again.
+
+Print them from **Document Capture, Documents, Print separator sheets**, from the **Print separator sheet** button on a rule, or from the **Action** menu of records: contacts always, and purchase orders, sales orders, invoices and bills, transfers, tasks, employees and leads when those apps are installed (also when they are installed later). Select several records in a list and one sheet is printed for each.
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/separator-wizard.webp" alt="Print separator sheets dialog in Odoo listing the six kinds of sheet, from a plain separator to a QR label for a record, with the number of copies and a preview of the QR content" width={1440} height={900} caption="Choosing what a sheet does, how many copies, and the QR content it will carry." />
+
+| Kind | What the pages after it do |
+|---|---|
+| Plain separator (folder rule) | Start a new document that follows the rule of the hot folder or scan |
+| To the inbox | Go to the Document Inbox |
+| Use a rule | Follow the rule named on the sheet |
+| Attach to a record | Are attached to that record |
+| Attach by reference | Are attached to whatever record has that number, for example PO00042 |
+| QR label for a record | A small label for the first page; the page is kept |
+
+**Copies** prints up to 100 sheets of each, and the dialog previews the QR content before you print.
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/sheet-record.webp" alt="Printed WT Document Capture separator sheet with the word Separator, a large QR code, the customer name, the record type Contact, instructions to put it on top of the pages and a note that the page is removed from the scan" width={1440} height={900} caption="A separator sheet for one customer. It is taken out of the scan and can be reused." />
+
+## QR labels
+
+A QR label does the same job as a record sheet but is printed two to a row, to cut out and stick on the first page. Use it when the first page must stay in the document, for example a signed contract.
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/sheet-labels.webp" alt="Page of WT Document Capture QR labels, two per row with a dashed cut line, each with a QR code, the customer name, the record type and the words Stick on the first page" width={1440} height={900} caption="QR labels: stick one on the first page and the page stays in the document." />
+
+<Callout title="Which records get the Action menu entry">
+The Action menu entry is added to contacts and the seven record types listed above, not to every model. For anything else, use **Print separator sheets** from the Document Capture menu with "Attach to a record": it offers every record type that has a chatter.
+</Callout>
+
+## Next
+
+Back to the [document capture guide](/odoo-guides/odoo-document-capture-scanner/), or read how scanned bills become [draft vendor bills](/odoo-guides/odoo-scan-vendor-bills-ocr/).

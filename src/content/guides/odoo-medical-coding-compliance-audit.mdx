@@ -1,0 +1,82 @@
+---
+title: "Medical coding audits in Odoo: reproducible samples, a compliance library, accuracy scores and money impact"
+metaTitle: "Medical Coding and Compliance Audits in Odoo"
+description: "Run medical coding audits in Odoo: a seeded sample from claims or an export, compliance rules, findings, an accuracy score and projected money impact."
+targetQuery: "medical coding audit software"
+category: "Industry"
+summary: "How US Medical Billing and RCM draws a coding audit sample from a client's claims or an imported export, runs the compliance library, records findings by category with a money impact, scores accuracy and projects the impact to the population, with a workbook and printed report."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-medical-billing-rcm"
+seriesOrder: 5
+modules:
+  - name: "US Medical Billing and RCM"
+    technical: "wt_medical_billing"
+    version: "20.0"
+    note: "USD 1,499, Odoo 20 Community (20.0.2.0.1) and Odoo 19 Community (19.0.2.0.0)"
+related: ["odoo-medical-billing-rcm", "odoo-rcm-ar-analysis-recovery-projection", "odoo-837p-claim-scrubber"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Can the same sample be drawn again?"
+    a: "Yes. A random sample is drawn from a seed stored on the audit, so drawing again with the same seed and the same population gives the same records."
+  - q: "How is the accuracy score calculated?"
+    a: "Reviewed records with no finding that counts as an error, as a share of all reviewed records. Findings in a category not marked as an error, such as an observation, do not lower the score."
+  - q: "How is the money impact projected?"
+    a: "Each finding has an amount and a direction, over or under billed. The net impact in the sample is scaled by the population's charges divided by the sample's charges. It is shown as an indication, not a statistical estimate."
+  - q: "Does it check the medical record itself?"
+    a: "No. The compliance rules read the claim or the imported line. Whether the documentation supports the code is the auditor's judgement, recorded as a manual finding."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To run a coding audit in Odoo, open **Medical Billing, Audits, Coding Audits, New**, choose the practice, the source (claims billed here or an imported dataset), the period and a sample method, press **Draw Sample** and **Run Compliance Library**, review each sampled record and add findings, then **Complete** and export the workbook and report. This chapter of the [medical billing guide](/odoo-guides/odoo-medical-billing-rcm/) covers the audit menu, which supervisors and managers see.
+
+## Step 1: scope and sample
+
+The **Scope** block holds the practice, the audit type (coding accuracy, compliance, documentation, or coding and compliance), the source, the dataset when the source is an import (confirmed datasets only), the dates of service, and an optional payer and provider. The **Sampling** block holds the method and size:
+
+| Method | Draws |
+|---|---|
+| Random | A sample of the size or percentage you set, from a seed stored on the audit so it can be drawn again |
+| Every nth record | A systematic sample across the population |
+| Highest charges | The largest charges first |
+| Everything in the population | All records |
+
+**Draw Sample** records the population count and charges, the sample and its charges, and moves the audit to **Sample drawn**. Scope and sampling can be changed and the sample redrawn until review starts.
+
+<Shot src="/odoo-guides/odoo-medical-coding-compliance-audit/audit-form.webp" alt="Coding audit form for a fictional practice showing scope, sampling method with seed, population and sample counts and charges, accuracy score, error rate, over and under billed amounts, net and projected impact" width={1440} height={900} caption="A coding audit: scope, the sample, the score and the money." />
+
+## Step 2: the compliance library
+
+**Run Compliance Library** runs the scrub rules over the sample and writes automatic findings, replacing earlier automatic ones and leaving the auditor's own alone. The library is the scrubber's rule model with extra checks: units above a limit, the same service twice on one claim, codes that need a modifier, diagnosis specificity, provider licence and taxonomy, charge against the fee schedule, filing deadline near, and a service repeated inside a frequency limit. Rules can also target each imported dataset line.
+
+Nine compliance rules ship, all as warnings:
+
+- On every claim scrub and in audits: same service twice on one claim, units above ten on one line, diagnosis left at the category heading, rendering provider licence or taxonomy, filing deadline within thirty days.
+- Marked **Audit Only**, so they run in an audit and not on a claim scrub: charge more than 25% off the fee schedule, and three rules on imported lines (units above ten, the line carries a denial, no procedure code).
+
+Find them under Configuration, Claims and EDI, Scrub Rules. The modifier and frequency checks are available but no rule using them ships.
+
+## Step 3: review and findings
+
+**Start Review** moves the audit to **Under review**. The **Sample** tab lists each record with its reference, date of service, payer, provider, procedure codes, charge and error count. **Open the Record** opens the claim or the dataset line; **Mark Reviewed** records who reviewed it and when. **Mark Clean Records Reviewed** marks every sampled record with no finding as reviewed in one go.
+
+Add findings on the **Findings** tab: the sampled record, a category, severity (information, minor, major, critical), description, impact direction (over or under billed) and amount, recommendation, and whether it was corrected. **Sampled Records** and **Audit Findings** in the Audits menu list them across audits.
+
+<Shot src="/odoo-guides/odoo-medical-coding-compliance-audit/audit-findings.webp" alt="Audit findings list with sampled record, category, severity, description, impact direction and amount, automatic flag and corrected flag" width={1440} height={900} caption="Findings: the rules' and the auditor's, with their money impact." />
+
+16 finding categories ship under **Configuration, Operations, Audit Finding Categories**, from overcoding and undercoding, missing or unsupported modifiers, units, unbundling and diagnosis specificity, to documentation, medical necessity, credentials, filing, charge, duplicate, a scrub rule finding and an observation with no error. Each category says whether it counts as an error.
+
+## Step 4: score, complete and deliver
+
+| Figure | Meaning |
+|---|---|
+| Accuracy (%) | Reviewed records with no error finding / reviewed records |
+| Error rate (%) | Reviewed records with an error finding / reviewed records |
+| Overbilled, underbilled, net impact | Sums of finding amounts in the sample |
+| Projected impact | Net impact x population charges / sample charges, as an indication |
+
+**Complete** closes the audit; **Reopen** brings it back. **Export Workbook** and **Print Report** produce the deliverables and attach them; the **Deliverables** button lists them. Write the narrative on the **Summary** tab. Link the audit to an engagement to put the files on the [client portal](/odoo-guides/odoo-rcm-ar-analysis-recovery-projection/).
+
+<Shot src="/odoo-guides/odoo-medical-coding-compliance-audit/audit-report.webp" alt="Printed coding audit report on a fictional billing company letterhead with accuracy score, error rate, money impact and findings by category" width={1440} height={900} caption="The printed coding audit report." />

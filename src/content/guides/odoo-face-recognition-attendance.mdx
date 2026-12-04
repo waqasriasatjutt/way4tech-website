@@ -1,0 +1,152 @@
+---
+title: "Face recognition attendance in Odoo with a webcam kiosk"
+metaTitle: "Face Recognition Attendance for Odoo"
+description: "Face recognition check-in for Odoo Attendances: pair a Windows webcam kiosk, record consent, enrol staff, and read every punch with its match score."
+targetQuery: "odoo face recognition attendance"
+category: "Payroll and HR"
+summary: "The Odoo side of the WT Face Kiosk: kiosks and pairing, biometric consent per employee, enrolment at the kiosk or from photos, the punch log, how punches become attendances, settings, data deletion and how the kiosk talks to Odoo."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-hrms"
+seriesOrder: 16
+pdf:
+  url: "/downloads/guides/odoo-hrms-add-ons.pdf"
+  pages: 59
+modules:
+  - name: "WT Face Attendance Kiosk"
+    technical: "wt_face_attendance"
+    version: "20.0"
+    note: "USD 149, Odoo 20 and 19, needs Attendances; the Windows kiosk app is free"
+related: ["odoo-attendance-shifts-overtime", "zkteco-adms-odoo", "odoo-leave-policy-late-deduction"]
+linkFrom: ["/products/wt-face-attendance/", "/face/"]
+faqs:
+  - q: "Can Odoo do face recognition attendance?"
+    a: "Not out of the box. Odoo's own kiosk identifies people by badge or PIN, and its optional check-in photo is a picture, not recognition. The WT Face Attendance Kiosk module with the free WT Face Kiosk Windows app recognises staff by face at a webcam and records the punch in Odoo Attendances."
+  - q: "Are photos of employees stored in Odoo?"
+    a: "No, only face templates: 128 numbers per capture made by the kiosk. Photos uploaded for enrolment are deleted once a kiosk has made the templates, or after 7 days. Evidence photos of punches are off by default; switched on, they are deleted after the retention period you set."
+  - q: "What if the internet is down?"
+    a: "Recognition runs on the kiosk PC, so people keep punching. The punches wait on the kiosk and are sent when the connection is back; Odoo puts them in time order before turning them into attendances. A kiosk silent for 30 minutes gets its responsible user a To Do in Odoo."
+  - q: "Can someone clock in a colleague with a photo?"
+    a: "The kiosk has a basic liveness check that asks the person to turn their head, which stops most printed photos and pictures on a phone. It does not stop a replayed video, a good screen held close or a mask. Treat it as a deterrent and read the match score in the punch log."
+  - q: "What happens when an employee withdraws consent or leaves?"
+    a: "Withdrawing consent or archiving the employee deletes their templates, waiting photos and evidence photos in Odoo at once, and every kiosk drops them at its next sync. The punch log lines stay, because they hold no biometric data."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+A PIN at Odoo's attendance kiosk is easy to share, and a fingerprint terminal per branch means another device, another piece of software and somebody keeping its user list in step with Odoo. The WT Face Attendance Kiosk uses a camera you already have. A Windows PC or tablet with a webcam at the entrance runs the free [WT Face Kiosk app](/face/): staff look at the screen, it recognises them, says their name, and the check-in or check-out lands in Odoo Attendances.
+
+This chapter of the [Odoo HRMS guide](/odoo-guides/odoo-hrms/) covers the Odoo module: kiosks, consent, enrolment, the punch log and the rules that turn punches into attendances, and how the app connects as far as the module shows. The app's own install and setup screens are on its [download page](/face/). The Odoo screens are from Odoo 20 with a fictional company, Meridian Trading LLC, Odoo's demo employees, and punches sent through the module's kiosk API from a test script, not a real camera.
+
+## How the pieces fit
+
+| Where | What happens there |
+|---|---|
+| The kiosk PC | Finds the face, makes a template (128 numbers), compares it with the templates it holds, runs the liveness check, shows and speaks the result, keeps punches while offline |
+| Odoo | Holds the kiosks, the consent records, the templates, the punch log and the attendances; decides check in or check out |
+
+Recognition runs on the kiosk, so there is no cloud service and the face never leaves the building as a picture. Odoo decides what a punch means with the same rules for every kiosk.
+
+<Shot src="/windows-apps/face/kiosk-home.webp" alt="WT Face Kiosk screen with the company name and branch, the time and date, an Online badge, an oval showing where to stand, Look at the camera, a Use my PIN instead button and an Admin link" width={1280} height={800} caption="The kiosk waiting for someone (from the app's download page)." />
+
+## Menus and rights
+
+The module adds **Face Kiosk** to the Attendances app for attendance officers: **Punch Log** and **Kiosks**. Attendance administrators also see **Enrolment**, **Templates** and **Enrolment Photos**, and the **Face Attendance** tab on the employee form. The templates themselves (the numbers) can be read only by system administrators.
+
+## Step 1: add a kiosk and pair it
+
+**Face Kiosk, Kiosks, New.** Give the kiosk a name ("Main entrance") and a **Location**, which the kiosk shows on screen, and a **Responsible** user, who is told when it goes silent. Saving creates a pairing code such as `FACE-U5CR-369Y`, valid for 7 days and usable once, with a QR code and an invite link.
+
+<Shot src="/odoo-guides/odoo-face-recognition-attendance/kiosk-new.webp" alt="New face kiosk Warehouse gate in Odoo with the setup checklist, a pairing QR code, the pairing code, code valid until date and the invite link" width={1440} height={900} caption="A kiosk waiting to be paired: QR code, code and invite link." />
+
+The form opens with a **Setup checklist**: install the kiosk app (with the download link), pair the kiosk, enrol employees, first punch received. Each step ticks itself.
+
+On the entrance PC, install WT Face Kiosk from [way4tech.com/face](/face/) and follow its setup. When it asks for pairing, hold the QR code up to the camera (on a phone or a printout), open the invite link on that PC, or type the code. The app sends the code with the PC name, Windows version, app version and camera to Odoo, and gets back its own token. From then on it signs every call with that token.
+
+**Regenerate code** or **New pairing code** makes a fresh code; pairing again replaces the old kiosk. **Revoke** cuts a kiosk off at once: its token stops working and it must be paired again.
+
+<Shot src="/odoo-guides/odoo-face-recognition-attendance/kiosk-paired.webp" alt="Paired face kiosk Main entrance in Odoo with all four checklist steps ticked, 6 enrolled, online, camera working, no punches waiting, 30 templates on the kiosk, and the recognition settings: liveness standard, match strictness standard, PIN allowed, voice confirmation" width={1440} height={1250} caption="A working kiosk: online, camera working, nothing waiting to send." />
+
+### What the kiosk form tells you
+
+- **Status**: Online, Last Seen, Camera and Camera working, **Punches waiting on the kiosk** and **Templates on the kiosk**. A red banner shows when a paired kiosk is not in contact, a yellow one when it reports a camera problem.
+- **Recognition** tab: **Liveness** Off, Basic (texture check), Standard (texture plus turn your head) or Strict (two challenges); **Match strictness** Relaxed, Standard or Strict; **Allow PIN when the face is not recognised**; **Voice confirmation**; and a **Kiosk admin PIN** that opens enrolment, setup and exit on the kiosk (empty keeps the PIN set on the kiosk).
+- **Kiosk PC** tab: PC name, Windows version, app version, when it was paired, the counters since the app started (recognised, unknown faces, "Not me" presses, liveness failed, oldest waiting punch), the heartbeat interval, the minimum app version and an optional update address.
+
+<Shot src="/odoo-guides/odoo-face-recognition-attendance/kiosk-pc.webp" alt="Kiosk PC tab of a face kiosk in Odoo with PC name, Windows 11, app version 1.0.1, paired at, counters for recognised 41, unknown faces 3, not me 1, liveness failed 2, and the heartbeat and update settings" width={1440} height={1250} caption="What the kiosk reports about itself." />
+
+A change to these settings is picked up by the kiosk at its next heartbeat, about a minute by default. A kiosk counts as online while it has called in within three heartbeats. A scheduled action every 5 minutes marks silent kiosks offline and, after 30 minutes without contact, gives the responsible user (or an attendance administrator) a To Do "Face kiosk offline". It is marked done by itself when the kiosk is back.
+
+## Step 2: record consent
+
+No consent, no face. Each employee's **Face Attendance** tab shows **Face consent** as Not asked, Given or Withdrawn, and while it is not given a yellow note says so. Have the employee read and sign your consent text, then click **Record consent**. Odoo stores who recorded it, when, and which version of the text applied, and you can attach the **Signed consent form**.
+
+<Shot src="/odoo-guides/odoo-face-recognition-attendance/emp-enrolled.webp" alt="Employee form in Odoo with the Face Attendance tab: consent Given, recorded on and by, consent text version v1, signed consent form upload, enrolment Enrolled with 5 face templates, name on the kiosk, and buttons Upload enrolment photos, Delete face data and Withdraw consent" width={1440} height={900} caption="Consent given and five templates on file." />
+
+**Name on the kiosk** is what the kiosk says ("Good morning, Sara"); empty means the first name.
+
+The consent text lives in **Attendances, Configuration, Settings**, in the Face Attendance Kiosk section, with a version label. A suggested text ships with the module: adapt it to your country and your privacy notice, and change the version when you change the text, so each employee's record shows which text they agreed to.
+
+## Step 3: enrol
+
+There are two ways to make templates:
+
+1. **At the kiosk.** Tap Admin on the kiosk, type the admin PIN, choose Enrol an employee, pick the person and let them look at the camera for a few seconds. The kiosk sends up to 10 templates; only the templates are stored, never the photos.
+2. **From photos in Odoo.** **Upload enrolment photos** on the employee's Face Attendance tab takes up to five photos, three from slightly different angles being best. **Replace the current templates** clears the old ones first. A paired kiosk collects the photos, makes the templates and reports back, and the photos are then deleted. Until then the employee shows **Photos waiting for a kiosk**.
+
+<Shot src="/odoo-guides/odoo-face-recognition-attendance/upload.webp" alt="Upload enrolment photos dialog in Odoo with advice to use clear photos of one person, the employee, a replace current templates tick and five photo slots" width={1440} height={900} caption="Enrolling from photos when the person is not at the kiosk." />
+
+Both routes are refused for an employee without consent. A photo no kiosk processed within 7 days is deleted by a daily job and marked failed.
+
+**Face Kiosk, Enrolment** shows everyone's consent and enrolment status on one screen, with the number of templates, grouped by department on the left. **Templates** and **Enrolment Photos** list the records behind it.
+
+<Shot src="/odoo-guides/odoo-face-recognition-attendance/enrolment.webp" alt="Face enrolment list in Odoo with employees, department, job title, face consent Not asked, Given or Withdrawn, consent date, enrolment status No consent, Enrolled or Photos waiting, and template count" width={1440} height={900} caption="Who has consented and who is enrolled. A withdrawn consent is red." />
+
+## Step 4: punching
+
+At the kiosk, a person stands in the oval; the ring fills while three frames agree on the same person, the liveness check runs, and the kiosk shows and speaks the result. "Not me" cancels the punch before it is sent. Someone the camera does not know can use **Use my PIN instead**: they pick their name and type their Odoo attendance PIN, which Odoo checks.
+
+<Shot src="/windows-apps/face/kiosk-checked-in.webp" alt="WT Face Kiosk green confirmation screen saying Good morning, Omar, Checked in at 08:57, with a Not me button" width={1280} height={800} caption="Recognised and checked in (from the app's download page)." />
+
+Every punch arrives in **Face Kiosk, Punch Log**: time, employee, kiosk, **Method** (Face or PIN), **Match score** from 0 to 1, **Liveness**, what the kiosk showed, the **Result** and the attendance it touched. The filters are Today, Face, PIN, **Low score** (face punches under 0.5), With photo and Errors, grouped by employee, kiosk or day.
+
+<Shot src="/odoo-guides/odoo-face-recognition-attendance/punches.webp" alt="Face punch log in Odoo with punch time, employee, kiosk, method Face or PIN, match score, liveness passed or not checked, result check in, check out or older than the latest attendance skipped, and the attendance with hours worked" width={1440} height={900} caption="The punch log. The PIN punch at the top is marked as such." />
+
+### How a punch becomes an attendance
+
+The kiosk shows "check in" or "check out", but Odoo decides, in time order, using the company's settings:
+
+1. **Repeat**: a punch within the repeat window (60 seconds by default) of the person's last check in or check out is ignored and logged as "Repeat, ignored".
+2. **Forgotten check-out**: an open attendance older than the close-after limit (14 hours by default) is closed at check in plus the default shift length (9 hours), and the new punch starts a new attendance.
+3. **Check out**: otherwise an open attendance is closed by the punch.
+4. **No rewriting history**: a punch older than the person's latest attendance is logged as skipped and not inserted.
+5. **Check in**: otherwise a new attendance starts.
+
+The result is ordinary Odoo attendances, so worked hours, overtime and anything built on attendance carry on as before. A punch that failed shows **Error** with the reason and a **Process again** button.
+
+<Shot src="/odoo-guides/odoo-face-recognition-attendance/settings.webp" alt="Attendances settings in Odoo, Face Attendance Kiosk section with repeat punches within 60 seconds, forgotten check-outs close after 14 hours at a shift of 9 hours, evidence photos, and the consent text with version v1" width={1440} height={900} caption="The module's settings in Attendances, Configuration, Settings." />
+
+**Evidence photos**, off by default, keeps a small photo of each face punch to check a disputed one. Photos are deleted by a daily job after the number of days you set (30 by default); shortening the period applies to photos already kept.
+
+## Deleting face data
+
+- **Withdraw consent** deletes the employee's templates, waiting photos and evidence photos at once, here and on every kiosk at its next sync.
+- **Delete face data** deletes the templates but keeps the consent, for a fresh enrolment.
+- **Archiving** the employee does the same as withdrawing.
+
+The punch log lines stay, since they hold no biometric data. Each deletion is noted on the employee's chatter with the counts.
+
+## How the kiosk talks to Odoo
+
+The app calls the Odoo server over HTTPS at `/wtface/...` with its token: pair, config, gallery (the templates of consenting employees of the kiosk's company), enrol, photos and photo results, punches and heartbeat. Odoo keeps only a fingerprint of the token, not the token. Punches are sent in batches of up to 200, each with its own id so a resend is never counted twice; punches more than 400 days old or more than a day in the future are refused. Ten wrong pairing codes from one address in ten minutes block that address for a while. The kiosk needs to reach your Odoo address and nothing else.
+
+<Callout title="What the module cannot check">Liveness, the encryption of templates on the kiosk PC, the voice and the camera tests happen inside the Windows app, not in this module. This chapter describes them as the kiosk reports them; the [download page](/face/) has the app's side.</Callout>
+
+## Rolling it out
+
+1. Agree the consent text with HR and, where needed, a lawyer. Set it and its version in Settings.
+2. Add a kiosk per entrance, pair it, and set its responsible user.
+3. Record consent for everyone who agrees. Give the others a PIN and a different way to record time.
+4. Enrol at the kiosk in the first week, then read the punch log with the Low score filter for a few days.
+
+For shifts, lates and overtime on top of the attendances, see [attendance, shifts and overtime](/odoo-guides/odoo-attendance-shifts-overtime/). If you already have fingerprint or face terminals, the [ZKTeco ADMS guide](/odoo-guides/zkteco-adms-odoo/) connects them instead. The full step by step PDF is the [HRMS add-ons guide](/downloads/guides/odoo-hrms-add-ons.pdf).

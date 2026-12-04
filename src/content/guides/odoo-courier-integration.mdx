@@ -1,0 +1,120 @@
+---
+title: "Courier integration in Odoo: Aramex, SMSA, Pakistani couriers, Ninja Van and Melhor Envio, with cash on delivery"
+metaTitle: "Courier Integration in Odoo 20, Step by Step"
+description: "Book couriers from the Odoo 20 delivery order: Aramex, SMSA, Naqel, Leopards, TCS, PostEx, Trax, Ninja Van and Melhor Envio, with labels, tracking and COD."
+targetQuery: "odoo courier integration"
+category: "Integration"
+summary: "What standard Odoo leaves out for regional couriers, and how five Way4Tech modules book waybills, print labels, track parcels, reconcile the courier's cash on delivery payout and stop fake COD orders before they ship, on Odoo 20 Community."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-courier-integration"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-courier-integration.pdf"
+  pages: 28
+modules:
+  - name: "Aramex, SMSA, Naqel, Leopards and TCS Shipping"
+    technical: "wt_delivery_carrier_connector"
+    version: "20.0"
+    note: "USD 129, runs on Odoo 20 Community, needs Delivery and Inventory"
+  - name: "PostEx, Trax, BlueEx, M&P and Call Courier Shipping"
+    technical: "wt_delivery_pk_couriers"
+    version: "20.0"
+    note: "USD 79, runs on Odoo 20 Community, needs the carrier connector above"
+  - name: "Ninja Van Shipping"
+    technical: "wt_delivery_ninjavan"
+    version: "20.0"
+    note: "USD 79, runs on Odoo 20 Community, stand-alone"
+  - name: "Melhor Envio Shipping Connector"
+    technical: "wt_delivery_melhor_envio"
+    version: "20.0"
+    note: "USD 79, runs on Odoo 20 Community, stand-alone"
+  - name: "COD Order Verification"
+    technical: "wt_cod_order_verification"
+    version: "20.0"
+    note: "USD 69, runs on Odoo 20 Community, needs Sales, eCommerce and Inventory"
+related: ["odoo-shopify-connector", "odoo-whatsapp-cloud-api-integration", "odoo-ecommerce-website-theme"]
+linkFrom: ["/modules/inventory/"]
+sources: []
+faqs:
+  - q: "Does Odoo have Aramex or SMSA built in?"
+    a: "No. Odoo's own carrier connectors cover global carriers such as FedEx, UPS and DHL. Aramex, SMSA Express, Naqel, Leopards and TCS are not among them. Our carrier connector adds all five as delivery methods on Odoo 20 Community."
+  - q: "Can I set the courier up before the courier gives me API keys?"
+    a: "Yes, for the Aramex, SMSA, Naqel, Leopards, TCS, PostEx, Trax, BlueEx, M&P and Call Courier methods. Each starts in simulation mode, which answers from your own tariff with a test waybill and label, so the warehouse can practise. Ninja Van and Melhor Envio use the courier's own sandbox instead."
+  - q: "Have these connectors been tested on live courier accounts?"
+    a: "Every module is built against the courier's published API format and covered by automated tests that replay answers in that format. None has been certified on a live merchant account with the courier. Start in simulation or sandbox and make one real test booking before you go live."
+  - q: "Can Odoo reconcile the courier's cash on delivery payment?"
+    a: "The Pakistani courier module imports the courier's payment statement, matches it to your deliveries and posts one journal entry that clears the customer invoices and books the courier's charges. The Ninja Van module records each payout against the parcels it covers but does not post a journal entry."
+  - q: "How do I stop fake cash on delivery orders?"
+    a: "COD Order Verification holds the delivery of every cash on delivery order until the customer confirms it on a private link, on WhatsApp or on a call, scores each order for risk and cancels orders nobody confirms."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+import WhenLive from '../../components/guides/WhenLive.astro';
+
+A shop in Riyadh, Karachi, Kuala Lumpur or Sao Paulo does not ship with FedEx. It ships with Aramex, SMSA, PostEx, Trax, Ninja Van or Correios, and most of its parcels are paid in cash at the door. Standard Odoo knows nothing about those couriers, so the warehouse types every waybill twice and the money the courier collects is ticked off a spreadsheet weeks later. This guide covers five Way4Tech modules that book the courier from the delivery order, keep the label and the tracking on it, and close the loop on the cash, on Odoo 20 Community.
+
+## What a courier integration has to do
+
+| Job | Why it matters |
+|---|---|
+| A price on the quotation and at the website checkout | The customer pays shipping on the order, so the quote has to be the courier's |
+| A waybill booked from the delivery order | No second system, no typing the address twice |
+| The label stored on the delivery | Printed again when a box is damaged, and reconciled against the courier's invoice later |
+| Tracking on the delivery | The answer when a customer asks where the parcel is |
+| Cash on delivery booked, collected and settled | Most parcels in these markets are paid in cash, and the courier pays it back days later, less its charges |
+| A record of every call to the courier | When a booking fails, someone has to see why |
+
+## What standard Odoo does and does not do
+
+Odoo 20 has delivery methods priced by a fixed amount or by rules, and its own connectors cover a handful of global carriers. A delivery method can carry a tracking reference and a tracking link. There is nothing for the couriers this guide is about, no cash on delivery amount on a booking, no courier payout and no check that a cash order is real before it ships. That is the gap the five modules fill.
+
+## The modules
+
+| Module | Couriers | Price | Needs |
+|---|---|---|---|
+| Aramex, SMSA, Naqel, Leopards and TCS Shipping (`wt_delivery_carrier_connector`) | Aramex, SMSA Express, Naqel Express, Leopards Courier, TCS | USD 129 | Delivery and Inventory |
+| PostEx, Trax, BlueEx, M&P and Call Courier Shipping (`wt_delivery_pk_couriers`) | PostEx, Trax, BlueEx, M&P, Call Courier | USD 79 | The connector above, Sales, Invoicing |
+| Ninja Van Shipping (`wt_delivery_ninjavan`) | Ninja Van in Singapore, Malaysia, the Philippines, Indonesia, Vietnam and Thailand | USD 79 | Delivery, Sales, Invoicing |
+| Melhor Envio Shipping Connector (`wt_delivery_melhor_envio`) | Correios, Jadlog, Loggi, J&T, Azul Cargo and others through Melhor Envio | USD 79 | Delivery |
+| COD Order Verification (`wt_cod_order_verification`) | Any, it works before the courier | USD 69 | Sales, eCommerce, Inventory |
+
+All five are Odoo 20 modules and run on Community as well as Enterprise. Each courier module adds a provider to Odoo's own delivery methods, so the quotation, the website checkout and the delivery order work the way they already do. The carrier connector and the Pakistani courier module share one **Shipping** app; Ninja Van and Melhor Envio add their menus under Inventory.
+
+<Shot src="/odoo-guides/odoo-pakistan-courier-integration/delivery-booked.webp" alt="Odoo delivery order booked with Trax showing the courier status Delivered, the tracking reference, the carrier charge, the tracking link and the cash on delivery amount, with the booking and delivery messages in the chatter" width={1440} height={900} caption="A delivery booked with a Pakistani courier: waybill, status, charge and cash to collect on the transfer." />
+
+## How the flow runs
+
+1. Pick the courier's delivery method on the quotation. The price comes from the courier, or from your tariff while in simulation.
+2. Confirm the order. If it is cash on delivery and COD Order Verification is installed, the delivery stays on hold until the customer confirms.
+3. On the delivery, press **Send to Carrier** (or let validation book it, where the module offers that). The waybill number, the charge and the label land on the transfer.
+4. Tracking moves on its own: on a schedule for the Pakistani couriers and Melhor Envio, by signed webhooks for Ninja Van, as a link for the Gulf carriers.
+5. When the courier pays out the cash it collected, record the payout and see what is short.
+
+<Callout title="Tested, and what that means">
+Every module is built against the courier's published API and tested against recorded answers in that format. None has been certified on a live merchant account. Some calls are built on assumptions because the courier publishes no document for them, and each chapter says which. The Gulf and Pakistani couriers can run the whole flow in simulation mode before the account exists; Ninja Van and Melhor Envio point at the courier's own sandbox when the delivery method is in test mode.
+</Callout>
+
+<WhenLive slug="odoo-aramex-smsa-naqel-integration">
+
+## The chapters
+
+Five chapters cover the detail:
+
+- [Aramex, SMSA, Naqel, Leopards and TCS](/odoo-guides/odoo-aramex-smsa-naqel-integration/): the carrier account, simulation, services and tariffs, rates, waybills and labels, bulk booking, the manifest and the call log.
+- [PostEx, Trax, BlueEx, M&P and Call Courier](/odoo-guides/odoo-pakistan-courier-integration/): COD from the invoice, city mapping, tracking every two hours and the courier COD settlement posted to the books.
+- [Ninja Van](/odoo-guides/odoo-ninja-van-integration/): one account per country, pickup slots, the airway bill, signed webhooks and the COD payout.
+- [Melhor Envio](/odoo-guides/odoo-melhor-envio-integration/): connecting the app, live prices at checkout, labels paid from the wallet, CPF, CEP and NF-e checks.
+- [COD order verification](/odoo-guides/odoo-cod-order-verification/): the confirmation link, the call queue, the risk score, the delivery hold and refused parcels.
+
+</WhenLive>
+
+## Where to go from here
+
+The full printable guide walks every screen of the five modules step by step, with the webhook and callback addresses to register and a troubleshooting list.
+
+<WhenLive slug="odoo-pakistan-payment-gateways">
+If you also take online payments in Pakistan, see [Pakistan payment gateways in Odoo](/odoo-guides/odoo-pakistan-payment-gateways/).
+</WhenLive>
+
+If you want the couriers set up on your own database with your tariffs and your city list, [get in touch](/contact/).

@@ -1,0 +1,152 @@
+---
+title: "Aramex, SMSA, Naqel, Leopards and TCS in Odoo: rates, waybills, labels and cash on delivery"
+metaTitle: "Aramex, SMSA and Naqel Shipping in Odoo 20"
+description: "Book Aramex, SMSA, Naqel, Leopards and TCS from the Odoo 20 delivery order: live rates, waybill and PDF or ZPL label, COD, bulk booking and a call log."
+targetQuery: "odoo aramex integration"
+category: "Integration"
+region: "Saudi Arabia, UAE, Pakistan"
+summary: "Set up Aramex, SMSA Express, Naqel Express, Leopards Courier and TCS as Odoo 20 delivery methods: credentials, simulation mode, services and tariffs, rates on the quotation, booking from the transfer, labels, the manifest, bulk booking and the carrier call log."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-courier-integration"
+seriesOrder: 1
+modules:
+  - name: "Aramex, SMSA, Naqel, Leopards and TCS Shipping"
+    technical: "wt_delivery_carrier_connector"
+    version: "20.0"
+    note: "USD 129, runs on Odoo 20 Community, needs Delivery and Inventory"
+related: ["odoo-courier-integration", "odoo-pakistan-courier-integration", "odoo-cod-order-verification"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Can Odoo print an Aramex or SMSA label?"
+    a: "Yes, with this module. Booking from the delivery order stores the label the carrier sends back as an attachment on the transfer, as a PDF for an office printer or as ZPL for a thermal printer, chosen per delivery method."
+  - q: "Can I use it before Aramex gives me an account?"
+    a: "Yes. Every delivery method starts in simulation mode. Nothing leaves the server: prices come from your own service tariff, and the booking returns a test waybill number and a label file in the carrier's style, so the warehouse can practise the whole flow."
+  - q: "Does it update the parcel status from the carrier?"
+    a: "No. It keeps the waybill number and a Track button that opens the carrier's tracking page. Status updates on a schedule are part of the Pakistani courier add-on for PostEx, Trax, BlueEx, M&P and Call Courier, not of this module."
+  - q: "Who can see the carrier password?"
+    a: "Only users with Settings rights. Warehouse staff in the Book Shipments group can still book, cancel and print, and the call log masks every credential before it is written."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+This chapter of the [courier integration guide](/odoo-guides/odoo-courier-integration/) covers **Aramex, SMSA, Naqel, Leopards and TCS Shipping** (`wt_delivery_carrier_connector`, USD 129, Odoo 20). It adds the five carriers as providers on Odoo's own delivery methods, so a quotation can be priced by the carrier and a delivery order can be booked with it, with the label and the waybill kept on the transfer. It runs on Community with only the Delivery and Inventory apps underneath. The screenshots come from a test database with invented customers and the carriers in simulation mode.
+
+## Who can do what
+
+The module adds a **Shipping** app and two groups under Inventory, Shipping Carriers:
+
+| Group | Can |
+|---|---|
+| Book Shipments | Book and cancel shipments, print labels, read the call log |
+| Configure Carriers | All of that, plus services and tariffs, the delivery methods and clearing the call log |
+
+The administrator gets Configure Carriers on install. The carrier account fields themselves (account number, PIN, user, password, key) are visible to Settings users only. Booking still works for warehouse staff because the module reads the account through one deliberate superuser call.
+
+## Step 1: create the delivery method
+
+Go to **Shipping, Configuration, Shipping Carriers** and create a delivery method. Choose the **Provider**: Aramex, SMSA Express, Naqel Express, Leopards Courier or TCS. A **Carrier Account** tab appears.
+
+<Shot src="/odoo-guides/odoo-aramex-smsa-naqel-integration/carrier-account.webp" alt="Odoo delivery method for Aramex with the Carrier Account tab showing account number, account entity, masked PIN, API user and masked password on the left, and simulation mode, simulated answer, label format and cash on delivery on the right" width={1440} height={900} caption="The carrier account, the mode and the label format on one tab. The blue banner says simulation is on." />
+
+Fill in what the carrier issued:
+
+| Field | Used by |
+|---|---|
+| Account Number | All five |
+| Account Entity | Aramex: the three letter branch code, for example RUH or JED |
+| Account PIN | Aramex |
+| Account Country | The two letter country the account was opened in |
+| API User and API Password | The carriers that sign in with them |
+| API Key | SMSA's pass key, TCS's client id, Leopards' API key |
+
+Then the behaviour:
+
+- **Simulation Mode** is on for a new method. No call leaves the server; see the next step.
+- **Simulated Answer** picks what the simulator returns: a successful answer, or one of nine failures (credentials rejected, data rejected, destination not served, rate limited, reference not found, timeout, cannot reach carrier, carrier error 503, unreadable answer). Use them to show the warehouse what each error looks like.
+- **Label Format**: PDF for an office printer, ZPL for a thermal printer.
+- **Allow Cash on Delivery**: send the amount to collect with the booking.
+- **Goods Description**: what goes on the waybill when the transfer does not say.
+- **Default Service**: the service booked when nothing else says which.
+- **Timeout** (1 to 300 seconds, 20 by default), **Retries** (0 to 5, 2 by default) and **Retry Wait** (1 second, doubled after each failure). Only failures worth retrying are retried: a timeout, a rate limit or a carrier error. A rejected address is not.
+
+The **Environment** button at the top switches between the carrier's test host and its live host; the **Sandbox** box on the tab is the same switch. Live mode with an empty credential is refused before anything is sent.
+
+## Step 2: services and tariffs
+
+**Shipping, Configuration, Services and Tariffs** holds one line per product a carrier sells. The module ships thirteen: Aramex Domestic Parcel Overnight (ONP), Priority Parcel Express (PPX) and Priority Document Express (PDX); SMSA Domestic Express (EXP) and International Express (INT); Naqel Domestic Express (DOM) and GCC Road Freight (GCC); Leopards Overnight and Heavy Parcel; TCS Overnight Express, Same Day and Overland Express.
+
+<Shot src="/odoo-guides/odoo-aramex-smsa-naqel-integration/services-tariffs.webp" alt="Carrier services list grouped by carrier showing Aramex and SMSA services with their codes, transit days, base charge, per kilo rate, minimum charge, fuel surcharge and currency in SAR" width={1440} height={900} caption="Services and tariffs grouped by carrier. The code is what goes to the carrier." />
+
+Each service has a **Code** (the value sent to the carrier, unique per carrier), a currency, **Domestic Only**, **Destination Countries**, **Transit Days** (shown on the quote, not enforced), **Max Weight**, and the tariff: **Base Charge**, **Per Kg**, **Minimum Charge**, **Fuel Surcharge (%)**, **COD Fee**, **COD (%)** and **Insurance (%)**.
+
+The tariff is what simulation prices against, and what you compare a live quote with when the carrier's invoice does not match. The sum is: base charge plus the rate per chargeable kilo, raised to the minimum charge, then the fuel percentage on top, then the COD percentage and flat fee when there is cash to collect, then the insurance percentage of any declared value. Chargeable weight is the greater of the scale weight and length times width times height times pieces divided by 5000.
+
+Edit the tariff lines to match your rate card. Put your own company on a service to keep it to that company; a service with no company is shared.
+
+## Step 3: test the carrier
+
+The **Test Connection** button on the delivery method opens **Test This Carrier**. Pick a service, a sender and a receiver, a weight, pieces, dimensions, cash on delivery and a declared value, then press **Ask for a Price**. It is a price request only; nothing is booked.
+
+<Shot src="/odoo-guides/odoo-aramex-smsa-naqel-integration/test-carrier.webp" alt="Test This Carrier window with the delivery method, service, sender and receiver, a 4 kg parcel, and the answer showing a quoted price of 46 SAR with one transit day for the ONP service" width={1440} height={900} caption="Ask for a price on any lane the day the credentials arrive, and after every tariff change." />
+
+Do this first in simulation, then again in live mode with the test credentials, then with the live ones. The **Calls** smart button opens every call this delivery method has made.
+
+## Step 4: rates on the quotation and at checkout
+
+Choose the delivery method on a quotation with **Add shipping**, or offer it at the website checkout like any other method. The carrier is asked for the price of the order's estimated weight from the warehouse address to the delivery address, and the answer is converted from the carrier's currency (SAR, AED or PKR) into the order's currency before Odoo adds its margin. In simulation the price comes from the tariff and the quote carries a note saying so. When the carrier refuses (no service to that city, weight over the limit), the quote shows the reason instead of a price.
+
+## Step 5: book the shipment from the delivery
+
+Open the delivery order and its **Shipping** tab.
+
+<Shot src="/odoo-guides/odoo-aramex-smsa-naqel-integration/transfer-shipping.webp" alt="Odoo delivery order with the Shipping tab showing the carrier, service, booked state, tracking reference, carrier charge, tracking link, pieces, weight and dimensions, and a chatter message saying the shipment was booked with its waybill" width={1440} height={900} caption="A booked transfer: waybill, carrier charge and tracking link, with Cancel Shipment and Track in the header." />
+
+- **Shipping Carrier** and **Service** (the delivery method's default service fills in).
+- **Pieces**, **Shipping Weight** (worked out from the products, type over it with the scale weight), **Dimensions**, and the computed **Volumetric Weight** and **Chargeable Weight**.
+- **Cash on Delivery** and **Declared Value**, in the company currency. This module does not fill the cash amount for you: type it, or use the Pakistani courier add-on, which takes it from the invoice. It is only sent when the delivery method allows cash on delivery.
+- **Goods Description** for the waybill.
+
+If the sale order already carries the delivery method, the transfer books with it without picking it again. Press **Send to Carrier**. Before calling, the module checks that the delivery address has a name, a city, a country and a phone number, that the sending address has a country and that the weight is above zero, and says which is missing. On success the transfer shows **Booked**, the **Tracking Reference**, the carrier's **Shipment Id**, the **Carrier Charge** in the company currency and a **Tracking Link**. The label is stored under the **Labels** smart button and the waybill is posted in the chatter. When Odoo's standard tracking field exists, the waybill is copied there too, so the delivery slip and the customer portal show it.
+
+**Track** opens the carrier's tracking page for the waybill. **Cancel Shipment** cancels the waybill at the carrier, after a warning not to do it once the parcel has been collected. The transfer goes back to Cancelled and can be booked again; the label is kept, because the carrier will still invoice for it.
+
+<Callout title="Tracking is a link, not a status feed">
+The module stores the waybill and opens the carrier's tracking page. It does not ask the carrier for the parcel's status on a schedule: a track call exists in each connector, but nothing in this module calls it. Scheduled status updates are in the Pakistani courier add-on, for its own five couriers.
+</Callout>
+
+## Step 6: a day's shipments at once
+
+**Shipping, Operations, To Send to Carrier** lists the transfers with a carrier chosen and no waybill yet. Select them and use **Action, Book Shipments**. You can set one delivery method for all of them or leave each transfer's own, and skip the ones already booked. One refused address does not stop the rest: the window ends with the number booked, failed and skipped, and one line per transfer with the waybill or the reason. **Booked Shipments** lists everything booked.
+
+<Shot src="/odoo-guides/odoo-aramex-smsa-naqel-integration/bulk-ready.webp" alt="Book Shipments window over the To Send to Carrier list with five selected transfers, an optional delivery method, the Skip Already Booked box and a Book Them button" width={1440} height={900} caption="Book Shipments on five transfers. Leave the delivery method empty to keep each transfer's own." />
+
+<Shot src="/odoo-guides/odoo-aramex-smsa-naqel-integration/bulk-book.webp" alt="Book Shipments result showing 4 booked, 1 failed and 0 skipped, with one line per transfer giving its waybill or, for one transfer, the reason that the delivery address has no city" width={1440} height={900} caption="One transfer had no city. The other four booked anyway." />
+
+Select the day's booked transfers and use **Print, Carrier Manifest** for the driver: transfer, carrier, waybill, consignee, city, pieces, chargeable weight and the cash to collect, with a line for the driver's name and signature.
+
+<Shot src="/odoo-guides/odoo-aramex-smsa-naqel-integration/manifest.webp" alt="Carrier Manifest with the date, the number of transfers and a table of transfer, carrier, waybill, consignee, city, pieces, weight and cash on delivery, followed by lines for handed over by and collected by the driver" width={840} height={475} caption="The manifest the driver signs at pickup." />
+
+## Step 7: when a call fails
+
+The warehouse never sees the carrier's raw answer. It sees one sentence that says what happened and what to do.
+
+<Shot src="/odoo-guides/odoo-aramex-smsa-naqel-integration/carrier-error.webp" alt="Odoo error window on a delivery order saying SMSA Express did not accept the account details and to check the account number, user name and key and whether they are the test or live set, with a pointer to the carrier call log" width={1440} height={900} caption="What a picker sees when the carrier refuses: one sentence, and where the detail is kept." />
+
+There are twelve kinds: not set up, credentials rejected, data rejected, address not served, no price, waybill not found, already cancelled, rate limited, timeout, cannot reach the carrier, carrier error and unreadable answer. The detail goes to **Shipping, Carrier Calls, Call Log**.
+
+<Shot src="/odoo-guides/odoo-aramex-smsa-naqel-integration/call-log.webp" alt="Carrier call log list with the time, carrier, operation, delivery method, transfer, result, error type, attempt number, duration and a simulated flag, with failed SMSA bookings shown in red" width={1440} height={900} caption="Every attempt, with the result and the error type. Failed calls are in red." />
+
+Each row is one attempt: carrier, operation (rate, create, cancel), delivery method, transfer, result, error type and detail, HTTP status, attempt number, duration and whether it was simulated, with the request and the response on the form. Passwords, keys and PINs are masked before anything is written, and the row is written on its own database connection, so it survives even when the failed booking rolls everything else back. Filter by **Failed**, **Retries**, **Real Calls**, **Simulated** or **Today**, group by carrier or error type, or switch to the pivot and graph. **Failed Calls** is a shortcut to the failures.
+
+A weekly scheduled action, **Shipping: clear old carrier calls**, deletes calls older than 90 days. Change the number in the system parameter `wt_delivery_carrier_connector.log_retention_days`. A manager can run the same clean up with **Clear Old Calls** on the list.
+
+## Going live
+
+1. Run the whole flow in simulation: a quote, a booking, a label, a cancellation.
+2. Enter the carrier's test credentials, set the method to test, untick **Simulation Mode**, and run **Test Connection**.
+3. Book one real test shipment and cancel it.
+4. Enter the live credentials, press the **Environment** button to production, and test again.
+
+All five carriers are coded to their published APIs and tested against answers in their format, not certified on a live account, so step 3 matters. For PostEx, Trax, BlueEx, M&P and Call Courier, and for settling the cash the couriers collect, read the [Pakistani courier chapter](/odoo-guides/odoo-pakistan-courier-integration/). To confirm cash orders before they are booked at all, see [COD order verification](/odoo-guides/odoo-cod-order-verification/).

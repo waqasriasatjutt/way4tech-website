@@ -1,0 +1,120 @@
+---
+title: "JazzCash in Odoo 20: wallet, card and shop voucher payments with status checks and refunds"
+metaTitle: "JazzCash Payment Gateway for Odoo 20"
+description: "Set up JazzCash in Odoo 20: Merchant ID, Integrity Salt, return and IPN URLs, wallet, card and voucher methods, status checks and refunds from the payment."
+targetQuery: "odoo jazzcash integration"
+category: "Integration"
+region: "Pakistan"
+summary: "The JazzCash provider for Odoo 20 step by step: credentials, the URLs to register, the three payment methods, the optional wallet page, pending vouchers, the status cron and refunds."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-pakistan-payment-gateways"
+seriesOrder: 1
+modules:
+  - name: "JazzCash Payment Provider"
+    technical: "wt_payment_jazzcash"
+    version: "20.0"
+    note: "USD 89, runs on Odoo 20 Community, depends only on Odoo's payment module"
+related: ["odoo-pakistan-payment-gateways", "odoo-easypaisa-payment-gateway", "odoo-restaurant-cashier-day-close"]
+linkFrom: []
+sources:
+  - label: "JazzCash sandbox"
+    url: "https://sandbox.jazzcash.com.pk"
+faqs:
+  - q: "Which JazzCash credentials does Odoo need?"
+    a: "The Merchant ID, Password and Integrity Salt from the Integration Credentials page of the JazzCash sandbox or live portal. The Merchant MPIN is only needed to refund wallet payments from Odoo."
+  - q: "Which URLs do I register with JazzCash?"
+    a: "The Return URL https://your-domain/payment/jazzcash/return and the IPN URL https://your-domain/payment/jazzcash/ipn. The provider form shows both."
+  - q: "How does a JazzCash voucher payment get confirmed?"
+    a: "The order waits as a pending transaction with response code 124 until the customer pays at a JazzCash shop. The IPN or the scheduled status check then confirms it. Vouchers not paid before the expiry are cancelled."
+  - q: "Can a JazzCash voucher payment be refunded from Odoo?"
+    a: "No. The module refuses it with a message. Card and wallet payments can be refunded in full or in part with Odoo's Refund button."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+This chapter of the [Pakistan payment gateways guide](/odoo-guides/odoo-pakistan-payment-gateways/) covers the **JazzCash Payment Provider** (`wt_payment_jazzcash`, USD 89, Odoo 20). It sends the customer to the JazzCash hosted page (Page Redirection v1.1) to pay by JazzCash Wallet, card or a voucher paid at a JazzCash shop, then confirms the payment from signed data. The screenshots are from the invented Lahore Home Store, in test mode with dummy credentials.
+
+## Step 1: install and get your credentials
+
+Installing the module activates the PKR currency and creates the JazzCash provider, unpublished and in test mode, with three payment methods.
+
+For testing, register on the JazzCash sandbox. After login, the **Integration Credentials** page shows a Merchant ID, Password and Integrity Salt. Live credentials come from JazzCash after their KYC and integration review. Wallet refunds also need the **Merchant MPIN** from the merchant portal.
+
+## Step 2: fill in the provider
+
+Open **Configuration, Payment Providers, JazzCash, Configuration**.
+
+| Field | What it does |
+|---|---|
+| Merchant ID | Your JazzCash merchant ID, sandbox or live |
+| Password | The API password. Visible to Settings administrators only |
+| Integrity Salt | The key every message is signed and checked with (`pp_SecureHash`, HMAC-SHA256) |
+| Merchant MPIN | Only for refunding wallet payments from Odoo |
+| Collect Wallet Number in Odoo | Off: wallet customers go to the JazzCash page. On: they type their number on an Odoo page (see step 5) |
+| Status Check After (minutes) | Default 15. Pending payments older than this are checked with JazzCash |
+| Payment Expiry (hours) | Default 24. Sent as the expiry time; a voucher must be paid before it |
+
+The form also prints the two URLs to register in the JazzCash merchant portal: the **Return URL** `/payment/jazzcash/return` and the **IPN URL** `/payment/jazzcash/ipn`, both prefixed with your website address. If your company currency is not PKR, a warning says JazzCash will only be offered on PKR orders and invoices.
+
+<Shot src="/odoo-guides/odoo-jazzcash-payment-gateway/credentials.webp" alt="JazzCash provider Configuration tab in Odoo 20 in test mode with a dummy Merchant ID MC00000, masked password, salt and MPIN, the wallet option, a 15 minute status check, 24 hour expiry and the return and IPN URLs to register" width={1440} height={792} caption="Dummy sandbox credentials, the options and the two URLs to register with JazzCash." />
+
+## Step 3: choose the payment methods
+
+On **Payment Methods** the module creates:
+
+- **JazzCash Wallet** (on after install), sent to JazzCash as `MWALLET`;
+- **Card via JazzCash**, with the Visa and Mastercard brands (on after install), sent as `MPAY`;
+- **JazzCash Voucher (pay at shop)**, sent as `OTC`. It is off after install; switch it on if you want buyers to pay cash at a JazzCash shop.
+
+Drag them to set the order customers see.
+
+<Shot src="/odoo-guides/odoo-jazzcash-payment-gateway/methods.webp" alt="JazzCash provider Payment Methods tab in Odoo 20 listing JazzCash Wallet, Card via JazzCash with Visa and Mastercard, and JazzCash Voucher, each with an active toggle" width={1440} height={580} caption="The three methods. Here all three are switched on." />
+
+## Step 4: test a payment, then go live
+
+Publish the provider, place an order on the website and pick a JazzCash method. Odoo builds a signed form with the `pp_*` fields (amount in paisa, dates in Pakistan time, a unique 20 character `pp_TxnRefNo` starting with T) and sends the browser to JazzCash. When the customer comes back, the return data is checked against the Integrity Salt; data with a bad hash is ignored. Odoo then checks the amount and currency before confirming.
+
+<Shot src="/odoo-guides/odoo-jazzcash-payment-gateway/checkout.webp" alt="Odoo 20 website checkout payment step with JazzCash Wallet selected, Card via JazzCash with Mastercard and Visa logos, and JazzCash Voucher pay at shop, for a 15,222 rupee order" width={1440} height={598} caption="The three JazzCash methods at checkout." />
+
+When the sandbox round trip works, tick **Live** and replace the credentials with the live ones.
+
+## Step 5: the optional wallet page in Odoo
+
+With **Collect Wallet Number in Odoo** switched on, a customer who picks JazzCash Wallet types their JazzCash mobile number and the last 6 digits of their CNIC on an Odoo page. Odoo calls JazzCash's Mobile Wallet API and the customer approves with their MPIN on the phone while the page waits, up to 90 seconds. The CNIC and mobile number are not stored and are masked in the logs.
+
+<Shot src="/odoo-guides/odoo-jazzcash-payment-gateway/wallet-page.webp" alt="Pay with JazzCash Wallet page on the shop website showing the amount and reference, fields for the JazzCash mobile number and the last 6 digits of the CNIC, and a Pay button" width={1440} height={892} caption="The wallet page Odoo shows when the option is on." />
+
+<Callout title="Confirm the wallet and refund paths with JazzCash">
+The hosted checkout, the hash and the Status Inquiry were checked against published sources and pass the module's tests. The Mobile Wallet REST path (`DoMWalletTransaction` v2.0), the two refund paths, the IPN body format and every response code except `000` are taken from community integrations and were not run against a live JazzCash account. They live in one file (`const.py`), so a correction from the integration guide JazzCash sends you takes one line. Keep the wallet page off until a sandbox wallet payment has worked for you.
+</Callout>
+
+## Pending payments, IPN and the status check
+
+A voucher payment comes back with response code 124 (waiting for payment at a shop) and the transaction stays **Pending**; code 157 is a wallet waiting for the MPIN. The transaction form shows the **JazzCash Txn Ref**, **Response Code** and **Response Message**.
+
+Three things move a pending payment on:
+
+- **The IPN.** JazzCash calls `/payment/jazzcash/ipn`. A bad hash gets HTTP 403; a good one is queued and answered with a signed `000`.
+- **The scheduled action** "JazzCash: check pending payments" runs every 10 minutes. It runs the Status Inquiry for draft and pending JazzCash payments older than the Status Check delay, and cancels payments past their expiry that JazzCash does not know.
+- **Check status with JazzCash**, a button on the transaction form for draft and pending payments.
+
+<Shot src="/odoo-guides/odoo-jazzcash-payment-gateway/pending-voucher.webp" alt="Pending JazzCash payment transaction in Odoo 20 for a voucher, with the Check status with JazzCash button, the JazzCash Txn Ref, response code 124 and the message that the order is waiting for payment over the counter" width={1440} height={709} caption="A voucher waiting to be paid at a JazzCash shop." />
+
+## Refunds
+
+Open the customer payment and press **Refund**. You can refund all or part of it. Card payments go through JazzCash's card refund API; wallet payments through the wallet refund API with the Merchant MPIN (Odoo asks you to set it if it is empty). Voucher payments are refused with a message: refund those outside Odoo. The refund is its own transaction and payment, linked to the original.
+
+<Shot src="/odoo-guides/odoo-jazzcash-payment-gateway/refund.webp" alt="Reconciled customer payment paid by JazzCash in Odoo 20 with the Refund dialog showing the payment amount, the maximum refund allowed and the refund amount" width={1440} height={634} caption="Refund from the customer payment, in full or in part." />
+
+## Troubleshooting
+
+| What you see | Why, and what to do |
+|---|---|
+| JazzCash missing at checkout | The order or pricelist is not in PKR, the provider is unpublished, or the customer's country is not Pakistan (the provider is limited to Pakistan) |
+| Payment stays pending after the customer paid | The IPN URL is not registered or not reachable. Press Check status with JazzCash; the cron also catches it |
+| Log warning "pp_SecureHash mismatch" | The Integrity Salt in Odoo does not match the portal, or a sandbox salt is used with Live ticked |
+| Refund refused for a wallet payment | Set the Merchant MPIN on the provider |
+| Card saving not offered | JazzCash hosted checkout does not support saved cards; the module hides itself for card validation |
+
+The full printable guide in the [Pakistan payment gateways hub](/odoo-guides/odoo-pakistan-payment-gateways/) covers all four gateways.

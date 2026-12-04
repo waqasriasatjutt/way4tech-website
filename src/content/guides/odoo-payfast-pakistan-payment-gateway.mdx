@@ -1,0 +1,96 @@
+---
+title: "PayFast Pakistan in Odoo 20: cards, bank accounts and mobile wallets on the GoPayFast hosted page"
+metaTitle: "PayFast Pakistan Gateway for Odoo 20"
+description: "Set up PayFast Pakistan (GoPayFast) in Odoo 20: Merchant ID and Secured Key, UAT testing, card, bank and wallet methods, status checks and API refunds."
+targetQuery: "odoo payfast pakistan integration"
+category: "Integration"
+region: "Pakistan"
+summary: "The PayFast Pakistan provider for Odoo 20 step by step: production and UAT credentials, the connection test, how the hash protects each return, the 30 minute status check and refunds."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-pakistan-payment-gateways"
+seriesOrder: 4
+modules:
+  - name: "PayFast Pakistan Payment Provider"
+    technical: "wt_payment_payfast_pk"
+    version: "20.0"
+    note: "USD 59, runs on Odoo 20 Community, depends only on Odoo's payment module"
+related: ["odoo-pakistan-payment-gateways", "odoo-safepay-payment-gateway", "odoo-easypaisa-payment-gateway"]
+linkFrom: []
+sources:
+  - label: "PayFast Pakistan"
+    url: "https://gopayfast.com"
+faqs:
+  - q: "Is this PayFast South Africa?"
+    a: "No. It is PayFast Pakistan (gopayfast.com), run by Avanza Premier Payment Services on apps.net.pk hosts. PayFast South Africa (payfast.co.za) is a different company and is not supported."
+  - q: "Can I test PayFast in Odoo before I have my own account?"
+    a: "Yes. The provider is installed in test mode with PayFast's public UAT sample merchant (Merchant ID 102), so a test payment works out of the box."
+  - q: "Why is there no Refund button on my PayFast payments?"
+    a: "Refund through PayFast API is off by default because PayFast does not enable its refund API on every account. Ask PayFast to enable it, then tick the setting. Until then, refund in the PayFast merchant portal and record an outgoing payment in Odoo."
+  - q: "Can the customer change the amount in the browser?"
+    a: "No. Odoo requests the PayFast access token server to server for that basket and amount, and checks the amount PayFast echoes back before confirming."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+This chapter of the [Pakistan payment gateways guide](/odoo-guides/odoo-pakistan-payment-gateways/) covers the **PayFast Pakistan Payment Provider** (`wt_payment_payfast_pk`, USD 59, Odoo 20). PayFast Pakistan (GoPayFast, run by APPS on `apps.net.pk`) puts cards, bank accounts and mobile wallets on one hosted page. It is not PayFast South Africa. The screenshots are from the invented Lahore Home Store in test mode.
+
+## Step 1: the provider and credentials
+
+The module installs a **PayFast Pakistan** provider in test mode, already filled with PayFast's public UAT sample merchant, so you can try a payment straight away. Open **Configuration, Payment Providers, PayFast Pakistan, Configuration**.
+
+| Field | What it does |
+|---|---|
+| Merchant ID, Secured Key | Production credentials from the PayFast merchant portal. Used when Live is ticked. The Secured Key never reaches the browser |
+| UAT Merchant ID, UAT Secured Key | Sandbox credentials, used in test mode. Filled with the public sample merchant 102 |
+| Merchant Name | Brand shown on the PayFast page. Defaults to the company name |
+| Store ID | Optional outlet ID from the portal's Outlets section; PayFast then validates it on every payment |
+| Refund through PayFast API | Off by default. Tick it only when PayFast has enabled refunds on your account |
+| Test PayFast connection | Asks PayFast for an access token with the current credentials and shows whether they are valid, for UAT or production |
+
+<Shot src="/odoo-guides/odoo-payfast-pakistan-payment-gateway/credentials.webp" alt="PayFast Pakistan provider Configuration tab in Odoo 20 in test mode with empty production credentials, the public UAT merchant 102 with a masked key, merchant name, store ID, the refund option off and a Test PayFast connection button" width={1440} height={792} caption="Production fields empty, the public UAT sample merchant filled in, and the connection test." />
+
+Ask PayFast to allow your Odoo return URL `/payment/payfast_pk/return` and checkout (IPN) URL `/payment/payfast_pk/ipn` on your domain.
+
+## Step 2: payment methods
+
+Three methods are created: **Card** (with Visa, Mastercard, UnionPay and PayPak brands), **Bank Account** and **Mobile Wallet**. The one the customer picks in Odoo is pre-selected on the PayFast page. PayFast accepts PKR only; other currencies are filtered out of checkout.
+
+<Shot src="/odoo-guides/odoo-payfast-pakistan-payment-gateway/checkout.webp" alt="Odoo 20 website checkout with PayFast Card selected showing Visa, Mastercard, UnionPay and PayPak logos, plus Bank Account and Mobile Wallet methods, each redirecting to PayFast" width={1440} height={737} caption="Card, bank account and mobile wallet through PayFast." />
+
+## How a payment works
+
+1. The customer picks a PayFast method and presses Pay now.
+2. Odoo asks PayFast for an access token server to server, bound to the basket (the Odoo reference, made URL safe: INV/2026/00001 becomes INV-2026-00001) and the amount.
+3. The browser posts to the PayFast page with the token, the return and IPN URLs and the customer's e-mail and mobile number.
+4. The customer pays on PayFast, confirming with the OTP from their bank or wallet.
+5. PayFast sends the result to the return URL and to the IPN. Both are checked with the validation hash; a missing or wrong hash gets HTTP 403 and changes nothing.
+6. Codes 000 and 00 confirm the payment after the amount check, 002 (time out) cancels it, any other code is an error with PayFast's message. A repeated notification is applied once.
+
+<Shot src="/odoo-guides/odoo-payfast-pakistan-payment-gateway/uat-page.webp" alt="PayFast UAT hosted payment page showing the PKR total, the order number and DEMO MERCHANT as store name, with card number, expiry and CVV fields" width={1440} height={900} caption="The PayFast page in UAT with the sample merchant." />
+
+## Payments that never came back
+
+If the customer closes the tab or the IPN is blocked, the scheduled action **PayFast Pakistan: check pending payments** runs every 30 minutes. It picks draft and pending PayFast payments created between 10 minutes and 3 days ago and asks the PayFast merchant API for their result. Administrators also get **Check status with PayFast** on the transaction form; the transaction shows the PayFast order date used for that lookup.
+
+<Shot src="/odoo-guides/odoo-payfast-pakistan-payment-gateway/pending.webp" alt="Pending PayFast Pakistan payment transaction in Odoo 20 for a card payment with a Check status with PayFast button, a demo provider reference and the PayFast order date" width={1440} height={614} caption="A pending card payment and the status button." />
+
+## Refunds
+
+- **Refund through PayFast API off** (default): Odoo shows no Refund button on PayFast payments. Refund in the PayFast merchant portal, then record the refund as an outgoing payment in Odoo.
+- **On**: the standard Refund button on the payment sends a full or partial refund to PayFast. A rejected refund leaves the refund transaction in error with PayFast's message.
+
+<Callout title="What was checked live">
+The access token call, the merchant API token and the refund route were checked against PayFast's public UAT merchant on 2 December 2026; the refund route answered for a dummy transaction id, which shows it exists. A full refund round trip on a real merchant account was not run, so try one small refund before relying on it.
+</Callout>
+
+## Troubleshooting
+
+| What you see | Why, and what to do |
+|---|---|
+| Test PayFast connection fails | Wrong Merchant ID or Secured Key for the current mode (UAT when Live is off) |
+| Return or IPN answered with 403 | The validation hash did not match: the Secured Key in Odoo is not the one PayFast uses |
+| Payment declined with a reason | The PayFast message (invalid OTP, insufficient balance, card expired) is on the transaction |
+| No Refund button | Refund through PayFast API is off |
+
+The full printable guide in the [Pakistan payment gateways hub](/odoo-guides/odoo-pakistan-payment-gateways/) covers all four gateways.

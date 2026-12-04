@@ -1,0 +1,105 @@
+---
+title: "Lab billing in Odoo: payment status, day-end cash summary, doctor commission and the price list"
+metaTitle: "Odoo Lab Billing, Cash-Up and Doctor Commission"
+description: "Track unpaid lab requests, print the day-end cash summary per user and method, doctor commission statements and the test price list in Odoo 20."
+targetQuery: "odoo lab billing doctor commission"
+category: "Industry"
+summary: "How a diagnostic lab follows its money in Laboratory Management on Odoo 20: the payment status of each request, unpaid requests, billed against collected on the dashboard, the day-end cash summary, referring doctor commission statements, the printable price list and the analysis reports."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-laboratory-management-lims"
+seriesOrder: 5
+modules:
+  - name: "Laboratory Management (LIMS)"
+    technical: "wt_lims"
+    version: "20.0"
+    note: "USD 399, Odoo 20 Community (20.0.1.1.1)"
+related: ["odoo-lab-patient-registration-test-requests", "odoo-hospital-cashier-doctor-commission", "odoo-laboratory-management-lims"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does the day-end cash summary need accounting rights?"
+    a: "No. Any receptionist can print it. Staff who are not lab managers see only the payments they recorded; a lab manager can print it for everyone or for one user."
+  - q: "How is doctor commission worked out?"
+    a: "Each test or panel line carries the referring doctor's Commission % times the line amount after discount. The statement adds these per doctor for every confirmed request in the period."
+  - q: "Does the module pay the doctor or post the commission?"
+    a: "No. It works out and prints the amount. Paying the doctor is done in your own accounts."
+  - q: "What is the difference between billed and collected on the dashboard?"
+    a: "Billed is lab invoices dated today or this month, less credit notes. Collected is the payments actually received on those days. The gap is money still owed."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+A lab's money questions are simple: who still owes us, does the drawer match, and what do we owe the doctors who send us patients. In Laboratory Management the request knows its own payment status, the dashboard shows billed against collected, and three printouts close the day, the month and the price board. This chapter of the [Laboratory Management guide](/odoo-guides/odoo-laboratory-management-lims/) covers them on Odoo 20. Taking the payment itself is in [patient registration and test requests](/odoo-guides/odoo-lab-patient-registration-test-requests/).
+
+## Payment status on each request
+
+The **Payment** of a request is worked out from every posted invoice and credit note linked to it, including a credit note made by reversing its invoice:
+
+| Status | Means |
+|---|---|
+| (empty) | Nothing invoiced yet |
+| Not Paid | Invoiced, nothing paid |
+| Partially Paid | Part of the invoiced amount paid |
+| In Payment | Paid, payment not yet matched on the bank |
+| Paid | Nothing left to pay |
+| Credited | The whole amount was credited back |
+
+Under the total the request shows **Paid** and **Balance Due**, and the **Invoices** button opens every invoice and credit note of it. In the request list, the filters **Unpaid** and **Not Invoiced** and the group by **Payment** find the requests to chase; the optional Balance Due column adds up.
+
+<Shot src="/odoo-guides/odoo-lab-billing-cash-commission/request-list.webp" alt="Lab Requests list in Odoo with request number, patient, doctor, priority, status and payment status badges for paid, partially paid and not paid" width={1440} height={900} caption="Lab Requests with the payment status of each one." />
+
+## The dashboard money row
+
+Users who can read invoices see five figures on the dashboard: **Billed Today** and **Billed This Month** (lab invoices less credit notes), **Collected Today** and **Collected This Month** (payments received), and **Outstanding** (the unpaid balance of every lab invoice). The **Unpaid Requests** card opens the requests still Not Paid or Partially Paid, and the **Day-end cash** step button opens the cash summary.
+
+<Shot src="/odoo-guides/odoo-lab-billing-cash-commission/dashboard.webp" alt="Odoo Laboratory dashboard with work cards, an Unpaid Requests card and a money row of billed today, collected today, billed this month, collected this month and outstanding" width={1440} height={1000} caption="Billed and collected are shown apart, so the gap is visible." />
+
+## Day-end cash summary
+
+1. **Reception, Day-End Cash Summary**.
+2. Set **From** and **To** (today by default). A lab manager can choose one user in **Received By**, or leave it for everyone.
+3. Click **Print Summary**.
+
+The PDF totals payments received for lab invoices per user and payment method, then per method, and lists each payment with date, number, patient, request, user, method and amount. Count the drawer against the cash line.
+
+<Shot src="/odoo-guides/odoo-lab-billing-cash-commission/cash-summary.webp" alt="Day-End Cash Summary printout from Odoo with totals by user and payment method and a list of each payment with patient and lab request" width={1000} height={1300} caption="The day-end cash summary, per user and payment method." />
+
+<Callout title="What it counts">
+Only payments linked to invoices of lab requests, and only those posted as paid or reconciled. Staff who are not lab managers always get their own payments only, whatever they choose. It is a printout: it does not open or close a cash session.
+</Callout>
+
+## Doctor commission statement
+
+Set **Commission %** on each referring doctor. Every test or panel line of a request from that doctor then carries the commission on its amount after discount.
+
+1. **Reporting, Doctor Commission Statement** (lab managers).
+2. Set the period (the month so far by default) and pick doctors, or leave it empty for all.
+3. Click **Print Statement**.
+
+Each doctor gets a page: every request they referred in the period with date, request, patient, amount after discount and commission, and the totals. Requests in Draft or Cancelled are left out. The module works the amount out; it does not post or pay it.
+
+<Callout title="Changing a doctor's rate">
+The commission is recalculated from the doctor's current Commission %, including on past requests. Print and keep last month's statement before you change a rate, or the old period will show the new rate.
+</Callout>
+
+<Shot src="/odoo-guides/odoo-lab-billing-cash-commission/commission-statement.webp" alt="Referral Commission Statement printout from Odoo for one referring doctor listing referred lab requests with amount after discount and commission" width={1000} height={1300} caption="A commission statement per referring doctor." />
+
+**Reporting, Revenue by Doctor** gives the same figures as a pivot by doctor and referral source, with net amount, commission and test count.
+
+## The price list
+
+**Reception, Print Price List** prints every active test by department with its price, then the panels and profiles, with a note that turnaround is the usual time from collection to report. Print it for the front desk or the referring doctors after changing prices.
+
+<Shot src="/odoo-guides/odoo-lab-billing-cash-commission/price-list.webp" alt="Test Price List printout from Odoo with tests grouped by department and their prices" width={1000} height={1300} caption="The printable test price list." />
+
+## Analysis reports
+
+The **Reporting** menu (lab managers) has:
+
+- **Test Analysis**: every test and panel sold, as a pivot of department by month with net amount, and measures for count, commission and average turnaround; switch to a graph or a list, and download to Excel.
+- **Revenue by Doctor**: net amount, commission and count by doctor and source.
+- **Turnaround Time**: average hours from booking to signed report, for signed requests, by priority and week.
+- **Doctor Commission Statement**: the printout above.
+
+For a hospital cash desk with sessions and a counted float, see the [hospital cashier and doctor commission chapter](/odoo-guides/odoo-hospital-cashier-doctor-commission/), which belongs to the hospital suite, not this module.

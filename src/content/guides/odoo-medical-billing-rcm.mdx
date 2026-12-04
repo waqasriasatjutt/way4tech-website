@@ -1,0 +1,134 @@
+---
+title: "Medical billing software on Odoo: claims, 835 posting, denials, AR analysis and client invoicing for US billing companies"
+metaTitle: "Medical Billing and RCM Software on Odoo"
+description: "Run a US medical billing company on Odoo 19 or 20: 837P claims, 835 posting, denials and appeals, AR analysis, coding audits and client invoicing."
+targetQuery: "medical billing software odoo"
+category: "Industry"
+summary: "What a US medical billing company needs from its own system, where standard Odoo stops, and how US Medical Billing and RCM runs claims, remittances, denials, AR analysis, audits and percentage of collections invoicing on Odoo 19 or 20 Community."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-medical-billing-rcm"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-medical-billing-rcm.pdf"
+  pages: 46
+modules:
+  - name: "US Medical Billing and RCM"
+    technical: "wt_medical_billing"
+    version: "20.0"
+    note: "USD 1,499, Odoo 20 Community (20.0.2.0.1) and Odoo 19 Community (19.0.2.0.0); needs Accounting"
+related: ["odoo-837p-claim-scrubber", "odoo-835-era-remittance-posting", "odoo-medical-denial-management-appeals", "odoo-rcm-ar-analysis-recovery-projection", "odoo-clinic-management"]
+linkFrom: ["/products/wt-medical-billing/"]
+sources: []
+faqs:
+  - q: "Is this a practice management system or an EHR?"
+    a: "No. It does not schedule patients or write clinical notes. It is the billing company's own system: the claims it sends for its clients, the money that comes back, the denials it works, the analysis it hands over and the invoice it sends each client."
+  - q: "Are CPT codes included?"
+    a: "No. CPT is copyright of the American Medical Association and is not shipped. The procedure code table is empty on install and you load the CPT file you are licensed for with Import Codes. The module ships a starter set of 65 ICD-10-CM codes, 57 modifiers and the 51 place of service codes; HCPCS Level II procedure codes are not shipped either and are loaded the same way."
+  - q: "Does it send claims to the clearinghouse by itself?"
+    a: "No. Generate 837P writes the file and you upload it to your clearinghouse. Mark Sent then moves the claims to Submitted. The sending step is left as a hook a developer can automate for your clearinghouse."
+  - q: "Can I analyse a client whose billing is not in Odoo?"
+    a: "Yes. Import a Report reads a CSV, TSV, XLSX or plain column PDF export from AdvancedMD, Kareo/Tebra, eClinicalWorks, athenaOne or any other system into a dataset, and the AR analysis, dashboard, coding audit and client deliverables all work on it. Patient names, dates of birth and member ids are never stored from those files."
+  - q: "Which Odoo versions does it run on?"
+    a: "Odoo 20 Community (version 20.0.2.0.1) and Odoo 19 Community (19.0.2.0.0). It depends on Accounting, mail, product and portal, and calls no external service."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+import WhenLive from '../../components/guides/WhenLive.astro';
+
+A US medical billing company works inside its clients' systems all day and has no system of its own. Claims go out from one place, remittances come back as PDFs, denials sit in a queue nobody can summarise, and the invoice to each practice is worked out in a spreadsheet. This guide covers what a billing company has to keep track of, where standard Odoo stops, and how our US Medical Billing and RCM module runs the whole revenue cycle on Odoo 19 or 20 Community.
+
+## What a billing company has to keep track of
+
+| Record | Why it matters |
+|---|---|
+| Each client practice, its providers, payers and contract | Claims are sent in the practice's name, and your invoice depends on the contract |
+| Encounters and the claims made from them | The money starts here, and a claim that never leaves is money nobody chases |
+| The 837P files sent and the 835 files received | The proof of what was billed and what the payer paid, adjusted or denied |
+| Every denial, its reason, owner and appeal deadline | A missed appeal window is money lost for good |
+| AR by practice, payer and age | What the client asks about every month |
+| What you collected for each client this month | The basis of a percentage of collections invoice |
+
+## What standard Odoo does and does not do
+
+Odoo Community has contacts, products, invoices and payments. It has no patient, no payer, no claim, no X12 file and no idea what a CARC code is. Billing companies that try it end up keeping claims in the practice's system, denials in a spreadsheet and only their own invoices in Odoo. The module adds the missing half and keeps it apart from your own accounting, which it only touches to raise the client invoice.
+
+## The module
+
+| Module | Technical name | Price | Needs |
+|---|---|---|---|
+| US Medical Billing and RCM | `wt_medical_billing` | USD 1,499 | Odoo 20 Community (20.0.2.0.1) or Odoo 19 Community (19.0.2.0.0), with Accounting |
+
+It adds a Medical Billing app with five menus: **Operations** (Work, Charges, Submissions, Payments, Denials, Clients), **Analysis**, **Audits**, **Reporting** and **Configuration**. It is not a clinic module: if you run a clinic, see the [clinic management guide](/odoo-guides/odoo-clinic-management/) instead.
+
+<Shot src="/odoo-guides/odoo-medical-billing-rcm/dashboard-live.webp" alt="Executive dashboard in live claims mode with KPI cards for collection rates, days in AR, AR over 90 days and denial rate, open AR by ageing bucket stacked by payer class, and payer mix charts" width={1440} height={900} caption="Analysis, Executive Dashboard: every client you may see, on live claims." />
+
+## Three roles, and who sees which practice
+
+| Role | Sees | Does |
+|---|---|---|
+| Biller / AR Caller | Only the practices on their user record | Encounters, claims, submissions, remittances, denials, their own work items, imports and analyses |
+| Billing Supervisor | Every practice | Also worklists, service levels, audits, engagements, productivity and the reporting menu |
+| Billing Manager | Every practice | Also contracts and rates, client billing runs, code tables, scrub rules, EDI overrides, analysis settings and the PHI access log |
+
+Assign practices on the user form, **Medical Billing** tab. A biller with an empty list sees no patients at all, on purpose. The administrator who installs the module is made a Billing Manager. The **Settings** item under Configuration is shown only to Odoo administrators, because Odoo's settings page needs that right.
+
+Every view of a patient, policy, claim or imported line is written to the **PHI Access Log** with the field names read, never the values. Exports and appeal letters are logged as exports.
+
+## Setting up a client
+
+1. **Clearinghouse** (Configuration, Clearinghouses): the ISA sender and receiver ids and qualifiers, the GS codes, the four X12 delimiters and the **Test or Production** switch. A batch built while it is on Test carries a warning, because nothing in it will be paid.
+2. **Practice** (Operations, Clients, Practices): code (it prefixes every claim number), group NPI, tax id, taxonomy, address, default clearinghouse, go-live date and the **Contract** tab: percentage of collections, per claim, flat monthly fee, or a percentage with a monthly minimum. The practice moves from Prospect to Onboarding to Live; only a Live practice can be invoiced.
+3. **Providers**: individual or organisation, NPI (the check digit is enforced and an NPPES button opens the public registry), taxonomy, licence and expiry.
+4. **Payers**: payer id, ERA payer id, payer type, claim filing code, clearinghouse, timely filing days and appeal days. The two day counts drive the filing deadline on each claim and the appeal deadline on each denial.
+5. **Patients and Coverage**: patient demographics and each policy with member id, subscriber and dates.
+
+<Shot src="/odoo-guides/odoo-medical-billing-rcm/practice-form.webp" alt="Practice form for a fictional family medicine client showing its code, group NPI, tax id, taxonomy, clearinghouse and go-live date, with the status bar from Prospect to Live and smart buttons for providers, datasets and the dashboard" width={1440} height={900} caption="A client practice: identifiers, relationship and the contract tab." />
+
+## Codes: what ships and what you load
+
+| Table | Shipped | How to fill it |
+|---|---|---|
+| Diagnosis codes (ICD-10-CM) | A starter set of 65 codes | Import the CMS file once a year with Import Codes |
+| Procedure codes (CPT, HCPCS Level II) | None | Import the CPT file you are licensed for, and the HCPCS file from CMS |
+| Modifiers | 57 | Edit or import |
+| Places of service | The CMS list, 51 codes | Edit |
+| Adjustment reason codes (CARC) | Created as remittances arrive, without wording | Load the descriptions you are entitled to use |
+
+**Import Codes** (Configuration, Code Tables) takes a delimited file, the column numbers, whether to update codes already present, and a **dry run** that reports created, updated, skipped and failed rows before **Import For Real**.
+
+<Callout title="Code sets: what the listing says and what ships">
+The module description says ICD-10-CM and HCPCS Level II codes are included. What ships is a starter set of 65 ICD-10-CM codes and no HCPCS Level II procedure codes at all: the procedure table is empty on install. Plan to load both files with Import Codes before the first claim.
+</Callout>
+
+## The revenue cycle in the module
+
+An encounter is keyed with its diagnoses and service lines and turned into a claim. The scrubber checks it before it can be batched. A submission writes the 837P, you upload it, and Mark Sent moves the claims to Submitted. The payer's 835 is read, matched, proved against the deposit and posted, which moves each claim to Adjudicated, Paid or Denied and raises a denial for each refused claim or line. Denials are worked with a suggested next step and an appeal letter. Worklists hand the follow-up out to billers, and at month end a billing run invoices each practice on what you collected for it.
+
+<Shot src="/odoo-guides/odoo-medical-billing-rcm/claims-list.webp" alt="Claims list showing claim numbers, date of service, practice, patient, payer, billed, paid and balance amounts, AR days, assigned biller and colour coded state badges" width={1440} height={900} caption="Operations, Charges, Claims: every client's open AR in one list." />
+
+The second half of the module is for the RCM analyst: import a practice's AR export from its own system, project what the open balances will bring back, put it on a dashboard and hand the client a workbook, a one file web page and a PDF, with an optional client portal page.
+
+<Callout title="No scheduled jobs ship with the module">
+The code contains the nightly jobs: AR ageing refresh, worklist rebuild, service level refresh, bringing deferred work items back, productivity and AR trend capture, monthly billing runs and PHI log purge. The module does not create any scheduled action for them. As installed, AR days and buckets move only when a claim changes state, worklists rebuild only on Rebuild Now, deferred items do not come back on their date, Productivity and AR Trend stay empty after the demo data, billing runs are opened by hand, and the log retention setting deletes nothing. Ask us to add the scheduled actions when we install it, or add them under Settings, Technical, Scheduled Actions.
+</Callout>
+
+## Settings
+
+**Medical Billing, Configuration, Settings**: how long the PHI access log is kept (zero keeps everything), the quality sample percentage for finished work, the brand name, tagline, colour, logo and report footer used on the dashboard, workbooks, offline pages, PDF reports and appeal letters, and whether the dashboard opens on live claims or a dataset.
+
+## What it does not do
+
+There are no 837I institutional claims, no 270/271 eligibility, no 276/277 claim status, no 278 prior authorisation and no patient statements. There is also no import of 999 or 277CA acknowledgements: the acknowledgement fields on a batch and a claim are read only and no screen sets them, so claims go from Submitted straight to Paid or Denied when the 835 is posted. PDF report import is best effort; ask the practice for CSV or XLSX.
+
+<WhenLive slug="odoo-837p-claim-scrubber">
+
+## The chapters
+
+Six chapters cover the detail: [encounters, the claim scrubber and 837P submission](/odoo-guides/odoo-837p-claim-scrubber/), [835 remittance posting](/odoo-guides/odoo-835-era-remittance-posting/), [denial management and appeal letters](/odoo-guides/odoo-medical-denial-management-appeals/), [AR analysis, recovery projection and client deliverables](/odoo-guides/odoo-rcm-ar-analysis-recovery-projection/), [coding and compliance audits](/odoo-guides/odoo-medical-coding-compliance-audit/), and [worklists, productivity and percentage of collections invoicing](/odoo-guides/odoo-medical-billing-worklists-client-invoicing/).
+
+</WhenLive>
+
+## Where to go from here
+
+The full printable guide covers every screen, menu and button on demo data for three invented practices. If you want your clearinghouse, practices and payers set up, your CPT and HCPCS files loaded and the missing scheduled actions switched on, [get in touch](/contact/).

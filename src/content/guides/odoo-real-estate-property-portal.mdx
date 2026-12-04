@@ -1,0 +1,260 @@
+---
+title: "A property portal website on Odoo: search, map, locations, projects, agents and listing feeds"
+metaTitle: "Odoo Property Portal Website"
+description: "Run a property search site on Odoo: SEO results by city and area, a map, projects, agent pages, post your property with moderation and XML feeds."
+targetQuery: "odoo property portal website / property listing website like zameen bayut"
+category: "Industry"
+summary: "How to turn Odoo into a public property search website: a location tree behind clean URLs, filters and a map, project and agent pages, owners posting listings for review, area guides and token protected feeds for Property Finder and Bayut."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-real-estate-management"
+seriesOrder: 4
+modules:
+  - name: "Real Estate Property Portal"
+    technical: "wt_real_estate_portal"
+    version: "20.0"
+    note: "Odoo 19 and 20, USD 149, needs Real Estate Management (wt_real_estate), Website and Portal"
+demo:
+  url: "https://property-demo.way4tech.com/properties"
+  label: "Property portal demo"
+related: ["odoo-real-estate-management", "odoo-real-estate-marketplace-listing-packages", "odoo-real-estate-developer-sales-payment-plans", "odoo-real-estate-website-theme"]
+faqs:
+  - q: "Can Odoo run a property search website like Zameen, Bayut or Property Finder?"
+    a: "Yes, with the Real Estate Property Portal module on top of Real Estate Management. It adds a /properties site with search by city, area and block, filters for price, beds, baths and size, grid, list and map views, project, agent and agency pages, favourites, compare and saved searches."
+  - q: "Can owners post their own property on the website?"
+    a: "Yes. A signed in user fills in the Post your property form with up to 12 photos. The listing goes to the Listing Moderation queue as Pending Review and is only shown once staff approve it. A reject needs a reason, and the submitter is told either way."
+  - q: "Does it send listings to Property Finder and Bayut?"
+    a: "It serves token protected XML feeds in the Property Finder and the Bayut and dubizzle formats, plus a generic XML or JSON feed, which those portals pull from a URL. It does not call their APIs: the Property Finder API tab on the feed form is a placeholder that nothing reads yet."
+  - q: "Does the map need a Google Maps key?"
+    a: "No. The map uses Leaflet and OpenStreetMap tiles, and Leaflet ships inside the module. Listings, projects and locations need a latitude and longitude to appear on it."
+  - q: "Is it a tenant or owner portal for leases?"
+    a: "No. It is the public search site plus a few My Account pages for visitors: favourites, saved searches, their inquiries and the listings they posted. Outside agents of an agency also get pages to manage their own listings and see their leads."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Buyers and tenants look for property the same way everywhere: pick a city, narrow it to an area, set a budget and a size, and look at the map. Sites like Zameen, Bayut and Property Finder are built around that. An agency or a developer that wants its own site in that shape usually ends up with a separate WordPress theme fed by an export, so the website and the office never agree on what is still available. The Real Estate Property Portal module builds the search site inside Odoo, on the same property records the office works in. This chapter goes through it on Odoo 19 and 20. It is part of the [Odoo real estate management guide](/odoo-guides/odoo-real-estate-management/).
+
+## What a property search site needs
+
+1. **Places people search by.** A city, then an area or society, then a phase or block, each with its own page and a readable URL.
+2. **Filters that match the market.** Price, bedrooms, bathrooms and size in the unit buyers use: marla and kanal in Pakistan, square feet in the Gulf.
+3. **A map.** With markers that group when zoomed out.
+4. **A property page that turns a visit into a lead.** Photos, key facts, the agent, a call button, WhatsApp and a form that lands with the right agent.
+5. **New projects and agents.** A page per project with its payment plan, and a page per agent and agency with their live listings.
+6. **Owners posting listings, with a check.** Nothing goes live without someone looking at it.
+7. **Listings sent to the big portals.** As the XML files those portals pull.
+
+## Install and first setup
+
+Install **Real Estate Property Portal**. It brings in Real Estate Management, Website, Portal and UTM, and adds a **Properties** item to the website menu that opens `/properties`. A new **Website Portal** menu appears under Real Estate. On install the module maps the free text city and area of your existing listings onto the location tree, marks listings that are already published as live, and switches off the base module's two looser visitor access rules so that a listing still waiting for review cannot leak through. Uninstalling turns them back on.
+
+The steps below follow the order the module needs:
+
+1. Build the location tree.
+2. Fill in the Portal tab on each property.
+3. Turn on agent profiles and agencies.
+4. Add projects.
+5. Set the portal settings.
+6. Open `/properties` and check it.
+
+## Step 1: build the location tree
+
+Open **Real Estate, Website Portal, Locations**. A location is a city, an area or society under a city, or a phase, block or sector under an area. The level is worked out from where it sits in the tree. Each one has a **Slug** used in the URL (a city's slug must be unique), a **Show on Home Page** tick for the popular areas row, an image, a latitude and longitude, a description and a **Live listings** count.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/locations.webp" alt="Locations list in Odoo under Website Portal showing cities Lahore, Karachi, Islamabad and Rawalpindi with their areas and blocks, level, slug and public listing counts" width={1440} height={900} caption="The location tree: city, area or society, then phase or block." />
+
+The **Area Guide** tab turns a location into a guide page at `/properties/area/<city>/<area>`. Tick **Area Guide Published**, write a tagline, then the highlights, schools and getting around, one per line, and add guide photos.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/location-guide.webp" alt="Location form for DHA Defence, Lahore in Odoo with parent Lahore, level Area / Society, slug dha-defence, latitude and longitude, and the Area Guide tab with tagline, highlights and schools" width={1440} height={900} caption="A location with its area guide filled in." />
+
+## Step 2: get each property ready for the website
+
+Every property form gets a **Portal** tab:
+
+- **Location**: the place in the tree. Picking it fills the old city and area text for you.
+- **New Project**: when the unit belongs to a project.
+- **Moderation**: Draft, Pending Review, Approved or Rejected. Listings created in the office start as Approved.
+- **Verified Listing**: staff checked the documents and visited. It shows a Verified badge and can be filtered on.
+- **Rejection Reason**, **Submitted By**, **Date Submitted** and **Went Live On**, the first time the listing was visible.
+- **Search engines**: a meta title and description, or leave them empty for automatic ones.
+- **Syndication**: which feeds the listing goes to, and its Property Finder, Bayut and dubizzle reference numbers.
+- **Outside agent**: the portal agent who manages it from the website (Step 3).
+
+The property also gets a **3D Tour Link** for a Matterport, Kuula or YouTube 360 link, embedded on the listing page, and a **Sq. Yard** area unit. A 3D tour counts as media in the listing quality score.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/property-portal-tab.webp" alt="Property form in Odoo with header buttons Approve Listing, Reject, View on Portal and Brochure, and the Portal tab showing location, moderation Pending Review, verified listing, rejection reason and submitted by" width={1440} height={900} caption="The Portal tab on a listing posted from the website, still pending review." />
+
+A listing shows on the website only when it is **published, approved and active**. It shows in search results only while it is also not closed (sold, rented or withdrawn). The header gains **Approve Listing**, **Reject**, **View on Portal** and **Brochure**.
+
+## Step 3: agents and agencies
+
+On an employee, the **Property Portal** tab (HR officers and real estate agents can see it) holds **Public Agent Profile**, the **Profile URL Slug**, a bio, a WhatsApp number, the agency, **Verified Agent** and **Languages Spoken**. Only employees with a public profile and a slug get a page at `/properties/agent/<slug>`. **Website Portal, Agent Profiles** lists them.
+
+**Website Portal, Agencies** holds each agency: logo, tagline, description, phone, WhatsApp, email, website, address, the location it is based in, **Verified Agency** and **Published on Website**. A published agency has a page at `/properties/agency/<slug>` with its agents and their listings.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/agency-form.webp" alt="Agency form in Odoo with logo, tagline, phone, WhatsApp, email, based in location, verified and published ticks, and tabs for About, Agents and Portal Agents" width={1440} height={900} caption="An agency, with its staff agents and its outside portal agents." />
+
+**Outside agents.** An agent who is not your employee can still manage listings for an agency. On their contact, tick **Portal Agent**, set **Agency (Portal Agent)** and give them portal access. Under My Account they then get **Agency listings** (`/my/agent-listings`) to create and edit their own listings with photos, a video link, a 3D tour link and a permit number, and **Leads on my listings** (`/my/agent-leads`). Every save sends the listing back to Pending Review, so an edit to a live listing takes it off the site until it is approved again. One agent can never open another's listing: the page answers 404.
+
+## Step 4: new projects
+
+**Website Portal, New Projects** holds developments: developer, location, address and map point, status (New Launch, Under Construction or Ready to Move), possession date, a one line summary, a description, a **Payment Plan** tab, a gallery, a brochure file, amenities, unit types, total and available units, a price range and a size range, the sales agent, the agency marketing it, **Featured** and **Published on Website**. Units are linked through the property's New Project field and counted on the **Units Listed** button.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/projects-backend.webp" alt="New Projects list in Odoo with Harbour Crest Towers, Pine Ridge Residency and Riverstone Residences, location, status, possession date and units" width={1440} height={900} caption="Projects in the backend. Each published one gets its own page." />
+
+The project page at `/properties/projects/<slug>` shows the gallery, status, possession date, units, price range, payment plan, the live units inside it, a map and the agent with an inquiry form. `/properties/projects` lists them all and filters by location and status.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/project.webp" alt="Project page Harbour Crest Towers on the property portal with gallery, New Launch badge, price PKR 1.85 Crore to 9.5 Crore, possession Dec 2029, 260 total units, 214 available, unit types and the agent card" width={1440} height={900} caption="A project page: status, possession, units and the agent." />
+
+<Callout title="Projects here are marketing pages">A project in this module is a page with a payment plan written as text. It does not hold towers, floors, unit prices or buyer installments. For selling a project unit by unit with payment plans and invoices, see the [developer sales chapter](/odoo-guides/odoo-real-estate-developer-sales-payment-plans/).</Callout>
+
+## Step 5: portal settings
+
+**Website Portal, Portal Settings** (managers):
+
+- **Size of one marla**: 225 sq ft (official) or 272.25 sq ft (traditional). Changing it recalculates the stored square feet of every marla and kanal listing, and the search filters and area converter follow it.
+- **Listings per page**: 12 by default.
+- **Fallback WhatsApp number**: used when a listing's agent has no phone. After that the company phone is used.
+- **Daily submission limit**: how many listings one account may post from the website in 24 hours, 5 by default.
+- **Auto-approve Staff Submissions**: listings posted from the website by users in the real estate Agent group go live without review.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/settings.webp" alt="Property Portal settings in Odoo: size of one marla 225 sq ft official, listings per page 12, fallback WhatsApp number, daily submission limit 5 and auto-approve staff submissions" width={1440} height={900} caption="The portal settings." />
+
+## What visitors see
+
+### The search home page
+
+`/properties` opens with a search box with **Buy**, **Rent** and **Projects** tabs, a location field that suggests cities, areas and blocks as you type, property type, price, beds and size with its unit. Under it are the counts of live listings, cities, projects and agents, then featured listings (newest featured first, topped up with the newest), popular areas, property types with counts, projects, agents and recent rentals.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/home.webp" alt="Property portal home page on Odoo with the heading Find a place to call home, Buy, Rent and Projects tabs, location, property type, price, beds and size fields, counts of live listings, cities, projects and agents, and featured properties" width={1440} height={900} caption="The search home page at /properties." />
+
+### Results
+
+Results live at readable URLs: `/properties/buy/lahore/dha-defence/houses`. The path is the purpose (buy, rent or lease), then the location from city down, then an optional property type. A shortened path such as `/properties/buy/lahore/dha-phase-6` also works and is sent with a permanent redirect to the full one, so search engines see one address per page. A path that names nothing answers 404.
+
+The sidebar filters by purpose, location, type, price, bedrooms, bathrooms, area with its unit (marla, kanal, sq ft, sq yd, sq m), amenities, verified only and a keyword. Sorting is newest, price low to high or high to low, and size largest or smallest first. Chips across the top show the sub-areas with their counts. The heading reads like "Houses for sale in DHA Phase 6, Lahore" and becomes the page title.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/results.webp" alt="Results page Properties for sale in Lahore with 10 listings, sub-area chips, a filter sidebar for purpose, location, type, price, bedrooms, bathrooms and area, sort and Save search, and listing cards with Featured, Verified and 3D Tour badges" width={1440} height={900} caption="Results for one city, with sub-areas, filters and badges on the cards." />
+
+**Grid**, **List** and **Map** switch the view. The map uses Leaflet and OpenStreetMap, with clustered price markers for up to 500 listings that have coordinates.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/results-map.webp" alt="Map view of properties for sale on the Odoo property portal with clustered markers over Pakistan on an OpenStreetMap map, beside the filter sidebar" width={1440} height={900} caption="The map view. Markers group when zoomed out." />
+
+Cards carry Featured, Verified, New Project, 3D Tour and Video badges, a heart for favourites and a Compare tick. Prices show short: lakh and crore for PKR, INR, NPR, BDT and LKR, and K, M and B for other currencies.
+
+### The property page
+
+`/properties/listing/<title>-<id>` shows the photo gallery with a lightbox, the price short and in full, badges, the reference and permit number, key facts with icons, the description, amenities, the floor plan, the video and the 3D tour, a map, similar listings and share buttons. Each public visit adds one to the listing's view count. The page carries schema.org listing data and share previews with the photo, title and price.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/listing.webp" alt="Property page for 10 Marla House, DHA Phase 6 with breadcrumbs, a large photo, Featured, reference and permit badges, price PKR 4.25 Crore, key facts for type, area, bedrooms, bathrooms, floors, parking, year built and purpose, and the agent card with Call and WhatsApp" width={1440} height={900} caption="A property page with its key facts and the agent card." />
+
+The agent card has **Call**, **WhatsApp** (a message prefilled with the listing name, reference and link) and an inquiry form. A sent form:
+
+- needs a name and an email or phone, and a valid email if one is given;
+- is refused after 5 messages from one IP address in 10 minutes, and silently dropped when the hidden spam field is filled;
+- links to the signed in user, or to an existing contact with the same email, or creates a new contact;
+- creates a Real Estate inquiry with source Website, the property, the type (buy, rent or lease) and the location, assigned to the listing's agent with a to-do for them and the agent following it;
+- keeps the visit's UTM campaign, source and medium.
+
+Project and agent pages use the same form. A visitor can also **report a listing**: already sold or rented, wrong price, wrong details or photos, fake or duplicate, agent did not respond, or something else. Five reports an hour per IP are accepted.
+
+**Brochure.** The Brochure button in the backend, and `/properties/listing/<id>/brochure.pdf` on the website, print a PDF with photos, price, key facts, description, amenities, the agent card and a QR code that opens the listing.
+
+### Favourites, compare and saved searches
+
+- **Favourites**: the heart works for everyone. Guests' favourites are kept in their browser session (up to 50); signed in users' are saved and listed under **My Account, Favourite properties**.
+- **Compare**: up to three listings side by side at `/properties/compare`.
+- **Save search**: on a results page, saves the current filters for a signed in user. Guests are sent to sign in.
+
+**My Account, Saved searches** lists them, with **Stop emails** or start again and delete. A scheduled job runs every 6 hours and emails each saved search, daily or weekly, the listings that went live since the last email, up to 12. Staff see all saved searches under **Website Portal, Saved Searches**.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/my-saved-searches.webp" alt="My Account saved searches page with Flats for rent in Clifton on weekly email and Houses for sale in DHA Defence, Lahore on daily email, with Stop emails and delete actions" width={1440} height={900} caption="A visitor's saved searches, each with its own email setting." />
+
+My Account also lists **Property inquiries** (every inquiry the visitor sent) and **My listings** (everything they posted, with its review status). The old `/real-estate` pages of the base module redirect permanently to the new URLs.
+
+### Agents, areas and tools
+
+- `/properties/agents` lists published agencies and public agents. Each agent page has their bio, live listings, call, WhatsApp and a contact form.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/agents.webp" alt="Property agents and agencies page on the Odoo portal with agency cards and agent cards with photos" width={1440} height={900} caption="The agents and agencies directory." />
+
+- `/properties/areas` lists the cities and areas that have a published guide or live listings. An area guide shows your text, then figures worked out from live listings only: listings by type, the average price per square foot (and per marla where the area uses marla) for sale and for rent, and a 12 month trend of the sale price per square foot. The trend only shows with at least 3 months and 6 listings behind it; otherwise the page says there is not enough data yet.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/area-guide.webp" alt="Area guide page Living in DHA Defence with tagline, Homes for sale and Homes for rent buttons, about the area, highlights, schools, getting around, the market today with 4 live listings and the average price per marla, and popular areas nearby" width={1440} height={900} caption="An area guide: your text on the left, live figures on the right." />
+
+- `/properties/tools/instalment-calculator` works out the monthly payment of a loan or payment plan. Under it, **Check what you can borrow** takes name, phone, email, employment, monthly income, price, down payment and years, and creates an inquiry tagged Finance, with a **Home Finance** tab holding those figures.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/calculator.webp" alt="Instalment calculator page with property price, down payment slider, yearly rate and years, the monthly instalment, loan amount, interest and total paid, and a Check what you can borrow form below" width={1440} height={900} caption="The instalment calculator and the finance pre-qualification form." />
+
+- `/properties/tools/area-converter` converts marla, kanal, square feet, square yards and square metres.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/area-converter.webp" alt="Area unit converter page converting between marla, kanal, square feet, square yards and square metres with a choice of 225 or 272.25 square feet per marla" width={1440} height={900} caption="The area converter." />
+
+**Website snippets.** In the website editor, four blocks can be dropped on any page: **Property Search**, **Featured Properties**, **Instalment Calculator** and **Area Converter**.
+
+## Post your property and moderation
+
+`/properties/post` shows guests a page with **Create an account** and **Sign in** (account creation follows your website's sign-up setting). A signed in user gets the form: purpose, type, title, location from the tree, price, size and unit, bedrooms, bathrooms, amenities, description, a video link and up to 12 photos of at most 8 MB each. A title, a price and a location are required.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/post.webp" alt="Post your property form on the Odoo portal with steps What are you offering, Where is it, and Price and size, and fields for purpose, property type, title, area or society, price, size, unit, bedrooms and bathrooms" width={1440} height={900} caption="The Post your property form for a signed in user." />
+
+The listing is created with the user's contact as owner, as **Pending Review** and not published. It is published straight away only when the user is in the real estate Agent group and **Auto-approve Staff Submissions** is on. The user lands on **My listings**.
+
+Staff work the queue under **Website Portal, Listing Moderation**, which opens on Pending Review:
+
+1. Open the listing, check photos, price and location, and fix what needs fixing.
+2. Press **Approve Listing**: it becomes Approved and Published, and the submitter gets a message that it is live.
+3. Or write a **Rejection Reason** and press **Reject**: it is refused without a reason. The submitter gets the reason.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/moderation.webp" alt="Listing Moderation list in Odoo filtered on Pending Review with two listings posted from the website, their location, price, submitter, date submitted and an Approve button on each row" width={1440} height={900} caption="The moderation queue. Approve works from the list too." />
+
+**Website Portal, Reported Listings** collects the visitors' reports with the reason, message, email and IP. Mark each **Resolved** or **Dismiss** it.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/reported.webp" alt="Reported Listings list in Odoo with two reports, reasons Already sold or rented and Wrong price, the visitor's message and email, and Resolved and Dismiss buttons" width={1440} height={900} caption="Reports from visitors, each with a reason." />
+
+## Feeds for Property Finder and Bayut
+
+Property Finder and Bayut / dubizzle pull an agency's listings from an XML file at a URL. **Website Portal, Portal Feeds** (managers) serves those files.
+
+1. Create a feed and pick the **Format**: Property Finder XML, Bayut / dubizzle XML, Generic XML or Generic JSON.
+2. Tick **Every Live Listing**, or leave it off and tick the feed on each listing's Portal tab.
+3. On **Contact Fallback**, give an agent email and phone for listings whose agent has none. The portals require one.
+4. Press **Preview** to see the first three listings as the portal will read them.
+5. Copy the URL under **Give this URL to the portal**. It has the form `/properties/feed/<id>/<token>.xml` (or `.json`).
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/feed-form.webp" alt="Portal feed form in Odoo for Property Finder with format Property Finder XML, listings in feed 3, the feed URL with a demo token, and the Preview tab showing the XML of the first listing" width={1440} height={900} caption="A Property Finder feed with its preview. The token in this shot is a demo value." />
+
+Only published, approved listings that are still on the market go out. The token is part of the URL: **New Token** replaces it and the old URL stops working at once. A wrong token answers 404. Each pull stamps **Last Generated** and **Listings Last Sent**.
+
+**Website Portal, Feed Mapping** holds the codes each portal expects for your property types, purposes, amenities and locations, with a commercial flag per type. Defaults for the standard types, purposes and common amenities are installed; add rows when a portal changes its codes.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/feed-mapping.webp" alt="Feed Mapping list in Odoo with rows for Property Finder and Bayut mapping property types, purposes and amenities to portal codes" width={1440} height={900} caption="Mapping your types and amenities to each portal's codes." />
+
+<Callout title="Feeds, not API calls">The module serves files that the portals fetch. It does not push listings to any portal API. The **Property Finder API** tab on the feed form stores a key and secret, but nothing in the module uses them yet.</Callout>
+
+## Campaign reporting
+
+Every inquiry from the website keeps its UTM campaign, source and medium, from the form or from the cookies Odoo sets when the visitor lands. A social medium (facebook, instagram, tiktok, linkedin) sets the inquiry source to Social. **Real Estate, Reports, Campaign Performance** shows website, portal and social inquiries by campaign and source against their status, as a pivot, a graph or a list.
+
+<Shot src="/odoo-guides/odoo-real-estate-property-portal/campaigns.webp" alt="Campaign Performance pivot in Odoo with website inquiries grouped by campaign DHA Phase 6 launch and sources Facebook Ads and Newsletter against status New, Assigned, In Progress, Won and Lost" width={1440} height={900} caption="Which campaigns bring inquiries, and how far they get." />
+
+## Who can do what
+
+| Menu under Website Portal | Who sees it |
+|---|---|
+| Listing Moderation, Reported Listings | Real estate Agent and up |
+| Locations, New Projects, Agencies | Receptionist and up |
+| Agent Profiles | HR officers |
+| Saved Searches, Portal Feeds, Feed Mapping, Portal Settings | Real estate Manager |
+
+## Before you go live
+
+1. Check every live listing has a location from the tree, not only city text, or it will not appear under its area.
+2. Give listings, projects and locations coordinates if you want them on the map.
+3. Set the marla size your market uses before you import listings.
+4. Turn on public profiles only for agents who answer their phone.
+5. Post a test listing as a normal user and walk it through moderation.
+6. Check an outgoing mail server is set up, or saved search emails and inquiry notices will not leave.
+
+The portal is the public face. For paid listing packages, featured ads, verified badges and agent reviews on top of it, see the [property marketplace chapter](/odoo-guides/odoo-real-estate-marketplace-listing-packages/). For the office side of listings, deals and leases, go back to the [real estate management guide](/odoo-guides/odoo-real-estate-management/). The [demo](https://property-demo.way4tech.com/properties) runs the portal with Pakistani demo listings in PKR, together with the marketplace and developer modules.

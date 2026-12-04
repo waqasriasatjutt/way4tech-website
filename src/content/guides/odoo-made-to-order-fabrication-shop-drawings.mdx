@@ -1,0 +1,179 @@
+---
+title: "Made-to-order fabrication in Odoo: shop drawings with approval, a costed job per quote line, BoM and MO on release"
+metaTitle: "Made-to-Order Fabrication and Shop Drawings"
+description: "Quote one-off sheet metal work in Odoo 20: cut list by size and grade, sheet weight and cost, drawing approval, then its own BoM and MO on release."
+targetQuery: "odoo sheet metal fabrication made to order"
+category: "Industry"
+summary: "How PLM and Fabrication runs a build-to-order workshop on Odoo 20: products with a cut list template, a costed fabrication job for each quotation line, shop drawings with revisions and customer approval, release to its own bill of materials and manufacturing order, the job sheet and job costing."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-shop-floor-control"
+seriesOrder: 5
+modules:
+  - name: "PLM and Fabrication"
+    technical: "wt_plm_fabrication"
+    note: "USD 150, version 20.0, Odoo 20 Community or Enterprise, needs PLM (wt_plm_eco), Sales and Manufacturing"
+  - name: "PLM, Engineering Change Orders"
+    technical: "wt_plm_eco"
+    note: "USD 149, the module this add-on needs"
+related: ["odoo-shop-floor-control", "odoo-engineering-change-order-bom", "odoo-work-order-quality-checks"]
+linkFrom: ["/products/wt-plm-fabrication/"]
+sources: []
+faqs:
+  - q: "Can Odoo price a one-off item from its size?"
+    a: "With PLM and Fabrication, yes. Mark the product Made to Order and give it a cut list written with the customer's length, width and height, such as L+80 by W+80. Each quotation line gets a fabrication job that works out the sheet weight of every part from size, thickness and the density of the grade, adds wastage, components, labour, overhead and markup, and writes the price back to the line."
+  - q: "Does every order of the same product share one bill of materials?"
+    a: "No. Releasing a job creates a bill of materials for that job alone, with the sheet by weight and the components, and a manufacturing order on it. Those one-off bills of materials are left out when Odoo looks for a bill of materials for any other order."
+  - q: "Can the workshop start before the customer approves the drawing?"
+    a: "Not with the default setting. Approved Drawing Before Release is on when the module is installed, so Release to Production refuses a job whose current drawing is not approved. Switch it off in the settings if your workshop does not work from customer drawings."
+  - q: "How is the actual cost of a job worked out?"
+    a: "From its manufacturing orders: the components and sheet consumed, at their product cost, plus the time on the work orders at each work centre's cost per hour. Until a manufacturing order is done, the margin uses the estimated cost."
+  - q: "Does it need Odoo Enterprise?"
+    a: "No. It needs Sales, Manufacturing and the Way4Tech PLM module, and runs on Odoo 20 Community as well as Enterprise."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+A workshop that builds to order rarely sells the same item twice. A stainless work table is 1800 by 700 for one kitchen and 1500 by 600 for the next, a sink unit follows the consultant's drawing, a canopy hood fits the wall it hangs on. Standard Odoo expects a catalogue product with one fixed bill of materials, so the estimator prices in a spreadsheet, the drawing goes back and forth by email, and the workshop builds from whatever revision it was last sent. This chapter of the [shop floor control series](/odoo-guides/odoo-shop-floor-control/) covers **PLM and Fabrication**, an add-on for Odoo 20 that puts the estimate, the drawing and the production order on one record per quoted item.
+
+It sits on top of the [engineering change order module](/odoo-guides/odoo-engineering-change-order-bom/) and adds a **Fabrication** menu to the Engineering app, with **Fabrication Jobs**, **Drawings** and **Job Costing**. The same jobs are also under Sales, Orders and under Manufacturing, Operations, so the estimator and the workshop each find them in their own app.
+
+## How the pieces fit
+
+1. A product is marked **Made to Order** and given a cut list template and the components every unit needs.
+2. A salesperson adds it to a quotation. **Estimate Fabrication** opens a **fabrication job** for the line and writes the worked out price back to the quotation.
+3. The drawing office attaches a **shop drawing**, sends it to the customer and records who approved it. A change means a new revision; the old one is kept.
+4. Confirming the order confirms the job. **Release to Production** creates a bill of materials for that job alone and a manufacturing order on it.
+5. When the manufacturing order is done, the job is done, and **Job Costing** compares what was estimated with what it really cost.
+
+## Setting it up
+
+### Materials
+
+**Engineering, Configuration, Materials** lists the sheet grades. Six ship with the module: Stainless Steel 304, 201 and 316, Mild Steel, Galvanised Iron and Aluminium, each with its **Density** in g/cm3 and a **Usual Thickness**. Every grade is backed by a **Sheet Product** counted in kilograms; leave it empty and one called "Sheet" plus the grade name is created for you. **Cost per kg** is that product's cost, so the sheet a job uses goes into its bill of materials and out of stock by weight, at the price your stock already uses.
+
+<Shot src="/odoo-guides/odoo-made-to-order-fabrication-shop-drawings/materials.webp" alt="Fabrication materials list in Odoo with the grades stainless steel 304, 201 and 316, mild steel, galvanised iron and aluminium, their density, usual thickness, sheet product and cost per kilogram" width={1440} height={900} caption="Sheet grades: density and cost per kilogram drive every weight and price." />
+
+### Costing defaults
+
+**Engineering, Configuration, Settings** (administrators) opens the **Fabrication** block of the Manufacturing settings, with the **Job Costing Defaults** that every new job starts with: the labour rate per workshop hour (zero until you set it), overhead (10 per cent), markup (30 per cent) and sheet wastage (10 per cent). A job can change its own figures. The same screen has **Approved Drawing Before Release**, switched on by default.
+
+<Shot src="/odoo-guides/odoo-made-to-order-fabrication-shop-drawings/settings.webp" alt="Odoo settings section for fabrication with the labour rate, overhead, markup and sheet wastage percentages and the option to require an approved drawing before a job is released" width={1440} height={900} caption="The defaults every new job starts from, and the drawing rule." />
+
+### A made-to-order product
+
+Open the product and its **Fabrication** tab. Tick **Made to Order (Fabrication)** and fill in:
+
+- **Default Grade**, **Default Thickness (mm)** and **Labour Hours per Unit**;
+- the **Usual Size (mm)**: Length (L), Width (W) and Height (H), used when a job starts;
+- the **Cut List Template**: one line per part, with a quantity, a length and a width written with the customer's sizes, an optional thickness and an optional grade. Empty thickness or grade means "use the job's";
+- **Components per Unit**: the bought-in items each unit needs, such as castors, taps, waste fittings, filters or lights.
+
+The sizes are small sums using L, W, H and T (thickness), numbers, the four operators and brackets: `L+80` by `W+80` for a top sheet with folded edges, `L-60` by `W-60` for an undershelf, `(W-60)/2` for half a panel. Anything else is refused when you save, so a template can never run code.
+
+<Shot src="/odoo-guides/odoo-made-to-order-fabrication-shop-drawings/product-tab.webp" alt="Fabrication tab on an Odoo product for a stainless work table with undershelf, marked made to order, with default grade and thickness, labour hours, usual length, width and height, and a cut list template of parts with size formulas such as L+80 by W+80, L-60 by W-60 and H-40" width={1440} height={900} caption="A work table: every job for it starts from this cut list." />
+
+## Estimating on the quotation
+
+Add the product to a quotation as usual. Two things appear:
+
+- a **wrench icon** on each made-to-order line, before the price, which opens that line's job (and creates it the first time);
+- an **Estimate Fabrication** button in the header, while the quotation is a draft or sent, which creates a job for every made-to-order line that has none and writes each job's price into its line.
+
+Once there are jobs, the quotation shows **Fabrication** and **Drawings** smart buttons.
+
+<Shot src="/odoo-guides/odoo-made-to-order-fabrication-shop-drawings/quotation.webp" alt="Odoo quotation for a cafe with three made-to-order lines, two work tables 1500 by 600, a double bowl sink unit and a wall canopy hood, each with the size and grade in its description and a wrench icon, an Estimate Fabrication button in the header and Fabrication and Drawings smart buttons" width={1440} height={900} caption="Each line carries the size and grade, and the wrench opens its job." />
+
+## The fabrication job
+
+A job (**FAB/** and the year) holds one made-to-order item. At the top: the product, quantity, customer, sales order, current drawing and estimator, and the **Size and Material** the customer asked for: length, width, height, grade and thickness. A job made from a quotation line takes the product's usual size, grade and labour hours; change them to this customer's size and press **Rebuild Cut List** to work the parts out again.
+
+### Cut list and components
+
+The **Cut List** tab has one line per part: quantity, length, width, thickness, grade, and the **Weight (kg)** and **Cost** it works out. The weight is quantity times length times width times thickness times the grade's density. The **Components** tab lists the bought-in items with quantity per unit and unit cost, taken from each product's cost. You can add, remove or change lines while the job is an estimate or confirmed.
+
+<Shot src="/odoo-guides/odoo-made-to-order-fabrication-shop-drawings/job-cut-list.webp" alt="Fabrication job in Odoo for a stainless work table 1500 by 600 by 900 millimetres in grade 304 at 1.2 millimetres, with the cut list tab showing top sheet, undershelf, aprons and legs with their quantity, length, width, thickness, grade, weight in kilograms and cost, and totals" width={1440} height={900} caption="The cut list: every part's weight and sheet cost from size, thickness and grade." />
+
+### Costing
+
+The **Costing** tab shows how the price is built:
+
+| Figure | How it is worked out |
+|---|---|
+| Net Sheet Weight | The cut list weights added up |
+| Sheet Weight with Wastage | Net weight plus the wastage per cent |
+| Sheet Cost | The cut list costs plus the wastage per cent |
+| Component Cost | Quantity times unit cost of each component |
+| Labour | Labour hours per unit times the labour rate |
+| Overhead | Overhead per cent of sheet, components and labour |
+| Cost per Unit | Sheet, components, labour and overhead |
+| Price per Unit | Cost per unit plus the markup per cent |
+| Estimated Cost | Cost per unit times the quantity |
+
+**Update Quote** writes the price per unit, the quantity and a description with the size and grade into the quotation line. When Odoo's Sale Margin app is installed, it also writes the cost per unit into the line's cost, so the quotation shows the real margin. Update Quote is refused once the order is confirmed: the price on a confirmed order does not change from the job.
+
+<Shot src="/odoo-guides/odoo-made-to-order-fabrication-shop-drawings/job-costing-tab.webp" alt="Costing tab of an Odoo fabrication job with inputs for wastage, labour hours, labour rate, overhead and markup, the estimate per unit from net and gross sheet weight to cost and price per unit, and job totals for estimated cost, sale value, actual material, labour and cost, and margin" width={1440} height={900} caption="Inputs on the left, the estimate per unit in the middle, the job totals beside them." />
+
+A job can also be made by hand from **Fabrication Jobs**, without a quotation, for an internal build. Such a job has its own **Confirm** button; a job tied to a quotation line is confirmed by confirming the order.
+
+## Shop drawings with revisions and approval
+
+**Drawings** holds one record per drawing at one revision: a **Drawing No.** (**DWG-** and a number), a title, the **Revision** letter, the **Drawing File**, notes, and the job, sales order, customer, product, bill of materials and change order it belongs to. Open drawings from the job's drawing smart button (it shows the current drawing's status, or "None yet") to have the job, order, customer and product filled in.
+
+The buttons follow the approval:
+
+- **Send for Approval** marks it sent and opens an email to the customer with the file attached, from the template "Drawing ... for your approval". A drawing without a file is refused.
+- **Mark Approved** records the approval. Fill in **Approved By** first (the customer or consultant who signed it off); the **Approval Date** is set to today.
+- **Reject** asks **What has to change**, marks it rejected and writes the reason in the chatter.
+- **New Revision** copies the drawing as the next letter (A to B, Z to AA), with no approval, and marks the old one **Superseded**. A superseded drawing cannot be sent, approved, rejected or changed back, so the record of what the customer approved stays as it was.
+- **Back to Draft** and **All Revisions**, which lists every revision of the same number.
+
+<Shot src="/odoo-guides/odoo-made-to-order-fabrication-shop-drawings/drawing.webp" alt="Shop drawing form in Odoo at revision B for a double bowl sink unit, status approved, with the drawing file, approved by and approval date, the fabrication job, sales order, customer and product it is used on, and buttons for new revision and all revisions" width={1440} height={900} caption="An approved revision: who signed it off, when, and what it is used on." />
+
+The list opens on **Current Revisions**. Other filters show **Waiting for Approval**, **Approved**, **Rejected** and **All Revisions**, and group by customer, status or drawing number.
+
+<Shot src="/odoo-guides/odoo-made-to-order-fabrication-shop-drawings/drawings-list.webp" alt="List of shop drawings in Odoo grouped by drawing number, showing revision A superseded and revision B approved for a sink unit, an approved work table drawing and one sent for approval, with title, customer, sales order, job, approved by and status" width={1440} height={900} caption="All revisions of a drawing stay on record; only the latest is live." />
+
+Drawings also show on the product, on a bill of materials and on an [engineering change order](/odoo-guides/odoo-engineering-change-order-bom/) as a **Drawings** smart button, so a design change can carry its drawing.
+
+## Release to production
+
+Confirming the sales order confirms each line's job, and creates one for a made-to-order line that had none. The job then shows **Release to Production**. Release checks that the job is confirmed, has a cut list or components, that every part has a grade, and, with the setting on, that its current drawing is approved. Then it:
+
+1. creates a **bill of materials** for this job: the sheet of each grade by weight, wastage included, and the components per unit. Its reference is the job number;
+2. creates a **manufacturing order** for the job's quantity on that bill of materials, with the sales order as its source;
+3. links the current drawing to the new bill of materials, moves the job to **In Production** and opens the manufacturing order.
+
+These one-off bills of materials are never chosen for another order of the same product: Odoo's search for a bill of materials leaves out any that belong to a job.
+
+<Callout title="Two jobs, two bills of materials">A second order for the same product size gets its own job and its own bill of materials at release. Nothing is shared, so a change made for one customer can never reach another customer's build.</Callout>
+
+The manufacturing order shows the **Fabrication Job**, the **Size** and the **Drawing**, with buttons to open the job and the approved drawing. When every manufacturing order of a job is done, the job moves to **Done**. Cancelling the sales order cancels jobs that are still estimates or confirmed, or in production with no manufacturing order started.
+
+<Shot src="/odoo-guides/odoo-made-to-order-fabrication-shop-drawings/manufacturing-order.webp" alt="Odoo manufacturing order for a made-to-order double bowl sink unit with the fabrication job, size and drawing shown on the form and Fabrication Job and Drawing buttons, and components of stainless sheet by weight plus a mixer tap, sink wastes and bullet feet" width={1440} height={900} caption="The workshop sees the job, the size and the drawing on the manufacturing order." />
+
+### The job sheet
+
+**Print Job Sheet** (once confirmed) prints the job for the workshop: item, quantity, size, customer, order, drawing and manufacturing order, the cut list with a **Done** column to tick, the components with a **Fitted** column, the notes, and lines for who cut, welded and checked it. It has no prices.
+
+<Shot src="/odoo-guides/odoo-made-to-order-fabrication-shop-drawings/job-sheet.webp" alt="Printed fabrication job sheet with the job number, item, quantity, size, customer, order and drawing reference, a cut list table with parts, sizes, grade, weight and a Done column, and a components table with a Fitted column, without any prices" width={1440} height={900} caption="The job sheet: what to cut and fit, with boxes to tick and no prices." />
+
+## Job costing
+
+Each job keeps an **Actual Material** cost (the sheet and components consumed by its manufacturing orders, at their product cost), an **Actual Labour** cost (work order time at each work centre's cost per hour), the **Sale Value** from its quotation line, the **Margin** and the **Margin (%)**. Until a manufacturing order is done, the margin is worked out against the estimated cost.
+
+**Job Costing** opens the jobs as a pivot and a graph, to compare estimates and actuals by customer, product or grade. The job list has filters for **Estimates**, **To Release**, **In Production**, **Done**, **Drawing Not Approved** and **Negative Margin**.
+
+<Shot src="/odoo-guides/odoo-made-to-order-fabrication-shop-drawings/job-costing.webp" alt="Job costing pivot in Odoo with fabrication jobs by customer, showing sale value, estimated cost, actual cost and margin for a hotel, a cafe and a restaurant" width={1440} height={900} caption="Job Costing: estimate against actual, here per customer." />
+
+## Who can do what
+
+Every internal user can read jobs, drawings and materials. Salespeople and Manufacturing users create and change jobs and drawings and reject drawings. Sales and Manufacturing managers can also delete them and maintain materials and templates. The settings page is for administrators. Jobs, drawings and materials follow the company of the user.
+
+## Questions before you start
+
+- **One drawing for a whole order?** A drawing can point at the sales order only, without a job, and shows under the order's Drawings button. The release check reads the drawing on the job, so give each job its drawing when the setting is on.
+- **Work orders and routing?** The job's bill of materials has components only. Add operations to it in Manufacturing if you plan by work centre; actual labour is read from the work orders' time.
+- **Odoo 19?** The add-on is listed for Odoo 19 as well. This chapter was written against version 20.0.1.0.0.
+
+The printable guide for this series, with this chapter as a part of its own, is in the download box on the [series page](/odoo-guides/odoo-shop-floor-control/).

@@ -1,0 +1,118 @@
+---
+title: "Interswitch in Odoo 20: Web Checkout for cards, Verve, bank transfer and USSD in naira, confirmed by requery"
+metaTitle: "Interswitch Payment Gateway for Odoo 20"
+description: "Take naira payments through Interswitch Web Checkout in Odoo 20: merchant code, pay item, webhook, requery before every confirmation, recorded refunds."
+targetQuery: "odoo interswitch integration"
+category: "Integration"
+region: "Nigeria"
+summary: "The Interswitch provider for Odoo 20 step by step: merchant code, pay items for NGN and USD, the signed webhook, how the requery confirms each payment, the 15 minute check and the manual refund flow."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-interswitch-payment-gateway"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-interswitch-payment-gateway.pdf"
+  pages: 8
+modules:
+  - name: "Interswitch Payment Provider"
+    technical: "wt_payment_interswitch"
+    version: "20.0"
+    note: "USD 69, runs on Odoo 20 Community, depends only on Odoo's payment module, NGN and USD"
+related: ["odoo-paymongo-payment-gateway", "odoo-vipps-mobilepay-payment", "odoo-pakistan-payment-gateways"]
+linkFrom: ["/modules/ecommerce/"]
+sources:
+  - label: "Interswitch Web Checkout documentation"
+    url: "https://docs.interswitchgroup.com/docs/web-checkout"
+faqs:
+  - q: "Which Interswitch product does the Odoo module use?"
+    a: "Interswitch Web Checkout, the redirect checkout of Quickteller Business. Odoo posts the order to the Interswitch payment page and the customer pays there by card, Verve, bank transfer or USSD."
+  - q: "How does Odoo know an Interswitch payment really went through?"
+    a: "It never trusts what the browser posts back. It calls the Interswitch transaction requery API and checks the response code and the amount in kobo before it confirms."
+  - q: "Can Odoo refund through Interswitch?"
+    a: "Not through the API. The Refund button creates a pending refund; you send it from Quickteller Business and press Mark Refund as Sent, and Odoo books the refund payment."
+  - q: "Does it take US dollars?"
+    a: "Yes, for accounts with a dollar pay item. Enter it as USD Pay Item ID and Odoo uses it for USD orders. Dollar support is not shown in the Web Checkout examples, so confirm it with Interswitch."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Nigerian buyers expect to pay with a Verve card, a bank transfer or a USSD code as well as Visa and Mastercard. Interswitch Web Checkout (Quickteller Business) offers all of them on one page, but Odoo 20 has no provider for it. Our **Interswitch Payment Provider** (`wt_payment_interswitch`, USD 69, Odoo 20 Community and Enterprise) adds it on Odoo's standard payment framework, so it works at website checkout, on portal invoices and quotations, and on payment links. The screenshots come from Ikoyi Home and Office Supplies, an invented shop in Lagos on an Odoo 20 test database, in test mode with Interswitch's public sandbox merchant.
+
+## Step 1: credentials
+
+Open **Invoicing (or Website), Configuration, Payment Providers, Interswitch, Configuration**.
+
+| Field | What it does |
+|---|---|
+| Merchant Code | From Quickteller Business |
+| Pay Item ID | The pay item payments are booked to |
+| USD Pay Item ID | Only if Interswitch gave you a separate pay item for dollars. Empty means the main one is used |
+| Webhook Secret | The secret of the webhook you create in Quickteller Business (Developer Tools) |
+| Webhook URL | Shown read-only with a copy button: `/payment/interswitch/webhook` on your domain |
+| Status Check After (minutes) | Default 10. How old a payment must be before the cron requeries it |
+| Expire Unpaid After (hours) | Default 24. Payments Interswitch has no record of are cancelled after it |
+
+With **Live** off, checkout and requery go to the Interswitch sandbox; with it on, to production.
+
+<Shot src="/odoo-guides/odoo-interswitch-payment-gateway/credentials.webp" alt="Interswitch provider Configuration tab in Odoo 20 in test mode with the public sandbox merchant code and pay item, an empty USD pay item, masked webhook secret, the webhook URL, a 10 minute status check and 24 hour expiry" width={1440} height={720} caption="Sandbox merchant code and pay item, the webhook and the timing options." />
+
+## Step 2: payment methods
+
+The module creates **Card** (with Verve, Visa and Mastercard brands), **Bank Transfer** and **USSD**. The method picked in Odoo is a label only: the customer chooses the channel on the Interswitch page. The provider is limited to Nigeria and to NGN and USD.
+
+<Shot src="/odoo-guides/odoo-interswitch-payment-gateway/checkout.webp" alt="Odoo 20 website checkout in naira with Interswitch Card selected showing a card icon for Verve and the Mastercard and Visa logos, plus Bank Transfer and USSD, each noting a redirect to the Interswitch payment page" width={1440} height={720} caption="Card, Bank Transfer and USSD at checkout." />
+
+## How a payment works
+
+1. Odoo posts the merchant code, pay item, the transaction reference, the amount in kobo (NGN 1,234.56 is 123456) and currency 566 (or 840 for dollars) to the Interswitch payment page. References such as INV/2026/00012 are turned into Interswitch-safe ones with a timestamp, so a test copy of your database never reuses a production reference.
+2. The customer pays on Interswitch.
+3. Interswitch posts back to a return URL carrying an Odoo access token; a posted reference that is not the transaction's is refused with 403.
+4. Odoo ignores the posted result and calls the Interswitch requery API, then checks the response code and the amount before confirming. Without an answer, the transaction is set to pending.
+
+<Shot src="/odoo-guides/odoo-interswitch-payment-gateway/confirmed.webp" alt="Confirmed Interswitch card payment transaction in Odoo 20 for 458,000 naira with the Interswitch payment reference as provider reference and smart buttons for invoice, refunds and operations" width={1440} height={640} caption="A payment confirmed by requery, with the Interswitch payment reference kept." />
+
+| Response code | Odoo state |
+|---|---|
+| 00, 10, 11, 16, 90000, 90010, 90011, 90016 | Confirmed (amount checked) |
+| 09, Z0, 90009, 10001, 10005, 900A0, E18, 90E18, Q1 to Q9 | Pending |
+| Z6 | Cancelled |
+| Z25, 20021 | Nothing recorded yet; cancelled by the cron at expiry |
+| Anything else | Error, with the Interswitch description |
+
+<Callout title="Only 00 is documented on the Web Checkout page">
+The other codes come from Interswitch's general response code list and the long-standing WebPAY codes. The requery is sent without an authentication header, as in Interswitch's documentation sample, and webhook amounts are read as kobo. These were not confirmed on a live merchant account, so run your first live payments with an eye on the transaction state.
+</Callout>
+
+## Webhook, scheduled check and status button
+
+- **Webhook** at `/payment/interswitch/webhook`: `X-Interswitch-Signature` must equal the HMAC-SHA512 of the body with your webhook secret, or Odoo answers 403. For TRANSACTION.COMPLETED and TRANSACTION.UPDATED the outcome is requeried; other events are acknowledged.
+- **Scheduled action** "Interswitch: Check Unconfirmed Payments", every 15 minutes: requeries draft and pending payments older than the Status Check delay and younger than 90 days, and cancels those Interswitch never received after the expiry.
+- **Check Interswitch Status** on a draft, pending, cancelled or errored transaction.
+
+A success after a cancel still confirms; a later cancel or failure never undoes a confirmed payment.
+
+<Shot src="/odoo-guides/odoo-interswitch-payment-gateway/transactions.webp" alt="Payment Transactions list in Odoo 20 with two Interswitch card payments, one confirmed and one pending, and a pending refund" width={1440} height={330} caption="Interswitch transactions: a confirmed payment, a pending one and a pending refund." />
+
+## Refunds
+
+Interswitch documents a refunds API but not how it authenticates or links to a Web Checkout payment, so the module uses a recorded flow:
+
+1. On the customer payment press **Refund** and enter the full or partial amount.
+2. Odoo creates a **Pending** refund with a message naming the Interswitch transaction.
+3. Send the refund from the Quickteller Business dashboard.
+4. Press **Mark Refund as Sent** on the refund transaction. Odoo confirms it and books the refund payment.
+
+<Shot src="/odoo-guides/odoo-interswitch-payment-gateway/refund-mark-sent.webp" alt="Pending Interswitch refund transaction in Odoo 20 for minus 21,000 naira with a Mark Refund as Sent button and a message to send it from the Quickteller Business dashboard" width={1440} height={640} caption="A refund waiting to be sent from Quickteller Business." />
+
+## Troubleshooting
+
+| What you see | Why, and what to do |
+|---|---|
+| Payment pending after the customer paid | The requery had no answer yet. Press Check Interswitch Status; the cron retries every 15 minutes |
+| Transaction in Error over the amount | Interswitch reports a different paid amount than the order. Check it in Quickteller Business before doing anything else |
+| Webhooks rejected with 403 | The Webhook Secret in Odoo does not match the webhook in Quickteller Business |
+| Interswitch missing at checkout | Order not in NGN or USD, customer outside Nigeria, or provider unpublished |
+
+## Where to go from here
+
+The full printable guide covers every field, the payment and refund flows, the URLs, the scheduled action and the troubleshooting table. If you want Interswitch set up and tested on your Odoo, [get in touch](/contact/).

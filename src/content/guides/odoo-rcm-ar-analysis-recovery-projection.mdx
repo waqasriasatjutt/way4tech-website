@@ -1,0 +1,106 @@
+---
+title: "Medical AR analysis in Odoo: import a practice's export, project recovery and hand over the deliverables"
+metaTitle: "Medical AR Analysis and Recovery in Odoo"
+description: "Import a practice's AR export into Odoo, get collection rates, days in AR and expected recovery, and hand over a workbook, offline page, PDF and portal."
+targetQuery: "medical billing ar analysis software"
+category: "Industry"
+summary: "How an RCM analyst uses US Medical Billing and RCM to read an AdvancedMD, Kareo, eClinicalWorks or athenaOne export, run an AR analysis with KPIs and a recovery projection, use the executive dashboard, and deliver a workbook, offline page, PDF and client portal page."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-medical-billing-rcm"
+seriesOrder: 4
+modules:
+  - name: "US Medical Billing and RCM"
+    technical: "wt_medical_billing"
+    version: "20.0"
+    note: "USD 1,499, Odoo 20 Community (20.0.2.0.1) and Odoo 19 Community (19.0.2.0.0)"
+related: ["odoo-medical-billing-rcm", "odoo-medical-coding-compliance-audit", "odoo-medical-denial-management-appeals"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Which practice management exports can it read?"
+    a: "Any CSV, tab or pipe delimited text or XLSX file, and best effort a PDF printed as plain columns. Starter column profiles ship for AdvancedMD, Kareo/Tebra, eClinicalWorks and athenaOne, plus a generic one. They are marked starter, verify: check the first file from each client against its own totals."
+  - q: "Are patient names stored from the export?"
+    a: "No. An import profile has no target for a patient name, date of birth or member id, so those columns are left behind. The preview shows only mapped columns and the validation report names problems by row and column without quoting a cell."
+  - q: "How is expected recovery worked out?"
+    a: "For each open line, accumulated allowed is the collection ratio times the open balance, and expected recovery is that times the recovery factor of the projection bucket the line's age falls in. The ratio is looked up by payer and procedure, then payer, then payer class, then overall."
+  - q: "What does the client see on the portal?"
+    a: "Only engagements switched to Visible on Client Portal: the title, dates, scope, the KPIs of the latest analysis and the delivered deliverables marked visible, at /my/engagements. Never a dataset, a line, a claim or a patient."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To analyse a practice's AR in Odoo, open **Medical Billing, Analysis, Import a Report**, upload the export from the practice's own system, press **Preview** and **Import**, check the totals and **Confirm** the dataset, then press **Analyse**. The analysis gives the collection rates, days in AR, AR over 90 and 120 days, denial rate and an expected recovery on the open balances, and exports a workbook, an offline web page and a PDF. This chapter of the [medical billing guide](/odoo-guides/odoo-medical-billing-rcm/) covers the analyst's side of the module.
+
+## Step 1: import the report
+
+**Analysis, Import a Report.** Choose the practice, the file, a title and the **snapshot date** (the day the report was pulled). Leave the profile empty and it is detected from the heading row, or pick one. For an XLSX, name the sheet if it is not the first. Tick **skip error rows** to import the good rows of a file with a few bad ones.
+
+**Preview** shows the first twenty rows as the dataset will hold them, a **Columns** tab with which heading went to which target, and a **Validation** tab listing errors and warnings by row and column. Only mapped columns are shown or kept: in the shot below the export carried a patient name column, and it is not there. **Import** creates the dataset; **Back** returns to the file.
+
+<Shot src="/odoo-guides/odoo-rcm-ar-analysis-recovery-projection/import-preview.webp" alt="Import a Report wizard preview showing twenty mapped rows with claim reference, date of service, provider, payer, procedure, charge, payments, adjustments, balance and status, detected profile and row counts, with no patient name column" width={1440} height={900} caption="Preview: what the dataset will hold. The patient name column was left behind." />
+
+The targets a column can map to are claim reference, patient account, date of service, posting date, provider and NPI, payer and payer class, procedure, modifiers, units, charge, payments, adjustments, balance, status, denial code and denial reason. **Configuration, Analysis, Import Profiles** holds the profiles. A mapping lists alternative headings separated by a pipe, or a column number for a file with no heading row, with a transform (flip the sign, drop the sign, upper case). A profile also sets delimiter, encoding, heading row, date format, whether payments come negative and whether to derive the balance. Copy a profile for a new client's layout. **Payer Class Rules** pick a payer class from keywords in the payer name (Medicare, Medicaid, Blue, Tricare and so on).
+
+## Step 2: confirm the dataset
+
+A new dataset is **Staged**. Check its totals and import log, then **Confirm**: nothing feeds an analysis or the dashboard until it is confirmed. **Import More** adds another file for the same practice and date, **Archive** retires it and **Back to Staged** reopens it. **Dataset Lines** lists every imported line with its AR bucket, projection bucket, accumulated allowed and expected recovery.
+
+<Shot src="/odoo-guides/odoo-rcm-ar-analysis-recovery-projection/dataset-form.webp" alt="Confirmed analysis dataset for a fictional practice showing the source profile, snapshot date, line count, charges, payments, adjustments and open balance, with Analyse, Dashboard and Lines buttons" width={1440} height={900} caption="A confirmed dataset, ready to analyse." />
+
+## Step 3: run the analysis
+
+**Analyse** on the dataset creates an AR analysis and runs it. You can also create one under **AR Analyses** in dataset mode or **live** mode, over the claims billed in the module. Running it:
+
+1. recomputes the practice's collection ratios from settled lines (payer and procedure, payer, payer class, overall), skipping any group with fewer lines than the minimum set on the analysis, and never overwriting a ratio entered by hand;
+2. projects every open line: accumulated allowed is ratio times open balance, expected recovery is that times the recovery factor of its projection bucket;
+3. computes the KPIs against their targets and the breakdowns by payer, payer class, provider, procedure, AR bucket, projection bucket, practice, month of service, denial code and status.
+
+The figures are frozen when it runs. A rerun is a new run, so a deliverable keeps saying what it said. **Analysis Breakdown** lists every breakdown row.
+
+<Shot src="/odoo-guides/odoo-rcm-ar-analysis-recovery-projection/analysis-form.webp" alt="AR analysis form showing open AR, accumulated allowed and expected recovery, with the KPIs tab listing gross and net collection rate, adjustment rate, days in AR, AR over 90 and 120 days, denial rate and first pass rate with values, targets and coloured status" width={1440} height={900} caption="An AR analysis: KPIs against targets, and the projection." />
+
+| KPI (shipped target) | How it is worked out |
+|---|---|
+| Gross Collection Rate (60%) | Payments / charges |
+| Adjustment Rate (40%, lower is better) | Adjustments / charges |
+| Net Collection Rate (95%) | (Payments + adjustments) / charges |
+| Days in AR (40) | Open AR / average daily charges |
+| AR Over 90 and 120 Days (20% and 12%) | Share of open AR over that age |
+| Denial Rate (5%) | Denied lines / all lines |
+| First Pass Resolution Rate (90%) | Lines paid with no denial code / decided lines |
+| Open AR, Expected Recovery, Expected Recovery of Open AR (35%) | The projection |
+
+**Configuration, Analysis** holds the three things that make the arithmetic yours: **KPI Definitions** (target, warning level, direction, shown on the dashboard, or your own expression over the measures), **Projection Buckets** (shipped 0 to 60 days 80%, 61 to 120 65%, 121 to 150 55%, 151 to 180 50%, over 180 40%) and **Collection Ratios**. The AR ageing ladder (0 to 30, 31 to 60, 61 to 90, 91 to 120, over 120) is fixed.
+
+## The executive dashboard
+
+**Analysis, Executive Dashboard** (also the **Dashboard** button on a practice, dataset or engagement). The filter bar switches between **Live claims** and an **Imported dataset**, one practice or all you may see, payer class, payer, provider and dates of service. KPI cards are coloured against their targets. The charts are open AR by bucket stacked by payer class, payer mix and payer class mix, top denial reasons, charges, payments and open balance by month of service, and the recovery waterfall, with a top 20 table you can sort. Clicking a bar or row opens the lines behind it. **Save as analysis** freezes the view as an AR analysis. It follows the light or dark theme and uses your brand from Settings.
+
+<Shot src="/odoo-guides/odoo-rcm-ar-analysis-recovery-projection/dashboard-dataset.webp" alt="Executive dashboard on an imported dataset showing KPI cards, open AR by ageing bucket stacked by payer class, payer mix and the recovery waterfall" width={1440} height={900} caption="The dashboard on an imported export: nothing was rekeyed." />
+
+## Step 4: the deliverables
+
+On a run analysis:
+
+- **Export Workbook**: an XLSX with the lines sheet (frozen headings, filters, subtotals), a summary whose rates are formulas over the lines, every breakdown on its own sheet and a method sheet.
+- **Export Offline Page**: one HTML file with styles and charts inline, no script, that opens from an email with no network and no login.
+- **Print PDF**: the AR Analysis report with your logo, colour and footer.
+
+Each export is attached to the analysis and recorded in the PHI access log against the lines it carried. None of them carries a patient identifier.
+
+<Shot src="/odoo-guides/odoo-rcm-ar-analysis-recovery-projection/analysis-pdf.webp" alt="AR analysis PDF report on a fictional billing company letterhead with headline figures, KPI table and open AR by payer" width={1440} height={900} caption="The printed AR analysis under your own brand." />
+
+## Engagements and the client portal
+
+**Analysis, Engagements** (supervisors) holds one record per piece of work: practice, client contact, type (AR audit and recovery projection, denial recovery, coding and compliance audit, outsourced billing, advisory, other), dates, manager and team, scope, objectives and outcome, and a fee visible to managers (fixed, hourly, percentage of recovery or monthly retainer). Buttons: **Start**, **Put On Hold**, **Complete**, **Cancel**, **Back to Draft**, **Import a Report**, **Dashboard**, and smart buttons for its datasets, analyses and audits.
+
+The **Deliverables** tab lists what you hand over, each with a kind, due date, file, state (planned, in progress, delivered, accepted by the client) and a **Visible on portal** tick. **Collect Generated Files** adds every workbook, page and report made on the linked analyses and audits.
+
+<Shot src="/odoo-guides/odoo-rcm-ar-analysis-recovery-projection/engagement-form.webp" alt="Engagement form for a fictional AR audit showing client, type, dates, team, portal access, headline figures from the latest analysis and the deliverables tab with workbook, PDF and offline page" width={1440} height={900} caption="An engagement: the job, its team and what was delivered." />
+
+Tick **Visible on Client Portal** and the practice's portal users see the engagement at **/my/engagements**: title, dates, scope, the dashboard KPIs of the latest analysis, and the deliverables marked visible once they are delivered or accepted, ready to download. **Preview Client View** shows it as they will. Nothing else in the module is reachable from the portal.
+
+<Shot src="/odoo-guides/odoo-rcm-ar-analysis-recovery-projection/portal-engagement.webp" alt="Client portal page for an engagement showing the title, dates, scope, headline figures and downloadable deliverables" width={1440} height={900} caption="What the client sees on the portal." />
+
+For coding accuracy on the same data, see [coding and compliance audits](/odoo-guides/odoo-medical-coding-compliance-audit/).

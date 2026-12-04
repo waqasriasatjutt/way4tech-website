@@ -1,91 +1,113 @@
 ---
-title: "Retail online ordering on Odoo 20: a shop that sells from each store's live stock into its POS"
-metaTitle: "Odoo Retail Online Ordering: User Guide"
-description: "Odoo 20 online ordering for shops: store picker, live stock per branch, variants, pickup or delivery, card or pay on collection, orders into the POS."
-targetQuery: "odoo pos online ordering click and collect"
-category: "Operations"
-summary: "How the Retail Website Ordering module puts a shop on your Odoo 20 website that sells one store's live stock, takes pickup or delivery orders and sends each order into that store's Point of Sale, with the order board staff work from."
-published: 2026-12-03
-updated: 2026-12-03
+title: "Retail online ordering on Odoo 20: a shop per branch with live stock, pickup or delivery, and orders into the POS"
+metaTitle: "Retail Online Ordering for Odoo 20 POS"
+description: "Sell online from each branch on Odoo 20: the POS catalogue with live stock per store, pickup or delivery checkout, and every order into that store's POS."
+targetQuery: "odoo retail online ordering pos stock"
+category: "Industry"
+summary: "How a shop with one or more branches takes orders on its own Odoo 20 website: branches with their registers and warehouses, the catalogue straight from Point of Sale with live stock per branch, checkout for pickup or delivery, and each order landing in that branch's register."
+published: 2026-12-04
+updated: 2026-12-04
 series: "odoo-retail-online-ordering"
 seriesOrder: 0
 pdf:
   url: "/downloads/guides/odoo-retail-online-ordering.pdf"
-  pages: 25
+  pages: 28
 modules:
   - name: "Retail Website Ordering"
     technical: "w4_retail_website"
     version: "20.0"
-    note: "USD 189, storefront, order board and the link into the POS"
-  - name: "Retail Stores (base)"
+    note: "USD 189, Odoo 20 Community or Enterprise, needs Website, Point of Sale and Inventory"
+  - name: "Retail Stores Base"
     technical: "w4_retail_base"
     version: "20.0"
-    note: "Free, stores with registers, warehouse, hours and online settings"
+    note: "Free, Odoo 20, the branch records; installed with Retail Website Ordering"
 demo:
   url: "https://retail-demo.way4tech.com/shop/order"
-  label: "Retail online ordering demo"
-related: ["odoo-pos-add-ons", "odoo-restaurant-management"]
-linkFrom: []
+  label: "Retail storefront demo (no login)"
+related: ["odoo-restaurant-online-ordering-website", "odoo-pos-add-ons", "odoo-stock-aging-report"]
+linkFrom: ["/suites/retail/", "/products/w4-retail-website/", "/products/w4-retail-base/"]
 sources: []
 faqs:
-  - q: "Does it use Odoo's eCommerce app?"
-    a: "No. The shop sells from the Point of Sale catalogue: products marked Available in POS, grouped by POS category, priced from the store register's pricelist. It needs Website, Point of Sale and Inventory on Odoo 20 Community."
-  - q: "Can it oversell the last item?"
-    a: "Stock is the store warehouse's free quantity, less what open online orders already hold. It is checked when an item goes into the basket and again when the order is placed; an item that sold out meanwhile is taken out with a message."
-  - q: "What happens when no register is open?"
-    a: "The order can still be accepted. It waits and is sent to the store's POS as soon as a session opens, or staff press Send to POS once one is open."
-  - q: "Does it charge delivery fees?"
-    a: "Not in version 20.0.1.2.0. Delivery is free on every order; the Free delivery over field is stored for the delivery fee feature that is not built yet. Opening hours also only drive the Open now badge and do not stop orders."
+  - q: "Do I need the Odoo eCommerce app?"
+    a: "No. The shop runs at /shop/order on the Odoo website and reads the Point of Sale catalogue directly. It needs Website, Point of Sale and Inventory, all part of Odoo 20 Community. Nothing has to be published to an eCommerce catalogue."
+  - q: "Which stock does the customer see?"
+    a: "The free quantity of the branch they picked: on hand minus reserved, in the stock location of that branch's warehouse and the locations under it, less the units already in open online orders. A branch with no warehouse sells without a stock limit."
+  - q: "Where does an online order end up?"
+    a: "On the Online orders board for that branch. Accepting it creates a draft order in the open POS session of the branch. Done takes the payment on that POS order and validates it, so the sale is booked by the register and the stock leaves the branch warehouse."
+  - q: "Can customers pay by card?"
+    a: "Yes, through any payment provider enabled and published in Odoo. With no provider the card choice does not show and customers pay at pickup or on delivery."
+  - q: "Does it charge delivery fees or offer time slots?"
+    a: "No. Delivery is offered with the address the customer types and shows as free. The store has a Free delivery over field, but this version stores it without applying any fee. There are no delivery zones or time slots."
+  - q: "Which Odoo version?"
+    a: "Odoo 20, Community or Enterprise. Retail Website Ordering is version 20.0.1.2.0 and Retail Stores Base 20.0.1.1.0."
 ---
 import Shot from '../../components/guides/Shot.astro';
 import Callout from '../../components/guides/Callout.astro';
 
-A shop that already sells through Odoo Point of Sale has the products, the prices and the stock per branch in Odoo. What it lacks is a way for a customer to order from home and collect, without a second e-commerce catalogue and a second stock figure. Retail Website Ordering (`w4_retail_website`) adds that on your own Odoo 20 website, on top of the free Retail Stores base (`w4_retail_base`).
+A customer who wants a hoodie in medium does not care what the company has in stock. They care whether the branch round the corner has one on the shelf. Most online shops bolted onto a store show one catalogue and one stock figure for the whole business, and the customer drives to the wrong branch. This guide covers two Odoo 20 modules that turn it round: the customer picks a branch first, and the products, the stock, the prices and the collection point all follow from that branch.
 
-The examples come from the demo: two invented shops, Downtown Store and Uptown Store, with groceries, drinks, apparel, electronics and home goods. The full step by step manual is the PDF linked on this page.
+## What standard Odoo does
 
-## What the customer sees
+Odoo 20 can already sell online with the eCommerce app, and sell in a shop with Point of Sale. The two are separate. eCommerce has its own published catalogue, its own categories and one warehouse per website. Point of Sale has the products marked Available in POS, its own categories and a warehouse per register. A business with three branches either runs eCommerce from one central stock, or keeps two catalogues in step by hand.
 
-The website's Shop menu opens a store picker when there is more than one store. Picking one pins the basket to that store, so every price and every stock figure is that store's. The first time, the shop asks whether the order is for pickup or delivery, showing only the options the store offers.
+| The job | eCommerce on its own | Retail Website Ordering |
+|---|---|---|
+| Where the catalogue comes from | Products published to the website | Products marked Available in POS, by POS category |
+| Stock shown | The website's warehouse | Free stock in the chosen branch's warehouse |
+| Price | The website pricelist | The pricelist of the branch's POS register |
+| Pickup or delivery | Delivery methods at checkout | Set per branch, asked before shopping |
+| Where the order goes | A sales order | A draft order in that branch's open POS session |
+| Apps needed | Website and eCommerce | Website, Point of Sale and Inventory |
 
-<Shot src="/odoo-guides/odoo-retail-online-ordering/storefront.webp" alt="Online shop of the demo's Downtown Store with an announcement bar, open now badge, pickup pill, category chips, search and a featured row of products with photos and Add buttons" width={1600} height={1000} caption="One store's catalogue: categories, search, a Featured row and live stock." />
+## The two modules
 
-Products come from the POS catalogue: anything Available in POS that can be sold and is a physical product, grouped under its first POS category. Tick Featured in the shop on a product to put it in the row at the top. A product with variants opens a picker with one required choice per attribute, such as size, and a quantity, priced as you choose.
+**Retail Stores Base** (free) gives every branch a record: its POS registers, its warehouse, address, timezone, opening hours and the switches that decide how it sells online. On its own it adds the **Retail Online** app with a Stores list. Customers see nothing from it alone.
 
-<Shot src="/odoo-guides/odoo-retail-online-ordering/product-options.webp" alt="Product window for a cotton tee on the demo with a required size choice, quantity two and an Add to basket button showing the line total" width={1600} height={1000} caption="Variants are required choices; the price and the stock are checked on the server." />
+**Retail Website Ordering** (USD 189) adds the shop at `/shop/order`, a **Shop** item in the website menu, the Online orders board and the customer's status page. Installing it installs the base, Website, Point of Sale and Inventory.
 
-## Checkout
+<Shot src="/odoo-guides/odoo-retail-storefront-checkout/catalogue.webp" alt="Retail storefront on the Odoo 20 website for the Downtown Store with an announcement bar, an Open now badge, the pickup choice, a store selector, category chips, a search box and a Featured row of products with photos and prices" width={1440} height={900} caption="The shop for one branch: its announcement, its hours badge, its stock and its prices." />
 
-Checkout asks how (pickup at the store's address, or delivery to an address), who (name and phone, email optional for the receipt, order notes) and how to pay: at pickup or on delivery, or by card when a payment provider is enabled in the website settings. The store's minimum order is enforced. Stock is checked once more as the order is placed.
+## How an order travels
 
-<Shot src="/odoo-guides/odoo-retail-online-ordering/checkout.webp" alt="Checkout page on the demo with pickup or delivery, name, phone, email, order notes, pay at pickup or by card, and the order summary with subtotal, tax and total" width={1600} height={1000} caption="One page: how, who, how to pay, and the total with tax." />
+1. The customer opens the shop and picks a branch. With more than one branch taking orders, the first visit asks which one.
+2. They choose pickup or delivery, browse by category, pick a size or colour and add to the basket. Every line is priced and checked against that branch's free stock on the server.
+3. At checkout they give a name and phone, an address for delivery, and pay at pickup, on delivery or by card.
+4. The order appears on **Retail Online, Online orders** as Received. Staff press **Accept** and it becomes a draft order in the branch's open POS session.
+5. Staff press **Ready for pickup** or **Out for delivery**, then **Done**. Done takes the payment on the POS order and validates it, so the stock leaves the branch warehouse.
+6. The customer follows every step on a status page that refreshes on its own, and gets a confirmation email with the link.
 
-The customer then gets a private status page that follows the order: Received, Accepted, Ready for pickup or Out for delivery, and Collected or Delivered.
+<Shot src="/odoo-guides/odoo-retail-online-orders-pos/board.webp" alt="Online orders board in Odoo with columns Received, Accepted and Ready, each order card showing the order number, total, customer, branch, item count, pickup or delivery and payment badges, and an Accept, Ready for pickup or Done button" width={1440} height={420} caption="The Online orders board: one button per step." />
 
-<Shot src="/odoo-guides/odoo-retail-online-ordering/order-status.webp" alt="Order status page on the demo showing a delivery order out for delivery, paid online, with the steps and the items" width={1600} height={1000} caption="The customer's status page for a delivery order." />
+<Callout title="Stock is never sold twice">
 
-## The order board
+Units in orders that are received, accepted or ready are taken off the free stock the shop shows, and so are units in finished orders whose POS order has not posted its stock move yet. The basket is checked again when the customer opens checkout and again when they place the order. If someone bought the last one in the meantime, the line is cut or removed and the customer is told why.
 
-Staff work from Retail Online, Online orders, which opens on the orders still to handle, one column per status. Filters pick new orders, pickup or delivery and orders paid online; group by store for a chain.
-
-<Shot src="/odoo-guides/odoo-retail-online-ordering/order-board.webp" alt="Back office board of online orders on the demo with columns Received, Accepted and Ready and a card per order" width={1600} height={1000} caption="Retail Online, Online orders." />
-
-Every order says what to do next. Accept turns it into a draft order in the store's open POS session, priced and taxed as the register would, with a note naming the online order, the customer and the delivery address. Ready for pickup or Out for delivery comes next. Done takes the payment on the POS order and validates it, so the stock leaves that store's warehouse. Paying the order at the register closes the online order as well.
-
-<Shot src="/odoo-guides/odoo-retail-online-ordering/order-received.webp" alt="Online order form on the demo in Received state with the What's next bar, Accept and Cancel order buttons, the customer, the store and the items with tax" width={1600} height={1000} caption="A received order and the button that sends it to the POS." />
-
-Cancel order works until the POS order is paid; after that the refund is done in the POS. A card order still waiting for its payment cannot be accepted, and a scheduled job marks card orders paid once the provider confirms, even if the customer never returns to the site.
-
-## Stores
-
-Each store links its POS registers and its warehouse, and carries its online settings: takes website orders, offer pickup, offer delivery, minimum order, a storefront tagline and an announcement bar, plus opening hours, timezone and address.
-
-<Shot src="/odoo-guides/odoo-retail-online-ordering/store-settings.webp" alt="Store form for Downtown Store on the demo with its register, warehouse, phone, timezone and online ordering settings" width={1600} height={1000} caption="Retail Online, Configuration, Stores." />
-
-<Callout title="What it does not do yet">
-Version 20.0.1.2.0 charges no delivery fee: the Free delivery over field is stored but not applied. Opening hours drive the Open now badge only, so orders are taken while a store is closed. There are no collection slots, no delivery zones, no customer accounts and no order inbox on the POS screen itself.
 </Callout>
 
-## Where to go from here
+## Built for the phone
 
-The [POS and retail add-ons guide](/odoo-guides/odoo-pos-add-ons/) covers printers, delivery drivers and the price checker for the same tills. Restaurants use the separate [restaurant suite](/odoo-guides/odoo-restaurant-management/), whose ordering website works the same way for food. If you want the shop set up on your own stores and catalogue, [get in touch](/contact/).
+The storefront is single column on a phone, with a full screen store picker, a product sheet with large choices, a basket bar that stays at the bottom and a checkout that fits one thumb.
+
+<Shot src="/odoo-guides/odoo-retail-storefront-checkout/catalogue-phone.webp" alt="Retail storefront on a phone with the branch name, Open now badge, pickup choice, category chips, search and product cards with photos and Add buttons" width={585} height={1266} caption="The same shop on a phone." />
+
+## The chapters
+
+1. [Setting up stores and branches](/odoo-guides/odoo-retail-store-branch-setup/): registers, warehouses, opening hours, online settings and who may change them.
+2. [The catalogue and stock from Point of Sale](/odoo-guides/odoo-pos-products-online-shop-stock/): which products show, categories, featured products, variants, prices and live stock per branch.
+3. [The customer storefront and checkout](/odoo-guides/odoo-retail-storefront-checkout/): store picker, basket, checkout, card payment, confirmation, email and the status page.
+4. [Online orders into the POS](/odoo-guides/odoo-retail-online-orders-pos/): the board, accepting into a POS session, finishing, cancelling, and following orders and takings by branch.
+5. [Click and collect and delivery](/odoo-guides/odoo-retail-click-and-collect-delivery/): how pickup and delivery are offered per branch, what the customer and the staff see for each, and what this version does not do.
+
+## What it does not do
+
+<Callout title="Limits of version 20.0.1.2.0">
+
+There are no delivery fees, zones or time slots: delivery shows as free and the address is free text. The Free delivery over field and the latitude and longitude on a branch are stored but not used anywhere yet. Opening hours drive the Open and Closed badge only; a closed branch still takes orders, and the checkout tells the customer it will be prepared when the branch opens. There is no separate report: orders and totals are followed from the Online orders list and from Point of Sale.
+
+</Callout>
+
+## Try it on the demo
+
+The demo at [retail-demo.way4tech.com/shop/order](https://retail-demo.way4tech.com/shop/order) has two branches, Downtown Store and Uptown Store, open to anyone with no login. Pick a branch, add a size of the Pullover Hoodie and switch branch to see the stock change, then place a pickup order and keep the status page open.
+
+The full printable guide (PDF, linked at the top of this page) walks every screen and setting in order, with a checklist for going live. If you want your branches, registers and catalogue set up and a payment provider connected, [get in touch](/contact/).

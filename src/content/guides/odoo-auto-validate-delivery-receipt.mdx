@@ -1,0 +1,90 @@
+---
+title: "Auto validate the delivery on sale confirm and the receipt on purchase confirm in Odoo 20"
+metaTitle: "Auto Validate Delivery and Receipt in Odoo"
+description: "Two free Odoo 20 modules that validate the delivery when a sale order is confirmed and the receipt when a purchase order is confirmed. What they skip."
+targetQuery: "odoo auto validate delivery on sale order confirm"
+category: "Operations"
+summary: "What happens to stock when Auto Validate Delivery and Auto Validate Receipt are installed, which transfers they validate and which they leave open, and when one step stock is the right choice."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-free-modules-sales-inventory-automation"
+seriesOrder: 2
+modules:
+  - name: "Auto Validate Delivery on Sale Order Confirm"
+    technical: "wt_auto_delivery"
+    version: "20.0"
+    note: "Free (LGPL-3), Odoo 20 Community, needs Sales and Inventory"
+  - name: "Auto Validate Receipt on Purchase Order Confirm"
+    technical: "wt_auto_receipt"
+    version: "20.0"
+    note: "Free (LGPL-3), Odoo 20 Community, needs Purchase and Inventory"
+related: ["odoo-free-modules-sales-inventory-automation", "odoo-auto-confirm-cancel-expired-quotations"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Can Odoo validate the delivery automatically when I confirm a sale order?"
+    a: "Not in standard Odoo. With Auto Validate Delivery installed, confirming a sale order sets every delivery line to the ordered quantity and validates the transfer in the same click."
+  - q: "What if a delivery cannot be validated?"
+    a: "The sale order is confirmed anyway and the delivery is left open, exactly as standard Odoo leaves it. The reason is written to the server log, not shown on screen, so check the order's delivery button after confirming."
+  - q: "Is there a setting to switch it off for some orders?"
+    a: "No. There is no setting, no exception list and no per warehouse switch. Installed means on for every sale order (or every purchase order for the receipt module). Uninstall it to stop it."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+In a shop, a trade counter or a small business that ships the same day, the delivery in Odoo is a formality: the goods leave when the order is confirmed, and validating the delivery is one more click on every order. The same is true of receipts for a business that books stock in as soon as it buys. Two of our [free Odoo 20 modules](/odoo-guides/odoo-free-modules-sales-inventory-automation/) do that click for you.
+
+| Module | Technical name | When it acts | Needs |
+|---|---|---|---|
+| Auto Validate Delivery on Sale Order Confirm | `wt_auto_delivery` | When a sale order is confirmed | Sales and Inventory |
+| Auto Validate Receipt on Purchase Order Confirm | `wt_auto_receipt` | When a purchase order is confirmed | Purchase and Inventory |
+
+Both are free under LGPL-3 and have no settings: installed means on, for every order.
+
+## What happens on confirm
+
+With **Auto Validate Delivery** installed, clicking **Confirm** on a quotation does what standard Odoo does (the order becomes a Sales Order and its delivery is created) and then, in the same click, goes through every delivery transfer of that order that is not already done or cancelled:
+
+1. Every line of the transfer is set to the full ordered quantity and marked as picked.
+2. The transfer is validated, with no backorder question and no SMS to the customer.
+
+The result is a sale order whose **Delivery** button shows a transfer in **Done** state, stock already taken out and the **Delivered** quantity on the order lines filled in, so the order is ready to invoice on delivered quantities.
+
+<Shot src="/odoo-guides/odoo-auto-validate-delivery-receipt/ad-so.webp" alt="Confirmed sale order with the Delivery smart button showing one transfer, and order lines whose Delivered column equals the ordered quantity" width={1440} height={900} caption="Straight after Confirm: delivered quantities filled in, ready to invoice." />
+
+<Shot src="/odoo-guides/odoo-auto-validate-delivery-receipt/ad-picking.webp" alt="Delivery transfer in Done state with each product's quantity equal to the demand and the effective date set to the confirmation time" width={1440} height={900} caption="The delivery transfer, validated in the same click." />
+
+**Auto Validate Receipt** does the same on purchase orders: **Confirm Order** creates the receipt and validates it at once, the received quantities on the purchase order lines are filled in, and the order is ready for the vendor bill.
+
+<Shot src="/odoo-guides/odoo-auto-validate-delivery-receipt/ar-po.webp" alt="Confirmed purchase order with a Receipt smart button and order lines showing the Received quantity equal to the ordered quantity" width={1440} height={900} caption="A purchase order straight after Confirm Order: received in full." />
+
+## When a transfer is left open
+
+If a transfer cannot be validated, the module does not stop the confirmation. The order is confirmed as normal and the transfer stays open for someone to finish by hand, exactly as in standard Odoo. The reason goes into the server log, not onto the screen, so the person confirming sees no message. Check the order's Delivery or Receipt button if you are not sure.
+
+Two cases matter most:
+
+- **Lot and serial numbers.** A product tracked by lot or serial number needs its numbers on the transfer, and the module cannot choose them. The delivery or receipt is left open in **Ready** state for someone to enter the numbers and validate. In our test a sale and a purchase of a lot tracked paint were both confirmed and both transfers stayed Ready.
+- **Not enough stock.** The module does not check availability. It sets the quantity to the full order and validates anyway, so a delivery goes through even when the goods are not on the shelf, and the on hand quantity goes below zero. In our test, selling two of a product with none in stock delivered both and left the stock at minus two.
+
+<Callout title="Negative stock">
+If you sell what you do not have, the delivery is still marked done and your stock goes negative. Standard Odoo would leave the delivery waiting instead. Use this module only where the goods really leave when the order is confirmed, and check negative stock in Inventory, Reporting, Stock.
+</Callout>
+
+## Multi step routes
+
+The modules are built for one step delivery and one step receipt, Odoo's default. With more steps they validate only the first one:
+
+- **Pick then ship (two or three step delivery).** The pick is validated and the delivery order is left **Ready**. The sale order shows nothing delivered until someone validates the delivery order. In our test with pick and ship, WH/PICK was done and WH/OUT was waiting at Ready.
+- **Receive then store (two or three step receipt).** The receipt into the Input location is validated and the purchase order shows the goods as received, but the move from Input into stock is left for the warehouse to do.
+
+That can be useful (the first step is done for you) but it is not what the module names promise. If you want the whole flow done on confirm, use one step routes: Inventory, Configuration, Warehouses, open the warehouse and set **Outgoing Shipments** and **Incoming Shipments** to one step.
+
+## Things to know before installing
+
+- **There is no switch.** No setting, no per customer or per warehouse choice. Every sale order (or purchase order) confirmed by anyone, from any screen, including orders confirmed by an online payment or by the [auto confirm job](/odoo-guides/odoo-auto-confirm-cancel-expired-quotations/), is validated. If only part of your business ships on confirmation, this module is not the right tool.
+- **No partial shipments.** The full ordered quantity is always shipped or received in one go. If customers often take half now and half later, this module is not for you.
+- **Later changes behave as standard.** Adding a line to a confirmed order or raising a quantity creates a new delivery move in the normal way; that new move is not validated automatically, because the module acts only at the moment of Confirm.
+- **Uninstalling** stops it from the next confirmation. Transfers it already validated stay done.
+
+Back to [all ten free modules](/odoo-guides/odoo-free-modules-sales-inventory-automation/).

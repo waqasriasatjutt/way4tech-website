@@ -1,0 +1,95 @@
+---
+title: "Safepay in Odoo 20: Visa and Mastercard payments in PKR and USD, signed webhooks and refunds"
+metaTitle: "Safepay Payment Gateway for Odoo 20"
+description: "Set up Safepay in Odoo 20: API key, secret key and webhook secret, hosted card checkout in PKR or USD, pending payment checks and full or partial refunds."
+targetQuery: "odoo safepay integration"
+category: "Integration"
+region: "Pakistan"
+summary: "The Safepay provider for Odoo 20 step by step: keys, the webhook, the card processor, how the API confirms each payment, the 15 minute check and refunds through the Safepay API."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-pakistan-payment-gateways"
+seriesOrder: 3
+modules:
+  - name: "Safepay Payment Provider"
+    technical: "wt_payment_safepay"
+    version: "20.0"
+    note: "USD 59, runs on Odoo 20 Community, depends only on Odoo's payment module"
+related: ["odoo-pakistan-payment-gateways", "odoo-payfast-pakistan-payment-gateway", "odoo-jazzcash-payment-gateway"]
+linkFrom: []
+sources:
+  - label: "Safepay developer documentation"
+    url: "https://safepay-docs.netlify.app/"
+faqs:
+  - q: "Where do I find the Safepay keys for Odoo?"
+    a: "API Key and Secret Key are under Developers, API in the Safepay dashboard. The Webhook Secret is under Developers, Endpoints, View shared secret."
+  - q: "Which currencies does the Safepay module accept?"
+    a: "Pakistani rupees and US dollars. Other currencies are filtered out."
+  - q: "Does Safepay refund from Odoo?"
+    a: "Yes. The standard Refund button sends a full or partial refund to the Safepay refund API. Refunds made in the Safepay dashboard are not copied back into Odoo."
+  - q: "Can customers save their card with Safepay in Odoo?"
+    a: "No. The module offers no saved cards and no manual capture."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+This chapter of the [Pakistan payment gateways guide](/odoo-guides/odoo-pakistan-payment-gateways/) covers the **Safepay Payment Provider** (`wt_payment_safepay`, USD 59, Odoo 20). Safepay is a Pakistani card gateway: the customer pays by Visa or Mastercard on the Safepay hosted page, and card details never reach Odoo. It is the one gateway in this series that also takes US dollars. The screenshots are from the invented Lahore Home Store, in test mode with dummy keys.
+
+## Step 1: keys and webhook
+
+Open **Configuration, Payment Providers, Safepay, Configuration**.
+
+| Field | Where it comes from |
+|---|---|
+| API Key (`sec_...`) | Safepay dashboard, Developers, API |
+| Secret Key | Same page. Visible to Settings administrators only |
+| Webhook Secret | Developers, Endpoints, View shared secret |
+| Webhook URL | Shown on the form with a copy button: `/payment/safepay/webhook` on your domain. Paste it into Safepay Endpoints |
+| Processor | Shown in developer mode only. Cybersource (default) or Mastercard Gateway (MPGS). Keep Cybersource unless Safepay tells you otherwise |
+| Expire Unpaid After (hours) | Default 24. Unpaid sessions older than this are cancelled |
+
+With **Live** unticked the provider talks to `sandbox.api.getsafepay.com`; ticked, to `api.getsafepay.com` with checkout on `getsafepay.com`.
+
+<Shot src="/odoo-guides/odoo-safepay-payment-gateway/credentials.webp" alt="Safepay provider Configuration tab in Odoo 20 in test mode with a dummy API key, masked secret key and webhook secret, the webhook URL with a copy button and 24 hours for expiring unpaid sessions" width={1440} height={639} caption="Dummy keys, the webhook URL to copy and the expiry time." />
+
+## Step 2: the card method
+
+The module creates one **Card** method with the Visa and Mastercard brands, on after install. Publish the provider and it shows at checkout, on portal invoices and orders, and on payment links.
+
+<Shot src="/odoo-guides/odoo-safepay-payment-gateway/checkout.webp" alt="Odoo 20 website checkout with the Safepay Card method selected, Mastercard and Visa logos and a note that the customer is redirected to the Safepay secure checkout" width={1440} height={574} caption="Safepay at checkout: one Card method, paid on the Safepay page." />
+
+## How a payment is confirmed
+
+1. Odoo creates a Safepay payment session on the server with the amount in minor units (Rs 1,111.11 is sent as 111111) and keeps the tracker as the provider reference.
+2. Odoo asks Safepay for a checkout token and sends the browser to the Safepay hosted page.
+3. The customer comes back to a return or cancel URL that carries an Odoo access token, so it cannot be pointed at another transaction.
+4. Odoo never reads the result from the URL. It asks the Safepay API for the tracker's state, then checks the amount and currency before confirming.
+
+Safepay states map as follows: started, enrolled and authorised are pending; ended (and refunded) is done; cancelled, expired, voided and reversed cancel; disputed or unknown is an error. A success that arrives after a cancel still confirms, because the customer was charged.
+
+## Webhooks and the pending check
+
+- **Webhooks** arrive at `/payment/safepay/webhook`. The `X-SFPY-SIGNATURE` header is checked with the webhook secret (HMAC-SHA512); a wrong or missing signature gets 403. For `payment.succeeded` and `payment.failed` the state is confirmed with the API, and a replayed event that changes nothing is not recorded again. `payment.refunded` events are acknowledged and ignored.
+- **Scheduled action** "Safepay: Check Pending Payments", every 15 minutes: checks draft and pending payments older than 2 minutes and cancels those still unpaid after the expiry hours.
+- **Check Safepay Status** on a draft or pending transaction does the same for one payment.
+
+## Refunds
+
+On the customer payment, press **Refund** and enter the full or partial amount. Odoo sends it to the Safepay refund API and records the refund as its own transaction and payment.
+
+<Shot src="/odoo-guides/odoo-safepay-payment-gateway/refund.webp" alt="Reconciled customer payment paid by Safepay in Odoo 20 with the Refund dialog showing payment amount, maximum refund allowed and refund amount in rupees" width={1440} height={634} caption="A Safepay refund from the customer payment." />
+
+<Callout title="Points to confirm in the Safepay sandbox">
+The module follows Safepay's own SDKs, which disagree in places. Not yet confirmed with sandbox credentials: the exact string Safepay signs for webhooks (the module accepts the three forms the SDKs use), the refund request and answer shape, and the path to the amount in the reporter answer. Run one payment and one refund in the sandbox before going live.
+</Callout>
+
+## Troubleshooting
+
+| What you see | Why, and what to do |
+|---|---|
+| Webhooks rejected with 403 | The Webhook Secret in Odoo does not match the endpoint's shared secret in Safepay |
+| Payment pending after a successful card payment | The API could not be reached on return. Press Check Safepay Status; the cron also catches it |
+| Safepay missing at checkout | The order is in a currency other than PKR or USD, or the provider is unpublished |
+| Refund made in the Safepay dashboard not in Odoo | Expected: dashboard refunds are not mirrored. Refund from Odoo instead |
+
+The full printable guide in the [Pakistan payment gateways hub](/odoo-guides/odoo-pakistan-payment-gateways/) covers all four gateways.

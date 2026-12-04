@@ -1,0 +1,132 @@
+---
+title: "Caller ID and call logging in Odoo: see who is calling and log every call, missed ones included"
+metaTitle: "Caller ID and Call Logging for Odoo 20"
+description: "Show the Odoo contact when the phone rings and log every call, missed ones with a call back task. Asterisk, FreePBX, MicroSIP, Zoiper and modems."
+targetQuery: "odoo caller id"
+category: "Integration"
+summary: "How WT Caller ID puts the Odoo contact on screen when the phone rings, logs every call against the contact, and turns missed calls into call back activities, with a free Windows agent for PBX, softphone or landline."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-caller-id-call-logging"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-caller-id-call-logging.pdf"
+  pages: 20
+modules:
+  - name: "WT Caller ID & Call Logger"
+    technical: "wt_caller_id"
+    version: "20.0"
+    note: "USD 99, Odoo 20 (also on 19), Community or Enterprise, needs Contacts; the Windows agent is a free download"
+related: ["odoo-sales-crm-dashboard", "odoo-asterisk-freepbx-caller-id-setup", "odoo-missed-call-follow-up"]
+linkFrom: ["/callerid/"]
+sources: []
+faqs:
+  - q: "Does caller ID in Odoo need Odoo Enterprise or a VoIP provider?"
+    a: "No. Odoo's own phone app is part of Enterprise and needs a supported VoIP provider. WT Caller ID runs on Community or Enterprise and works with the phones you already have: an Asterisk based PBX, the MicroSIP or Zoiper softphone, or a landline through a USB caller ID modem."
+  - q: "Can it place calls from Odoo?"
+    a: "No. It recognises and logs calls; it does not dial. Outgoing calls made on the PBX or a softphone are logged when the phone system reports them, but there is no click to call button in Odoo."
+  - q: "Does it match a number typed in a different format?"
+    a: "Yes. Each contact's phone number is stored in a comparable form, so 020 7946 0200, +44 20 7946 0200 and 0044 20 7946 0200 find the same contact. If nothing matches exactly, the last nine digits are tried. Local numbers are read for the country set in the Caller ID settings."
+  - q: "What happens to a missed call?"
+    a: "It is logged as missed and gets a Call back activity for the user on that extension, or for the person set to receive missed calls. The activity closes by itself when a later call with the same number is answered, or when someone presses Mark as called back."
+  - q: "Do the calls stop being logged when the internet goes down?"
+    a: "No. The agent keeps calls it could not send in a queue on the PC and sends them when Odoo answers again. The card still shows the number, without the contact."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+import WhenLive from '../../components/guides/WhenLive.astro';
+
+The phone rings, someone answers, and the first minute goes on "who is this?" and a hand search in Odoo. When the call ends, nothing about it is written down, and a missed call is a sticky note if it is anything at all. Odoo's own phone app would fix part of that, but it comes with Enterprise and a supported VoIP provider, and most offices have an Asterisk box, a softphone or a plain landline. This guide covers **WT Caller ID & Call Logger** on Odoo 20: a small Windows agent on each phone-answering PC, and an Odoo module that matches the number, logs the call and chases the missed ones. The screenshots come from a test database with an invented London office, Harbourline Supplies Ltd, and numbers from the ranges set aside for drama and testing.
+
+## What the two parts do
+
+| Part | Where it runs | What it does |
+|---|---|---|
+| WT Caller ID agent | Each Windows PC that answers the phone, in the tray | Listens to the phone system, shows a caller card when the phone rings, sends the call events to Odoo |
+| WT Caller ID & Call Logger (`wt_caller_id`) | Your Odoo | Matches the number to a contact, logs the call, schedules call backs, dashboard, setup checklist |
+
+The agent is free and comes from the [WT Caller ID download page](/callerid/). It installs per user with no administrator rights, starts at login and opens no network port. It reaches Odoo over HTTPS with a token made when the PC is connected; Odoo keeps only a hash of that token.
+
+| Module | Technical name | Price | Needs |
+|---|---|---|---|
+| WT Caller ID & Call Logger | `wt_caller_id` | USD 99 | Odoo 20 (or 19), Community or Enterprise, with Contacts |
+
+## Where the calls come from
+
+The agent can listen to any mix of these on the same PC:
+
+- **A PBX with AMI**: Asterisk, FreePBX, Issabel, Grandstream UCM or Yeastar. The address and AMI user are set once in Odoo and every connected PC uses them.
+- **MicroSIP**: one click in the agent hooks MicroSIP's call events.
+- **Zoiper 5**: three event rules in Zoiper that open links the agent gives you (event rules may need a paid Zoiper edition).
+- **A USB caller ID modem** on an analogue landline.
+- **The simulator**: a fake incoming call from the tray, to test everything without a phone.
+
+The [phone system setup chapter](/odoo-guides/odoo-asterisk-freepbx-caller-id-setup/) walks each one, with the AMI user, the extension mapping and the fixes for the usual errors.
+
+<Shot src="/windows-apps/callerid/agent-settings.webp" alt="WT Caller ID agent settings on Windows, Phone system tab, with the PBX taken from Odoo and connected, a Connect MicroSIP button, the three Zoiper event rule links and a caller ID modem port selector" width={622} height={696} caption="The agent's Phone system tab: PBX from Odoo, MicroSIP, Zoiper links and the modem." />
+
+## Connecting a PC: the four-step checklist
+
+**Caller ID, Setup** is a checklist every user sees, and each step ticks itself:
+
+1. **Install the agent on this PC.** The page links to the download.
+2. **Connect this PC.** The button makes a six-digit code valid for 15 minutes and a link that opens the agent. The agent asks to confirm the Odoo address and the PC is tied to your user. If the link does not open, type the address and the code in the agent (tray icon, Connect to Odoo).
+3. **Phone found.** Ticks once the agent reports a PBX connected, a softphone hooked or a modem listening. It also shows your extensions, or says you see every incoming call when you have none.
+4. **First call received.** Ring the office, or right-click the tray icon and choose Simulate a call.
+
+<Shot src="/odoo-guides/odoo-caller-id-call-logging/setup-checklist.webp" alt="Caller ID setup checklist in Odoo with four steps: install the agent, connect this PC with a six-digit pairing code and an invite link, phone found, first call received" width={1440} height={900} caption="Caller ID, Setup: the pairing code, valid for 15 minutes, and the link that opens the agent." />
+
+## The caller card
+
+When the phone rings, the card shows the contact name, company and city, the number, the contact's tags, and counts that depend on which apps you have: open quotations and orders, unpaid invoices, open tasks, open tickets, open leads, and the balance due. Under that are the last five calls with that contact. Each count is worked out with the rights of the user at that PC, so someone who cannot see invoices does not get an invoice count.
+
+The buttons open Odoo in the browser, logged in as you: **Open in Odoo**, **Create contact** for an unknown number, **New lead**, **New sale order**, **New task** and **New ticket** (each shown only when that app is installed), and **Add note**. A record made from the card is linked to the call and noted in its chatter. The card stays up for 25 seconds after the call unless you change it in the settings.
+
+<Callout title="The card is drawn by the agent">
+The card is a Windows window drawn by the agent, not an Odoo screen. Calls to an extension pop up only on the PC of the user that extension belongs to; a user with no extension sees every incoming call, which is how reception works.
+</Callout>
+
+## The call log
+
+**Caller ID, Calls, Call log** lists every call: time, direction, contact, number, extension, user, duration, status and whether a missed call was called back. Missed calls not yet called back show in red. Filters cover missed, not called back, answered, incoming, outgoing, my calls, unknown callers and today, and you can group by user, status, contact, source or day.
+
+<Shot src="/odoo-guides/odoo-caller-id-call-logging/call-log.webp" alt="Odoo call log list with time, direction badge, contact, number, extension, user, duration, answered or missed status and a called back toggle, missed calls highlighted in red" width={1440} height={900} caption="The call log: missed calls in red until someone calls back." />
+
+A call record holds the number and caller ID name, the contact, direction, user, extension and the source it came from (PBX, MicroSIP, Zoiper, link, landline modem, simulator or manual), then the ring time, answer time, end time, talk time in seconds and how long it rang. A PBX that sends billing records adds its own result. The note keeps what was typed on the card, and a **Created** button opens a lead, quotation, task or ticket made from it. You can also add a call by hand; the contact is found from the number as you save.
+
+<Shot src="/odoo-guides/odoo-caller-id-call-logging/call-form.webp" alt="A single answered incoming call in Odoo from a furniture company with the contact, the user who answered, MicroSIP as the source, the start, answer and end times, 315 seconds of talk, 6 seconds of ringing and a note asking for a quote for 40 chairs" width={1440} height={900} caption="One call: who answered, from which source, how long it rang and how long they talked." />
+
+Each contact gets a **Calls** button with its count, and the contact search gains **Phone (any format)**, so typing a number in any layout finds the contact.
+
+<Shot src="/odoo-guides/odoo-caller-id-call-logging/contact-calls.webp" alt="Odoo contact form for a furniture company with a London phone number and a Calls smart button showing seven calls" width={905} height={460} caption="The Calls button on a contact opens every call with that company and its people." />
+
+## Missed calls and the dashboard
+
+Every missed incoming call with a number gets a **Call back** activity. It goes to the user on the extension, else to the person set in **Missed calls go to**, else to the user of the PC that reported it. The activity closes by itself when a later call with the same number is answered, in either direction, or when someone presses **Mark as called back**. **Caller ID, Dashboard** shows calls today, the missed rate, average talk time, calls waiting for a call back, calls per day and a table per user. The [missed calls chapter](/odoo-guides/odoo-missed-call-follow-up/) covers it in full.
+
+<Shot src="/odoo-guides/odoo-caller-id-call-logging/dashboard.webp" alt="Calls dashboard in Odoo with tiles for calls today, calls in the last 30 days, missed rate, average talk time and calls waiting for a call back, a calls per day bar chart and a calls per user table" width={1440} height={900} caption="The dashboard: today, the last 30 days, and who has call backs waiting." />
+
+## Who can do what
+
+| Role | What they get |
+|---|---|
+| Every internal user | The Caller ID menu, the company's call log, the dashboard, the setup checklist, and their own PCs |
+| Caller ID Manager | Also Configuration: every connected PC, the extensions, and the Caller ID settings (the AMI secret needs Settings rights) |
+
+The module gives the Manager role to the administrator when it is installed. Calls, PCs and extensions are kept per company.
+
+<Callout title="What it does not do">
+It does not place calls from Odoo, record calls, or count queue statistics on the PBX. It only listens: the agent logs in to the PBX with read rights on call and billing events. Number matching knows the formats of 26 countries, including Pakistan, the Gulf states, India, the UK, the US and much of Europe; other countries fall back to Pakistan for numbers with no country code, so set the country in the settings.
+</Callout>
+
+<WhenLive slug="odoo-asterisk-freepbx-caller-id-setup">
+
+## The chapters
+
+Two chapters cover the detail: [connecting Asterisk, FreePBX, MicroSIP, Zoiper or a landline modem](/odoo-guides/odoo-asterisk-freepbx-caller-id-setup/), and [missed call follow-up, the dashboard and call analysis](/odoo-guides/odoo-missed-call-follow-up/).
+
+</WhenLive>
+
+## Where to go from here
+
+The full printable guide has every screen, the troubleshooting table and a menu map. Download the agent from the [WT Caller ID page](/callerid/), and see the other [Windows apps for Odoo](/windows-apps/). If you want the PBX user, the extensions and every desk set up for you, [get in touch](/contact/).

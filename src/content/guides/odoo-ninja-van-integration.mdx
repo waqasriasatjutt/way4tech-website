@@ -1,0 +1,110 @@
+---
+title: "Ninja Van in Odoo: book orders, attach the airway bill, track by webhook and settle COD"
+metaTitle: "Ninja Van Integration in Odoo 20"
+description: "Ninja Van on Odoo 20 for Singapore, Malaysia, the Philippines, Indonesia, Vietnam and Thailand: booking, airway bill, signed webhooks and COD payouts."
+targetQuery: "odoo ninja van integration"
+category: "Integration"
+region: "Southeast Asia"
+summary: "Set up a Ninja Van account per country as an Odoo 20 delivery method: credentials and the sandbox, pricing, pickup and delivery slots, cash on delivery, booking on validation, the airway bill, signed status webhooks and recording the Ninja Van COD payout."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-courier-integration"
+seriesOrder: 3
+modules:
+  - name: "Ninja Van Shipping"
+    technical: "wt_delivery_ninjavan"
+    version: "20.0"
+    note: "USD 79, runs on Odoo 20 Community, needs Sales, Inventory and Invoicing, no other paid module"
+related: ["odoo-courier-integration", "odoo-cod-order-verification", "odoo-aramex-smsa-naqel-integration"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Which Ninja Van countries does it support?"
+    a: "Singapore, Malaysia, the Philippines, Indonesia, Vietnam and Thailand. Create one delivery method per country account; the country code goes into every API address."
+  - q: "How does Odoo get Ninja Van status updates?"
+    a: "By webhook. Register the address shown on the delivery method in the Ninja Dashboard. Each webhook is checked against its X-Ninjavan-Hmac-Sha256 signature with the Client Key of the account it belongs to before the status moves on the delivery."
+  - q: "Can Odoo show the Ninja Van price at checkout?"
+    a: "Ninja Van publishes a price API for Indonesia only, and the module uses it there. Everywhere else, price the method with a fixed amount or with Odoo's rules from your Ninja Van rate card."
+  - q: "Does the COD settlement post a journal entry?"
+    a: "No. A Ninja Van COD settlement records the payout parcel by parcel, shows the difference, the fees and the bank deposit, and marks the parcels settled. Book the bank deposit in Accounting the usual way."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+This chapter of the [courier integration guide](/odoo-guides/odoo-courier-integration/) covers **Ninja Van Shipping** (`wt_delivery_ninjavan`, USD 79, Odoo 20). It adds Ninja Van as a provider next to Fixed Price and Based on Rules, with no other connector to buy first. Each Ninja Van country account is its own delivery method, with its own keys, service level, pickup slot and price. The screenshots come from a test database for an invented Kuala Lumpur home goods shop.
+
+## Step 1: create the account
+
+Go to **Inventory, Ninja Van, Configuration, Ninja Van Accounts** (or any delivery method) and choose **Ninja Van** as the provider. The **Ninja Van** tab holds the rest.
+
+<Shot src="/odoo-guides/odoo-ninja-van-integration/ninja-van-account.webp" alt="Odoo delivery method for Ninja Van Malaysia with cash on delivery ticked, a fixed price of RM 8, and the Ninja Van tab showing country Malaysia, a client id, masked client key, token valid until, the webhook URL, a Test Connection button, service type Parcel, service level Standard and fixed pricing" width={1600} height={1000} caption="One Ninja Van account: country, keys, token, the webhook address to register, service and pricing." />
+
+**Account**
+
+- **Ninja Van Country**: Singapore, Malaysia, the Philippines, Indonesia, Vietnam or Thailand. Picking it fills the method's country restriction when it is empty.
+- **Client ID** and **Client Key** from the Ninja Dashboard under Settings, IT Settings. Both are visible to Settings users only. The Client Key also signs the webhooks.
+- **Token Valid Until**: the module caches Ninja Van's access token and renews it five minutes before it expires, or after a refused call.
+- **Webhook URL**: your database address followed by `/wt_ninjavan/webhook`. Register it in the Ninja Dashboard.
+- **Test Connection** asks for a fresh token and says until when it is valid.
+- **Timeout** (1 to 120 seconds, 30 by default) and **Retries** (0 to 3, 1 by default) for timeouts and server errors.
+
+**Test or live.** With the method in test mode (the **Environment** button), every call goes to Ninja Van's Singapore sandbox, whatever the account's country, because that is the only sandbox Ninja Van offers. In production the calls go to the country's own address. Ninja Van grants production and airway bill access after its own integration check.
+
+**Service and pricing**
+
+- **Service Type** and **Service Level** (Standard, Express, Same Day, Next Day; the faster levels must be enabled on the account).
+- **Pricing**: a fixed price, Odoo's rules (enter your Ninja Van rate card there), or the Ninja Van tariff. The tariff exists for Indonesia only and is refused for any other country; its price comes back in rupiah and is converted. Odoo's margin and free shipping threshold still apply.
+- **Send Own Tracking Number**: send a number built from the transfer, so a repeated request cannot create a second order.
+- **Parcel Size** for accounts billed on size, and **Weight When Unknown** for products with no weight.
+
+**Pickup and delivery.** **Book a Pickup** (off when you drop parcels at a Ninja Point), **Pickup Level**, **Pickup Time Slot**, **Pickup Volume**, **Pickup Instructions**, **Delivery Time Slot** and **Weekend Delivery**. Slots are sent in the country's time zone.
+
+**Cash and follow-up.** **Collect Cash on Delivery**: never; when the order is paid by cash on delivery; or whatever is still unpaid. **Fetch Airway Bill** with **Hide Shipper Details** and **Orientation**, and **Activity on Exceptions**.
+
+## Step 2: the order
+
+Add the Ninja Van method to the quotation like any delivery method.
+
+<Shot src="/odoo-guides/odoo-ninja-van-integration/sale-order.webp" alt="Sale order in ringgit with two products and a Ninja Van Delivery line for the Ninja Van Malaysia Standard method at RM 8" width={1600} height={1000} caption="The Ninja Van delivery line on the order." />
+
+An order counts as paid by cash on delivery when it has a transaction with one of Odoo's pay on delivery methods, or when **Collect COD** is ticked on it, which is how a phone order is marked. The amount the driver collects is the open balance of the posted invoices, or the order total less online payments before invoicing. A split delivery collects once.
+
+## Step 3: booking and the airway bill
+
+Validate the delivery (with the method on Get Rate and Create Shipment), or press **Send to Shipper**. The order goes to Ninja Van with sender, recipient, weight, size, items, service level, pickup slot and the delivery instructions. Before validating you can override on the **Ninja Van** tab of the transfer: **Service Level Override**, **Pickup Date** (empty means today), **Pickup Slot**, **Delivery Slot**, **Delivery Instructions** for the driver, **Parcel Size** and dimensions.
+
+<Shot src="/odoo-guides/odoo-ninja-van-integration/delivery-booked.webp" alt="Delivered Ninja Van transfer showing the tracking reference, weight, COD amount of RM 276, Ninja Van status Delivered and the airway bill PDF, with the chatter listing every Ninja Van event from pending pickup to delivered and the airway bill attachment" width={1600} height={1000} caption="A delivered parcel: tracking number, the cash collected and the airway bill on the transfer." />
+
+The tracking number lands on the transfer. The airway bill PDF is fetched once and attached. When Ninja Van is still processing the order, the PDF is fetched when the Pending Pickup webhook arrives, or by the scheduled action **Ninja Van: fetch pending airway bills**, which runs every 15 minutes. **Airway Bill** on the header fetches it by hand.
+
+**Cancel** on the tracking reference cancels at Ninja Van, which only accepts a cancellation while the order is still waiting for pickup.
+
+## Step 4: tracking by webhook
+
+Ninja Van posts every status to `https://<your Odoo address>/wt_ninjavan/webhook`. The module checks the `X-Ninjavan-Hmac-Sha256` signature against the Client Key of each Ninja Van account, and only applies the event when the parcel belongs to the account that signed it. A webhook with a bad signature is refused, one for an unknown tracking number is ignored, and an unexpected error returns a server error so Ninja Van tries again later. Your Odoo must be reachable from the internet for this.
+
+<Shot src="/odoo-guides/odoo-ninja-van-integration/status-history.webp" alt="Ninja Van tab of a transfer in delivery exception, with booking details, parcel size, delivery instructions, the tracking number, last event, status since, airway bill attached, cash on delivery to collect, a history table, and a planned warning activity for the exception" width={1600} height={1000} caption="A failed delivery: the history with Ninja Van's reason, and a warning activity so somebody calls the customer." />
+
+Statuses are mapped onto fourteen: Booked, Pending Pickup, Pickup Exception, Pickup Failed, Picked Up, In Transit, On Vehicle for Delivery, At Ninja Point, Delivery Exception, Delivered, Return to Sender, Returned to Sender, Lost or Damaged and Cancelled. Each event goes into the history with its time, reason and who received the parcel, and into the chatter. Late or repeated events are kept in the history without moving the status back. With **Activity on Exceptions** on, a failed pickup, a failed delivery or a return opens a warning activity on the transfer with Ninja Van's reason.
+
+**Inventory, Ninja Van, Shipments** lists every Ninja Van parcel with its status and the last event; **Tracking Events** lists the events themselves.
+
+<Shot src="/odoo-guides/odoo-ninja-van-integration/shipments.webp" alt="Ninja Van shipments list with reference, source order, customer, account, tracking number, booked on, a coloured status such as pending pickup, in transit, delivered, delivery exception or returned to sender, the last event and the COD amount" width={1600} height={1000} caption="All Ninja Van parcels across accounts, with the cash each one carries." />
+
+## Step 5: the COD payout
+
+Each parcel's **COD Status** moves from To Collect, to Collected Not Settled when delivered, to Settled or Settled Short once a payout covers it, or Not Collected when it comes back. **Inventory, Ninja Van, COD Reconciliation** groups the parcels by that status, with collected, settled and outstanding totals.
+
+<Shot src="/odoo-guides/odoo-ninja-van-integration/cod-reconciliation.webp" alt="COD reconciliation list grouped by status: to collect, collected not settled, settled, settled short and not collected, with COD, collected, settled and outstanding amounts per parcel and in total" width={1600} height={1000} caption="Where the cash is: still with the driver, with Ninja Van, or paid out." />
+
+When Ninja Van pays out, create a **COD Settlement**: the account, the date, the **Ninja Van Remittance** reference and the currency. **Load Parcels** adds every collected parcel of that account and currency not yet settled. Type what Ninja Van paid for each, and the fees deducted, and the settlement shows the difference and the bank deposit. **Confirm** marks the parcels settled. **Reset to Draft** frees them again, **Cancel** cancels the settlement, and a parcel cannot be in two confirmed settlements.
+
+<Shot src="/odoo-guides/odoo-ninja-van-integration/cod-settlement.webp" alt="Confirmed Ninja Van COD settlement with the remittance reference, two parcels, COD collected RM 530, paid by Ninja Van RM 520, a difference of minus RM 10 on one parcel, fees deducted and the bank deposit" width={1600} height={1000} caption="One remittance checked parcel by parcel, with the short payment and the fee before the bank deposit." />
+
+<Callout title="The settlement is a record, not an accounting entry">
+Confirming a Ninja Van COD settlement marks the parcels settled and keeps the amounts. It does not post a journal entry or touch the customer invoices. Record the bank deposit and any write off in Accounting as you do today. Settlements can be read by stock users and changed by stock managers and invoicing users.
+</Callout>
+
+## Before you go live
+
+The module follows Ninja Van's public API reference (OAuth, Order API 4.2, Waybill, Cancel, Tariff and Webhooks V2) and is covered by automated tests against answers in that format. It has not been certified on a live Ninja Van account. Book a few orders in the sandbox, register the webhook on a test account, then switch the method to production once Ninja Van has approved the integration for your country.

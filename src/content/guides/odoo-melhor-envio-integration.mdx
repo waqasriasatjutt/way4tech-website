@@ -1,0 +1,113 @@
+---
+title: "Melhor Envio in Odoo: Correios and Jadlog prices at checkout, labels from the wallet and tracking"
+metaTitle: "Melhor Envio Integration in Odoo 20"
+description: "Melhor Envio in Odoo 20: live Correios, Jadlog, Loggi and J&T prices at checkout, labels paid from the wallet, tracking, cancellation, CPF and CEP checks."
+targetQuery: "odoo melhor envio"
+category: "Integration"
+region: "Brazil"
+summary: "Set up Melhor Envio as an Odoo 20 delivery method: the OAuth connection, sandbox or production, cheapest, fastest or one service, parcels, the comparison on the quotation, website checkout prices, labels paid from the wallet, NF-e or content declaration, tracking and cancellation."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-courier-integration"
+seriesOrder: 4
+modules:
+  - name: "Melhor Envio Shipping Connector"
+    technical: "wt_delivery_melhor_envio"
+    version: "20.0"
+    note: "USD 79, runs on Odoo 20 Community, needs Delivery; eCommerce for checkout prices"
+related: ["odoo-courier-integration", "odoo-ninja-van-integration", "odoo-ecommerce-website-theme"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does Melhor Envio work with Odoo Community?"
+    a: "Yes. The module adds Melhor Envio as a provider on Odoo 20's own delivery methods, on Community or Enterprise, with or without the Brazilian accounting localisation."
+  - q: "Which carriers can I ship with through Melhor Envio?"
+    a: "Whatever your Melhor Envio account offers on the route: typically Correios PAC, SEDEX and Mini Envios, Jadlog, Loggi, J&T Express and Azul Cargo Express. Sync Services reads the current list from Melhor Envio."
+  - q: "How is the label paid?"
+    a: "With Pay From Wallet on, validating the delivery puts the label in the Melhor Envio cart, pays it from your wallet balance, generates it and attaches it to the delivery order. With it off, the label waits in the cart until you press Pay and Generate or pay it in the Melhor Envio panel."
+  - q: "What does it check before calling Melhor Envio?"
+    a: "A valid CPF or CNPJ in the Tax ID field of the sender and the recipient, an eight digit CEP, a street and a city, and, when shipping with an NF-e, a 44 digit access key with a correct check digit."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+This chapter of the [courier integration guide](/odoo-guides/odoo-courier-integration/) covers the **Melhor Envio Shipping Connector** (`wt_delivery_melhor_envio`, USD 79, Odoo 20). Melhor Envio is a Brazilian shipping platform that sells labels for Correios, Jadlog, Loggi, J&T, Azul Cargo and others from one prepaid wallet. The module makes it one more provider on Odoo's delivery methods, next to fixed price and rules, so the quotation, the website checkout and the delivery order work as they already do. The screenshots come from a test database for an invented Sao Paulo housewares shop.
+
+## Step 1: create the app and connect
+
+In the Melhor Envio panel, create an app and note its client id and secret. In Odoo, create a delivery method with **Melhor Envio** as the provider and open its **Melhor Envio** tab.
+
+<Shot src="/odoo-guides/odoo-melhor-envio-integration/delivery-method.webp" alt="Odoo delivery method for Melhor Envio connected to an account, with the app client id, masked secret, app name, technical contact email and callback URL, the service choice set to cheapest, parcel defaults, options for declared value, AR, MP and pay from wallet, the sender and fiscal document, and the wallet balance" width={1440} height={1450} caption="Connection, service choice, parcels, options, sender, fiscal document and the wallet, on one tab." />
+
+1. Enter the **Client ID**, **Client Secret**, an **App Name** and a **Technical Contact Email**. The secret and the tokens are visible to Settings users only.
+2. Register the **Callback URL** the tab shows (your address followed by `/wt_melhor_envio/oauth/callback`) in the Melhor Envio app.
+3. Choose test or production with the **Environment** button: test goes to `sandbox.melhorenvio.com.br`, production to `melhorenvio.com.br`. Start in the sandbox.
+4. Press **Connect**. Melhor Envio asks you to approve the app and sends you back to Odoo, which shows who it is connected as and until when the token is valid. **Reconnect** and **Disconnect** are on the banner.
+
+A scheduled action, **Melhor Envio: refresh access tokens**, renews tokens daily before they expire, and a call refused for an expired token is refreshed once and retried. **Check Balance** reads the wallet balance in reais.
+
+## Step 2: services and how a method picks one
+
+**Sync Services** reads the services your account offers into **Inventory, Melhor Envio, Services** (Settings users), with the carrier, the Melhor Envio service id, standard or express, and whether it needs a drop off agency. Switch off the ones you never use.
+
+<Shot src="/odoo-guides/odoo-melhor-envio-integration/services.webp" alt="Melhor Envio services list with carrier, service name, service id, type standard or express, requires agency and an active switch, for Correios PAC, SEDEX and Mini Envios, Jadlog, Loggi, J&T Express and Azul Cargo Express" width={1440} height={520} caption="The services read from Melhor Envio. Azul Cargo needs an agency id." />
+
+On the delivery method:
+
+- **Service Choice**: the cheapest service, the fastest service, or **One specific service**. Create several delivery methods to offer, say, "cheapest" and "SEDEX" side by side at checkout.
+- **Compare Only**: limit the comparison to the services you list.
+- **Agency ID**: the drop off agency, needed only by Azul Cargo, LATAM Cargo and Buslog.
+- **Handling Days**: added to the carrier's delivery time shown on the order.
+
+## Step 3: parcels and options
+
+- **Quote By**: the products, with Melhor Envio packing them, or the **Default Package Type**. Products have a **Shipping Length**, **Width** and **Height** in centimetres; the method has a **Default Size** and **Default Weight** for products without them. Weights and sizes are converted from whatever units Odoo uses.
+- **Declare Value (Insurance)**: send the goods value as the insured value.
+- **Delivery Receipt (AR)** and **Own Hand (MP)**: the Correios extras.
+- **Pay From Wallet**: pay and generate the label as soon as the delivery is validated.
+- **Label Link**: a public link, or one that needs a Melhor Envio login.
+- **Timeout** in seconds.
+- **Sender**: leave empty to ship from the warehouse address or the company. **Fiscal Document**: a content declaration for non commercial goods, or the NF-e key. **Sender State Registration (IE)** (read from the Brazilian localisation when it is installed) and **Sender CNAE** for LATAM Cargo.
+
+## Step 4: prices on the quotation and at checkout
+
+Each Melhor Envio method quotes from the customer's CEP, in reais, converted to the order's currency when it differs. On a quotation, **Compare Melhor Envio** lists every service for the route with its price and delivery time, including the ones that cannot take this parcel and Melhor Envio's reason.
+
+<Shot src="/odoo-guides/odoo-melhor-envio-integration/compare-services.webp" alt="Melhor Envio Services window on a quotation listing Jadlog Package, Correios PAC and Correios SEDEX with price in reais and delivery time and a Use this button, and Jadlog Com and Correios Mini Envios shown as not available with the reason" width={1440} height={900} caption="Every service for the route. Use this writes the shipping line." />
+
+**Use this** writes the shipping line with the service and delivery time in its description.
+
+<Shot src="/odoo-guides/odoo-melhor-envio-integration/quotation.webp" alt="Quotation in reais with two products and a Frete Melhor Envio line describing the Melhor Envio method, Correios SEDEX and 2 to 3 business days, with the Compare Melhor Envio button below the lines" width={1440} height={1000} caption="The chosen service and delivery time on the quotation." />
+
+At the website checkout every Melhor Envio method shows a live price as soon as the customer's CEP is known.
+
+<Shot src="/odoo-guides/odoo-melhor-envio-integration/website-checkout.webp" alt="Website checkout delivery step with four Melhor Envio delivery methods, cheapest, Correios PAC, Correios SEDEX and Jadlog Package, each with its price in reais, and the order summary with the delivery charge" width={1440} height={680} caption="Live prices for each Melhor Envio method at checkout." />
+
+## Step 5: the label
+
+Validate the delivery order. Before any call, the module checks both addresses: a valid CPF or CNPJ in the Tax ID field, an eight digit CEP, a street and number, a city, and, for an NF-e shipment, the 44 digit **NF-e Access Key** on the delivery with its check digit. The message names the contact to fix.
+
+Each package becomes its own label, because Correios, J&T and Loggi take one volume per request. The label is added to the Melhor Envio cart; with **Pay From Wallet** it is paid, generated and attached to the delivery order, and the label link is posted in the chatter.
+
+<Shot src="/odoo-guides/odoo-melhor-envio-integration/delivery-order.webp" alt="Done delivery order with the Melhor Envio tab listing the label with service, package, protocol, tracking code, price, status Delivered and delivery date, Print Label in the header, and chatter messages for the label ready, the shipment sent with its tracking number and an SMS to the customer" width={1440} height={680} caption="The delivery order with its Melhor Envio label, tracking code and status, and Print Label in the header." />
+
+The buttons on the delivery order:
+
+- **Pay and Generate**: pays labels still in the cart and generates them.
+- **Generate Label**: finishes the job when a paid label could not be generated. Once a label is paid nothing is rolled back; the delivery order says what failed.
+- **Print Label**: opens the attached PDF, or the label link when Melhor Envio returned a link rather than a file.
+- **Update Status**: asks Melhor Envio now.
+
+The carrier's tracking code replaces the order protocol on the delivery order, with a tracking link the customer also sees in the portal.
+
+## Step 6: tracking and cancellation
+
+A scheduled action, **Melhor Envio: update label status**, checks every open label every two hours: In Cart, Paid, Label Generated, Posted, Delivered, Not Delivered, Cancelled or Expired. Changes are posted in the chatter. **Inventory, Melhor Envio, Labels** lists every label with service, tracking code, price and status.
+
+<Shot src="/odoo-guides/odoo-melhor-envio-integration/labels.webp" alt="Melhor Envio labels list with created date, transfer, recipient, service, protocol, tracking code, price in reais and a status of label generated, posted or delivered" width={1440} height={302} caption="Every label, filterable by status and service." />
+
+Cancel the shipment from the delivery order. A label still in the cart is removed from it; a paid one is cancelled at Melhor Envio, and Melhor Envio handles the refund to the wallet under its own rules.
+
+## What was confirmed, and what was assumed
+
+Every call is built against the published Melhor Envio API v2 and covered by automated tests against answers in that format. It has not been certified on a live account. A few details are not fully documented and were assumed: the shape of the token and balance answers, the volume field names for quotes by package, the print link being downloadable without a login, the tracking statuses beyond posted (an unknown one is stored as Unknown with Melhor Envio's own word beside it), Sao Paulo time on tracking dates and the public tracking page address. That is why the sandbox comes first.

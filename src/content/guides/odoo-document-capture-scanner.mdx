@@ -1,0 +1,158 @@
+---
+title: "Scan to Odoo: scanner, copier folder and document inbox with WT Document Capture"
+metaTitle: "Scan Documents into Odoo: Scanner and OCR"
+description: "Scan paper into Odoo 20 from a WIA scanner or a copier folder, with OCR on the PC, a Document Inbox, separator sheets and draft vendor bills."
+targetQuery: "scan documents into odoo"
+category: "Operations"
+summary: "How a free Windows agent and the WT Document Capture module take paper from the office scanner or the copier's scan folder, read it on the PC and file each document on the right Odoo record, or in a Document Inbox for someone to sort."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-document-capture-scanner"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-document-capture-scanner.pdf"
+  pages: 28
+modules:
+  - name: "WT Document Capture: Scanner & Hot Folder to Odoo"
+    technical: "wt_doc_capture"
+    version: "20.0"
+    note: "USD 129, Odoo 20 (also sold for Odoo 19), Community or Enterprise, needs only Discuss (mail)"
+  - name: "WT Document Capture: Vendor Bills"
+    technical: "wt_doc_capture_account"
+    version: "20.0"
+    note: "Free, installs itself when Invoicing is present, adds the vendor bill target"
+related: ["odoo-scan-vendor-bills-ocr", "odoo-scan-separator-sheets-routing", "odoo-document-management-folders", "odoo-20-vendor-bill-approval-workflow"]
+linkFrom: ["/capture/"]
+sources: []
+faqs:
+  - q: "Can Odoo talk to my office scanner directly?"
+    a: "Not from the browser. A web page cannot start a scanner or watch a network folder. WT Document Capture is a small free Windows program that does that on the PC next to the scanner and sends each document to Odoo, where the module decides where it goes."
+  - q: "Which scanners work?"
+    a: "Any scanner Windows sees through WIA, with feeder and both-sides scanning when the driver reports them. A copier that saves to a folder works through a hot folder instead, including a network share such as \\\\COPIER\\scans. With no scanner at all, a virtual scanner feeds sample pages so you can try the whole chain."
+  - q: "Where does the text recognition run, and in which languages?"
+    a: "On the PC, with Tesseract, which comes inside the installer with English and Arabic. The PDF in Odoo looks like the scan and carries an invisible text layer, and the reference, VAT numbers, total, date and currency read from the page go to Odoo for routing."
+  - q: "Does it need Odoo Enterprise?"
+    a: "No. It runs on Odoo Community or Enterprise and needs only the Discuss module. The one target that needs Enterprise is the Documents app; without it, a rule that names that target leaves the scan in the inbox with a note."
+  - q: "What happens if the internet drops?"
+    a: "Everything goes through a queue on the PC. The window shows how many documents are waiting and the agent retries, from 30 seconds up to every 30 minutes. Large files go up in 1 MB pieces and resume where they stopped."
+  - q: "Can a scan end up on a record the scanning user cannot see?"
+    a: "No. The agent works in Odoo as the user named on the agent record, with that user's rights. If that user may not change the record a scan points at, the document waits in the inbox with a note saying so."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+import WhenLive from '../../components/guides/WhenLive.astro';
+
+Paper still comes in every day: supplier bills, delivery notes, signed forms, ID copies. In most offices someone scans them to a USB stick or to their e-mail, downloads the file, renames it and uploads it to the right record in Odoo, one at a time. This guide shows how our **WT Document Capture** module and its free Windows agent take that job over on Odoo 20: the scanner and the copier folder feed Odoo directly, the text is read on the PC, and each document is filed on the right record or left in a Document Inbox with a note saying why. The screenshots come from a test database with an invented trading company in Dubai.
+
+## Why it needs a program on the PC
+
+A scanner and the copier's scan-to-folder share live on the office network. A web browser cannot start a scanner, cannot watch a folder and cannot notice when you save a file in Word. So the work is split in two:
+
+| Part | What it does | Where |
+|---|---|---|
+| WT Document Capture agent | Scans, watches hot folders, splits stacks on separator sheets, reads the text, queues and uploads | A free Windows program, installed per user, from the [download page](/capture/) |
+| `wt_doc_capture` module | Pairs the agent, keeps the Document Inbox, decides where each document goes, prints separator sheets | Your Odoo database |
+| `wt_doc_capture_account` | Adds "Vendor bill draft" as a place a document can go | Installs itself when Invoicing is present |
+
+Everything that decides where a document ends up lives in Odoo. The agent only connects out to Odoo; it opens no port on the PC.
+
+## The modules
+
+| Module | Technical name | Price | Needs |
+|---|---|---|---|
+| WT Document Capture: Scanner & Hot Folder to Odoo | `wt_doc_capture` | USD 129 | Odoo 20 (or 19), Community or Enterprise, with Discuss |
+| WT Document Capture: Vendor Bills | `wt_doc_capture_account` | Free | The module above and Invoicing; installs by itself |
+
+The app has two roles. A **User** works the Document Inbox and can be the user an agent acts as. A **Manager** also pairs agents, edits routing rules and reads the capture log. The administrator gets Manager on install.
+
+## Setting it up in four steps
+
+**Document Capture, Configuration, Getting started** opens the agent being set up, or a new one called Scanner PC. The form carries a checklist that ticks itself as the agent reports in.
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/agent-paired.webp" alt="Odoo agent record named Reception scanner in the Paired state, with a four step setup checklist all ticked: install the agent, pair it with Odoo, devices found, first document received, and the PC name, Windows version, agent version and last seen time" width={1440} height={900} caption="A paired agent: the checklist, the PC it runs on and when it last reported in." />
+
+1. **Install the agent.** Download it from the [WT Document Capture page](/capture/) and run it on the PC with the scanner, or the PC that can see the copier's folder. It needs no administrator rights and brings its own text recognition for English and Arabic.
+2. **Pair it with Odoo.** On the agent record, choose the user it acts as and click **Generate pairing code**. Odoo shows a code like `DOC-7K3M-92QA` and an invite link. Open the link on the PC, or type the code and your Odoo address in the agent. The code works once, for 24 hours, and Odoo keeps only a hash of the token the agent receives.
+3. **Devices found.** The agent's setup wizard lists the scanners Windows knows about and lets you add hot folders. Odoo shows what it reported on the Devices tab.
+4. **First document received.** Scan a page or drop a PDF into a hot folder. It shows up in the Document Inbox.
+
+<Shot src="/windows-apps/capture/agent-wizard-scanner.webp" alt="WT Document Capture setup wizard on Windows at the Scanner step, with the virtual scanner selected because no scanner was found, and paper, resolution and colour settings" width={762} height={509} caption="The agent's setup wizard picking the scanner. With none connected, the virtual scanner feeds demo pages." />
+
+The user an agent acts as must be in the Document Capture User group and have the agent's company. Odoo refuses to save the agent otherwise, with a message saying which.
+
+## How paper gets in
+
+The agent's main window has the scan settings on the left and, on the right, what was sent and where it went.
+
+<Shot src="/windows-apps/capture/agent-main.webp" alt="WT Document Capture window on Windows with scanner, paper, resolution, colour and send to settings, a Scan now button, a drop area for files and Outlook e-mails, and a recent documents list showing a draft bill, a vendor and the Document Inbox as destinations" width={1182} height={719} caption="The agent window: scan settings, the drop area and where each recent document went." />
+
+- **Scan now** scans with the saved settings: feeder on one or both sides or the flatbed, 150 to 600 dpi, colour, grey or black and white, into one PDF.
+- **Hot folders** are checked every 3 seconds. A file is taken only once the copier has finished writing it, temporary files are ignored, and afterwards the file is moved to a `processed` folder or deleted. A file that cannot be read goes to `failed` with a note.
+- **Drag and drop** takes PDFs, images, Word and Excel files and e-mails, including messages dragged straight out of Outlook. An e-mail becomes one document with the mail as a page and its attachments alongside.
+
+Each scan and each hot folder is sent with a **routing rule** chosen on the PC, or "let Odoo decide". Text recognition runs before the upload: the PDF in Odoo looks exactly like the scan and has a hidden text layer, and the reference number, VAT numbers, total, date and currency read from the page travel with it.
+
+## The Document Inbox
+
+**Document Capture, Inbox** lists every document that no rule or separator sheet filed. **Documents, All documents** lists everything the agents ever sent, with the record each one was filed on.
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/inbox-list.webp" alt="Document Inbox list in Odoo with captured time, document name, source such as scanner, hot folder, drag and drop or e-mail, agent, reference, vendor, where it was filed and a status badge" width={1440} height={900} caption="All documents: where each came from, what was read and where it was filed." />
+
+Open a document to see the PDF, the text read from it and what was picked out of the page. A yellow note says why it is waiting: no record has the reference, the user may not change the record, the rule is archived. From here:
+
+- **Attach to...** files it on any record that has a chatter. The files are copied onto the record and posted in its chatter, and the document shows a **Filed on** button.
+- **Create vendor bill** turns a bill into a draft vendor bill (with the Vendor Bills add-on and Invoicing rights).
+- **Mark done**, **Cancel** and **Back to inbox** move it between states; **Edit on this PC** opens the file in its Windows program.
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/doc-inbox-note.webp" alt="Captured delivery note waiting in the Odoo Document Inbox with a yellow note saying no record has the reference PO-7741, the reference, source path from the copier share, agent and rule, and the scanned PDF shown below" width={1440} height={900} caption="A delivery note whose order number matched nothing: the note says so, Attach to... files it by hand." />
+
+Some records are never targets whatever the user's rights: users, groups, companies, bank accounts and Odoo's own technical and mail records.
+
+## Where documents go
+
+A routing rule names one target:
+
+| Target | What happens |
+|---|---|
+| Document Inbox | It waits for someone to file it |
+| Attach by reference | The reference or a barcode read from the page finds the record, for example an order or bill number or a contact's internal reference |
+| Vendor bill draft | A draft vendor bill with the vendor found by VAT number (Vendor Bills add-on) |
+| Documents app | Filed in Odoo Enterprise's Documents app, when installed |
+
+Two rules come with the module: Document Inbox and Attach by reference. A rule can also **apply automatically** when a keyword is on the page or a known vendor's VAT number was read. And **separator sheets** printed from Odoo split one scanned stack into several documents and send each part to a record, a reference, a rule or the inbox. The [routing and separator sheet chapter](/odoo-guides/odoo-scan-separator-sheets-routing/) covers both, and the [vendor bill chapter](/odoo-guides/odoo-scan-vendor-bills-ocr/) covers bills.
+
+## Edit a file in place
+
+**Edit on this PC** on any attachment (and on a captured document) opens the file in its Windows program through the agent. Each save goes back to the same record as a new version: version 2, 3 and so on, with the older ones kept and marked superseded, and a line in the record's chatter. If someone saved over a version that was already replaced, the new version is flagged so nothing is lost silently. The agent never opens files that can run code, such as programs, scripts or macro-enabled Office files.
+
+## When something goes wrong
+
+| You see | What it means and what to do |
+|---|---|
+| A document in the inbox instead of on a record | Read the yellow note: reference not found, no rights on the record, record deleted, rule archived. Use **Attach to...** |
+| "No scanner found on this PC" in the agent | Install the scanner maker's driver so Windows lists it, then **Search again** |
+| A hot folder shown as offline | The share cannot be reached. Open it once in File Explorer as the same Windows user to save the password; the agent tries again every 30 seconds |
+| "Odoo refused the agent" | It was revoked, or its user lost the Document Capture group. Generate a new code and pair again; the queue on the PC is kept |
+| The agent record shows documents waiting to upload | Odoo could not be reached from the PC; they go up when it can |
+
+Managers see every pairing and every document received under **Reporting, Capture log**, marked Info, Needs attention or Error.
+
+<Callout title="The download link in the Odoo checklist">
+In the version reviewed, the "WT Document Capture Setup" link on the agent's checklist points at a file name the website does not serve. Use the [download page](/capture/) instead, or set the system parameter `wt_doc_capture.download_url` to `https://way4tech.com/capture/download`.
+</Callout>
+
+## What it does not do
+
+It does not drive TWAIN-only scanners; the scanner needs a Windows (WIA) driver. It does not read invoice lines: a vendor bill gets one line with the total. It does not install the Documents app, and it does not run on Mac or Linux PCs.
+
+<WhenLive slug="odoo-scan-vendor-bills-ocr">
+
+## The chapters
+
+Two chapters go further: [scanned bills into draft vendor bills](/odoo-guides/odoo-scan-vendor-bills-ocr/), and [routing rules, separator sheets and QR labels](/odoo-guides/odoo-scan-separator-sheets-routing/).
+
+</WhenLive>
+
+## Where to go from here
+
+The full printable guide walks every screen in Odoo and in the agent, with the setup, daily use and a troubleshooting part. Download the agent from the [WT Document Capture page](/capture/). If you want the agents installed on your office PCs, your copier folders set up and the rules written for your paperwork, [get in touch](/contact/).

@@ -1,0 +1,97 @@
+---
+title: "Lab sample collection in Odoo: barcode tube labels, receiving, rejection and home collection"
+metaTitle: "Odoo Lab Samples: Barcode Labels and Collection"
+description: "Print barcode tube labels, mark samples collected and received, reject and recollect, and plan home sample collection visits in Odoo 20."
+targetQuery: "odoo lab sample barcode label collection"
+category: "Industry"
+summary: "How a lab prints 50 x 25 mm barcode labels per tube, marks samples collected, receives them at the bench, rejects an unfit sample and recollects it, and runs home sample collection visits with Laboratory Management on Odoo 20."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-laboratory-management-lims"
+seriesOrder: 2
+modules:
+  - name: "Laboratory Management (LIMS)"
+    technical: "wt_lims"
+    version: "20.0"
+    note: "USD 399, Odoo 20 Community (20.0.1.1.1)"
+related: ["odoo-lab-patient-registration-test-requests", "odoo-lab-result-entry-reference-ranges", "odoo-label-printing"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "How many samples does a request make?"
+    a: "One per sample type. Confirming a request groups its tests by the tube they need, so a blood count, a lipid profile and a sugar make three tubes: lavender, gold and grey."
+  - q: "What label printer do I need?"
+    a: "Any thermal label printer that prints a PDF. The labels are a 50 x 25 mm PDF with the accession barcode. Print at 100 percent, not fit to page, so the barcode scans."
+  - q: "Can a technician enter results before the sample arrives?"
+    a: "No. Result boxes stay locked until the tube is marked collected or received at the lab, and the request shows a warning that a sample is still waiting."
+  - q: "Does home collection send the collector a route or a notification?"
+    a: "No. It records the address, the agreed slot and the collector, and the Home Collections list shows every visit still to make in slot order. The collector works from that list."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+In Laboratory Management every tube has its own accession number and barcode. To collect samples in Odoo, open the confirmed request, click Print Labels, draw and label the tubes, and click Mark Collected; at the bench the technician clicks Receive at Lab. This chapter of the [Laboratory Management guide](/odoo-guides/odoo-laboratory-management-lims/) covers labels, collection, receiving, rejection and home visits on Odoo 20.
+
+## Step 1: print the labels
+
+Open the confirmed request and click **Print Labels**. A PDF with one 50 x 25 mm label per tube opens. Print it on the label printer at 100 percent (actual size) and stick each label on the tube whose colour matches the dot on the label.
+
+| On the label | Meaning |
+|---|---|
+| Colour dot and name | Tube colour (lavender, gold, grey...) and the patient name |
+| Patient ID, age, gender | And URGENT or STAT when not routine |
+| Barcode and number | The accession number. A scanner reads it into any search box |
+| Sample type code and tests | The tests run from this tube |
+| Request number and time | The collection time once collected |
+
+To reprint one label, use **Label** on its line in the request's **Samples** tab, or **Print Label** on the sample.
+
+## Step 2: collect
+
+Check the patient's name and date of birth against the label, draw the samples, and label each tube in front of the patient. On the request click **Mark Collected**: every waiting tube is marked collected with your name and the time, and the status becomes **Collected**. If only some tubes were drawn, use **Collect** on each line of the Samples tab instead.
+
+**Reception, Sample Collection** is the phlebotomy queue: every tube still waiting, with the patient's age and a red STAT or amber Urgent badge. Filters include **Home Collection**, **STAT / Urgent** and **Requested Today**, and the **Barcode / Accession** search finds a tube by scanning it.
+
+<Shot src="/odoo-guides/odoo-lab-sample-collection-barcode-labels/sample-collection.webp" alt="Sample Collection list in the Odoo Laboratory app with accession numbers, patient, age, tube type, priority badges and home collection, filtered to pending collection" width={1440} height={900} caption="Sample Collection: the tubes still to draw, STAT first to the eye." />
+
+## Step 3: receive at the lab
+
+Receiving says the tube is here, fit to test, and the lab is responsible for it. At the bench, filter Sample Collection on **Collected, Not Received**, or scan the barcode. Check the tube colour, volume and label, then click **Receive at Lab** on the request for all its tubes, or **Receive** on a single line. When every tube is received the request is **In Progress**. Receiving a tube that was never marked collected marks it collected too, under the receiver's name.
+
+Results can only be typed once the tube is collected or received. Until then the result boxes are locked and the request shows "A sample is still waiting for collection".
+
+<Shot src="/odoo-guides/odoo-lab-sample-collection-barcode-labels/results-locked.webp" alt="Lab request Results tab in Odoo with a warning that a sample is still waiting for collection and its results stay locked" width={1440} height={1100} caption="Results stay locked until the tube is collected or received." />
+
+## Step 4: reject and recollect
+
+Open the sample (from the Samples tab, or by scanning it) and click **Reject Sample**. Pick the reason: Haemolysed, Clotted, Insufficient Volume, Mislabelled / Unlabelled, Wrong Container, Leaked / Contaminated or Other, add a note, and confirm.
+
+| What changes | How |
+|---|---|
+| The old tube | Marked Rejected with the reason, note, who and when, and kept for the record |
+| A new tube | A new sample with a new accession number for the same tests, waiting for collection |
+| Results | Values already typed for that tube are cleared |
+| The request | Back to Sample Pending, with a note in its history |
+| Reception | The person who booked the request gets a to-do to recollect |
+
+Print the new label (the number has changed), draw the sample, collect and receive it as usual, and mark the to-do done. A sample cannot be rejected once the request is submitted for verification; the pathologist sends it back first.
+
+## Home sample collection
+
+For a patient who cannot come in, tick **Home Collection** on the request. Three fields appear:
+
+- **Collection Address**, filled from the patient's address and city, and required;
+- **Collection Slot**, the date and time agreed with the patient;
+- **Collector**, the staff member who goes.
+
+They can be changed while the request is Draft or Sample Pending. The receipt prints the home collection address, and the request kanban card shows a Home badge.
+
+<Shot src="/odoo-guides/odoo-lab-sample-collection-barcode-labels/request-home.webp" alt="Lab request in Odoo with Home Collection ticked, the collection address, the collection slot and the collector filled in" width={1440} height={1000} caption="A home collection request with the address, slot and collector." />
+
+**Reception, Home Collections** lists the home visits, opening on those whose sample is still pending, sorted by slot: request, patient, age, phone, address, collector, priority, payment and status. Each line has **Collected** to mark the tubes collected when the collector is back, and **Labels** to print the labels before leaving. Group by **Collector** to give each person their list.
+
+<Shot src="/odoo-guides/odoo-lab-sample-collection-barcode-labels/home-collections.webp" alt="Home Collections list in Odoo with collection slot, request, patient, age, phone, address, collector, priority, payment status and Collected and Labels buttons on each line" width={1440} height={900} caption="Home Collections: every visit still to make, in slot order." />
+
+<Callout title="What it does not do">
+Home collection does not plan a route, send the collector a notification or message the patient about the slot. It records the visit and lists it. Payment for a home visit is taken the usual way, with Take Payment on the request.
+</Callout>

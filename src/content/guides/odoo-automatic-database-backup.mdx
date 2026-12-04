@@ -1,0 +1,177 @@
+---
+title: "Automatic Odoo database backup: scheduled, encrypted copies to S3, Drive, Dropbox, OneDrive, SFTP or a NAS"
+metaTitle: "Automatic Odoo Database Backup, Step by Step"
+description: "Back up an Odoo 20 database and its files on a schedule to S3, SFTP, a NAS, Google Drive, Dropbox or OneDrive, encrypted, with retention and alerts."
+targetQuery: "odoo automatic database backup"
+category: "Operations"
+summary: "How Cloud Backup Pro dumps the database and the filestore on a schedule, encrypts the archive, sends it to one or more destinations, prunes old copies and tells you when a night fails, and how a restore actually works."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-automatic-database-backup"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-automatic-database-backup.pdf"
+  pages: 33
+modules:
+  - name: "Automatic Database Backup (Cloud Backup Pro)"
+    technical: "wt_db_backup_cloud"
+    version: "20.0"
+    note: "USD 30, Odoo 20 Community or Enterprise (also sold for 19), needs only base and mail"
+  - name: "Local Backup Agent Link"
+    technical: "wt_backup_agent_link"
+    version: "20.0"
+    note: "USD 49 add-on, needs Cloud Backup Pro, pairs the free Windows agent"
+related: ["odoo-backup-local-pc-nas"]
+linkFrom: ["/backup/", "/products/wt-db-backup-cloud/"]
+sources: []
+faqs:
+  - q: "Does Odoo Community back up its own database automatically?"
+    a: "No. Community has the database manager, where an administrator downloads a backup by hand, but no schedule, no off-site copy and no retention. Cloud Backup Pro adds all three on top of a normal Odoo."
+  - q: "What is inside one backup?"
+    a: "A zip holding a PostgreSQL custom-format dump of the database, a tar of the filestore (attachments and images) unless you switch it off on the schedule, and a manifest.json saying what it is. With encryption on, the zip is encrypted with AES-256-GCM and saved as .zip.aes."
+  - q: "Can it restore a backup with one click?"
+    a: "No. The Restore wizard downloads the archive back to the server, decrypts it and unpacks it, then shows the exact createdb, pg_restore and filestore commands to run. The final restore is done by hand on purpose, so a live database is never overwritten by mistake."
+  - q: "Where should the copies go?"
+    a: "Somewhere other than the Odoo server. An S3 bucket (AWS, Wasabi, Backblaze, Cloudflare R2, MinIO), an SFTP server, Google Drive, Dropbox or OneDrive. A local folder only protects you if it is a NAS mounted from another machine, which is why the companion Windows agent exists."
+  - q: "What happens if I lose the encryption passphrase?"
+    a: "The encrypted backups cannot be opened by you or by anyone else. Write the passphrase down somewhere that is not the Odoo server before the first encrypted night."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+import WhenLive from '../../components/guides/WhenLive.astro';
+
+Most small Odoo databases have one backup plan: hope the hosting company has one. Then a module upgrade goes wrong, or an employee deletes a year of invoices, and the question is where yesterday's copy is and whether anyone has ever opened it. This guide covers what a backup of Odoo has to contain, what Odoo itself gives you, and how our **Automatic Database Backup** module (sold as Cloud Backup Pro) takes a scheduled, encrypted copy and sends it off the server. The screenshots come from an Odoo 20 test database for an invented wholesaler, Harbourline Supplies Ltd.
+
+## What a usable Odoo backup holds
+
+| Part | Why it matters |
+|---|---|
+| The PostgreSQL database | Every record: customers, invoices, stock, settings |
+| The filestore | Attachments, product images, scanned bills, PDFs. A database without it restores with broken images and missing files |
+| Somewhere else to keep it | A copy on the same server dies with the server |
+| Several ages of copy | A mistake found on Friday needs Monday's copy, not last night's |
+| A way to know a night failed | A backup that silently stopped in March is found out in June |
+
+## What standard Odoo does
+
+The database manager at `/web/database/manager` can back up and restore a database with its filestore, by hand, if the master password is known and the manager is not switched off. There is no schedule, no destination other than your browser's download folder, no retention and no alert. On Odoo.sh and Odoo Online the platform keeps its own backups, but you cannot send them to your own storage from Odoo.
+
+## The modules
+
+| Module | Technical name | Price | Needs |
+|---|---|---|---|
+| Automatic Database Backup (Cloud Backup Pro) | `wt_db_backup_cloud` | USD 30 | Odoo 20 or 19, Community or Enterprise; `pg_dump` on the Odoo server |
+| Local Backup Agent Link | `wt_backup_agent_link` | USD 49 | Cloud Backup Pro, plus the free [WT Local Backup Agent](/backup/) for Windows |
+
+Cloud Backup Pro adds a **Cloud Backup** app with three menus: **Backup Runs**, **Destinations** and **Schedules**, and a **Cloud Backup Pro** block in Settings. The app is visible to administrators only (the Settings access group). The link module adds **Local Backup Setup**, **Backup Agents** and **Agent Copies** to the same app, covered in [its own chapter](/odoo-guides/odoo-backup-local-pc-nas/).
+
+<Shot src="/odoo-guides/odoo-automatic-database-backup/dest-list.webp" alt="Cloud Backup destinations list in Odoo 20 with a mounted office NAS, an encrypted server folder, a Wasabi S3 bucket and a Google Drive account, each with its kind, encryption toggle and last status badge" width={1440} height={900} caption="Destinations: where each backup ends up, with the result of the last run." />
+
+## Step 1: settings
+
+**Settings, Cloud Backup Pro** holds five defaults:
+
+- **System encryption passphrase**: used by every destination that has no passphrase of its own.
+- **Default admin alert email**: where failure mails go when a schedule names nobody.
+- **Local temp directory** (default `/tmp/odoo_backups`): where the archive is built before upload. It needs free space at least the size of your largest backup.
+- **pg_dump binary**: the path to `pg_dump` if it is not on the server's PATH. The dump uses Odoo's own database host, port, user and password.
+- **Global upload throttle (KB/s)**.
+
+<Shot src="/odoo-guides/odoo-automatic-database-backup/settings.webp" alt="Odoo Settings page with the Cloud Backup Pro block showing the system encryption passphrase as a masked field, the default alert email, the local temp directory, the pg_dump binary and the global upload throttle" width={1440} height={900} caption="The Cloud Backup Pro block in Settings." />
+
+## Step 2: a destination
+
+**Cloud Backup, Destinations, New**. Give it a name and choose the kind; the form shows the tab for that kind:
+
+| Kind | What you fill in |
+|---|---|
+| Amazon S3 or S3-compatible | Endpoint (blank for AWS; set for Wasabi, Backblaze, R2, MinIO), region, bucket, path prefix, access key, secret key, storage class (Standard, Standard-IA, Glacier Instant Retrieval, Deep Archive) |
+| SFTP | Host, port (22), user, password or a PEM private key (the key wins when both are set), remote path |
+| Local folder or mounted NAS | An absolute folder on the Odoo server that the Odoo user can write to. Copies go into a sub-folder per database |
+| Google Drive, Dropbox, OneDrive | Client id and secret from your own app with the provider, the folder, and a refresh token that **Get refresh token** fetches for you |
+
+For the three cloud drives the form shows the exact redirect address to register with the provider. Press **Get refresh token**, sign in, and Odoo stores the token itself; nothing is copied by hand. It needs Odoo served over https (localhost is allowed for tests), and the sign-in has to be finished within 15 minutes. Common provider errors, such as a redirect mismatch or a wrong client secret, come back as a plain sentence saying what to fix.
+
+<Shot src="/odoo-guides/odoo-automatic-database-backup/dest-s3.webp" alt="Destination form for an S3-compatible Wasabi bucket with endpoint, region, bucket name, path prefix, masked access and secret keys and the Standard-IA storage class, with Test Connection and Run Backup Now buttons in the header" width={1440} height={900} caption="An S3-compatible destination. Keys are masked on screen." />
+
+The other tabs, on every kind:
+
+- **Encryption**: **Encrypt before upload** is on by default. A passphrase here overrides the system one. The archive is encrypted on the Odoo server with AES-256-GCM, the key derived from the passphrase with PBKDF2-SHA256 at 200,000 rounds, so the storage provider only ever holds ciphertext.
+- **Compression and Bandwidth**: ZIP, GZIP or XZ, a level from 1 to 9, and a maximum upload speed.
+- **Retention**: keep the last N backups (default 14), keep N days (default 30), or grandfather-father-son (the default): the newest 7 backups, the newest of each of the last 4 weeks and the newest of each of the last 12 months. Counted per database.
+- **Notes**.
+
+Then press **Test Connection**. The wizard checks the destination answers and, with **upload test** ticked, writes a 1 KB file and deletes it again, which proves the credentials can write and delete.
+
+<Shot src="/odoo-guides/odoo-automatic-database-backup/test-connection.webp" alt="Test backup destination wizard with the upload test option and a Run Test button" width={1440} height={900} caption="Test Connection: reach the destination, write a test file, delete it." />
+
+<Callout title="Install the provider library for S3, SFTP and Dropbox">
+The S3 destination needs the Python package `boto3` on the Odoo server, SFTP needs `paramiko` and Dropbox needs the `dropbox` SDK. The module does not install them and does not ask for them at install time, so the module installs fine and the first backup then fails with, for example, "S3 destination requires boto3", as on the run shown further down. Google Drive, OneDrive and local folders need nothing extra.
+</Callout>
+
+## Step 3: a schedule
+
+**Cloud Backup, Schedules, New**. A schedule says how often, which databases and which destinations:
+
+- **Interval**: every N hours, daily, weekly or monthly.
+- **What to back up**: the current database, every database on the server, or a list of names separated by semicolons. **Include filestore** is on by default; off gives a database-only dump that is quicker and smaller but has no attachments.
+- **Destinations**: one or more. The same backup is sent to each, so one schedule can feed a NAS and a cloud bucket.
+- **Pre-backup hooks**: SQL run before the dump (for example `ANALYZE;`) and Python run in Odoo's sandbox with `env` and `log`. A Python error is logged and the backup carries on.
+- **Notifications**: mail on failure (on by default) and on success (off), to the addresses given or the default alert address, and a webhook URL that receives a Slack-format message.
+
+Saving the schedule creates a scheduled action called **Cloud Backup: &lt;schedule name&gt;**, kept in step when you change the interval or archive the schedule, and removed when you delete it. The form shows the next run, the last run and how many times it has run. **Run Now** runs the schedule straight away while you wait.
+
+<Shot src="/odoo-guides/odoo-automatic-database-backup/schedule-form.webp" alt="Backup schedule form named Nightly full backup, daily, with its linked scheduled action, next run time, last run and run count, and a Run Now button" width={1440} height={900} caption="A nightly schedule and the scheduled action it drives." />
+
+<Callout title="The run-at hour does not set the time yet">
+The schedule form has **Run at (hour)**, **day of week** and **day of month** fields, but in the version reviewed they are not passed to the scheduled action: daily means every 24 hours from when the schedule was saved, weekly every 7 days and monthly every 30 days. To get a 02:00 backup, open the scheduled action (Settings, Technical, Scheduled Actions, "Cloud Backup: ...") and set its next execution date to 02:00 once; it keeps that time after.
+</Callout>
+
+## Step 4: what each night does
+
+Each run, for each database and each destination, creates one **Backup Run** (BR000001, BR000002...) and goes through the same steps, written to the run's **Transcript** as it goes:
+
+1. Pre-backup hooks, if any.
+2. `pg_dump` in custom format, without owners or privileges.
+3. A tar of the filestore.
+4. A zip of the dump, the filestore tar and `manifest.json` (database, time, whether the filestore is in it, destination, encryption).
+5. Encryption, when on, to `.zip.aes`.
+6. The SHA-256 of the file to upload, which is recorded on the run.
+7. Upload to the destination, then a check that the uploaded size matches.
+8. Retention: older runs that fall outside the policy are deleted from the destination and marked **Pruned**.
+9. Mail and webhook, as the schedule says.
+
+<Shot src="/odoo-guides/odoo-automatic-database-backup/run-list.webp" alt="Backup Runs list with green successful runs to two local destinations and one red failed run to the S3 bucket, with database, destination, state, start time, duration, sizes and encryption" width={1440} height={900} caption="Backup Runs: green for good, red for failed, grey once pruned." />
+
+The run form shows the state, the times and duration, the dump size and uploaded size, the remote path, the SHA-256 and any error, with the **Transcript** and **Manifest** tabs. Filters on the list pick out failed runs, the last 7 or 30 days, encrypted runs and runs still available (not pruned), and group them by destination, database or state. The destination itself keeps the last status, last size, last error and a count of successes and failures.
+
+<Shot src="/odoo-guides/odoo-automatic-database-backup/run-failed.webp" alt="Failed backup run to an S3 bucket with the error S3 destination requires boto3 and the transcript tab showing each step up to the failure" width={1440} height={900} caption="A failed run says why in one line, with the full transcript underneath." />
+
+## Step 5: getting a backup back
+
+On a run, **Download Backup** fetches the archive from its destination into the server's temp folder and tells you the path. **Restore...** opens a wizard that downloads it, decrypts it (with the passphrase you type, or the destination's or the system one) and unpacks it, then writes out the commands to finish:
+
+- `createdb` and `pg_restore` into a new database called `restored_<name>`;
+- unpacking `filestore.tar` and moving it into the data directory under the new name.
+
+It never writes over an existing database. That is on purpose, and it is also why a restore needs someone with shell access to the server.
+
+<Shot src="/odoo-guides/odoo-automatic-database-backup/restore-done.webp" alt="Restore wizard after Download and Unpack, showing the folder the encrypted backup was decrypted and unpacked into and the createdb, pg_restore and filestore commands to restore it as a new database" width={1440} height={900} caption="After Download and Unpack: the folder and the exact commands to restore into a new database." />
+
+<Callout title="What the listing says and what the code does">
+The store description mentions a few things the version reviewed (20.0.1.0.1) does not do. There is no health dashboard or 30-day graph: the run list and the destination's last status are the health view. Restore is not one click: it unpacks and gives the commands, as above. The manifest is a plain JSON file with the SHA-256 kept in Odoo, not a signed one. The upload speed limits (per destination and global) are stored but not applied to uploads, and GZIP produces the same zip as ZIP. Webhooks send a Slack-format message, which Slack and compatible endpoints accept; there is no Telegram format. The module does not skip unchanged files between runs: each run is a full backup.
+</Callout>
+
+## A copy in your own office too
+
+A cloud bucket protects you from a dead server. It does not help if the hosting account is the thing you lose. The **Local Backup Agent Link** add-on lets the free WT Local Backup Agent for Windows download every finished backup to a PC, USB drive or NAS in the office, check it and report back to Odoo.
+
+<WhenLive slug="odoo-backup-local-pc-nas">
+
+See [Odoo backups on your own PC or NAS](/odoo-guides/odoo-backup-local-pc-nas/) for pairing, what the agent checks and how Odoo shows each verified copy.
+
+</WhenLive>
+
+## Where to go from here
+
+The printable guide covers every field and button with a menu map. The Windows agent is a free download from the [WT Local Backup Agent page](/backup/). If you want backups set up on your server, with a destination, a schedule and a tested restore, [get in touch](/contact/).

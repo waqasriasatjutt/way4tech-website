@@ -1,0 +1,125 @@
+---
+title: "Auto cancel expired quotations and auto confirm old ones in Odoo 20"
+metaTitle: "Auto Cancel Expired Quotations in Odoo"
+description: "Two free Odoo 20 jobs: cancel quotations past their expiration date every day, and confirm quotations older than a set number of days. Plus line numbers."
+targetQuery: "odoo auto cancel expired quotations"
+category: "Operations"
+summary: "How the Auto Cancel Expired Quotations and Auto Confirm Sale Orders jobs choose their quotations, how to switch them on, off and change the age limit, how they behave together, and the line number column on sale and purchase orders."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-free-modules-sales-inventory-automation"
+seriesOrder: 1
+modules:
+  - name: "Auto Cancel Expired Quotations"
+    technical: "wt_auto_cancel_quotation"
+    version: "20.0"
+    note: "Free (LGPL-3), Odoo 20 Community, needs Sales"
+  - name: "Auto Confirm Sale Orders"
+    technical: "wt_auto_confirm_so"
+    version: "20.0"
+    note: "Free (LGPL-3), Odoo 20 Community, needs Sales"
+  - name: "Sale and Purchase Order Line Numbers"
+    technical: "wt_order_line_numbers"
+    version: "20.0"
+    note: "Free (LGPL-3), Odoo 20 Community, needs Sales and Purchase"
+related: ["odoo-free-modules-sales-inventory-automation", "odoo-auto-validate-delivery-receipt"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does Odoo cancel a quotation when its expiration date passes?"
+    a: "Not on its own. Standard Odoo only shows the date. With Auto Cancel Expired Quotations a daily job cancels every quotation in Quotation or Quotation Sent state whose Expiration date is before today."
+  - q: "How do I change the number of days before a quotation is confirmed?"
+    a: "Turn on developer mode, open Settings, Technical, System Parameters and change wt_auto_confirm_so.days. It starts at 7. Then switch on the Auto-Confirm Aged Quotations scheduled action, which is installed switched off."
+  - q: "Are the line numbers printed on the quotation PDF?"
+    a: "No. The # column is on the order lines on screen, for sale orders and purchase orders. The printed quotation and purchase order are not changed."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Quotations pile up. Some expire and nobody cancels them, so the pipeline and the quotation count look better than they are. Others sit for weeks for customers who always buy, waiting for someone to click Confirm. Two of our [free Odoo 20 modules](/odoo-guides/odoo-free-modules-sales-inventory-automation/) handle each case with a daily job, and a third puts a line number on every order line so a customer can say "line 4" on the phone.
+
+| Module | Technical name | What it adds | On after install? |
+|---|---|---|---|
+| Auto Cancel Expired Quotations | `wt_auto_cancel_quotation` | A daily job that cancels expired quotations | Yes |
+| Auto Confirm Sale Orders | `wt_auto_confirm_so` | A daily job that confirms old quotations, and a system parameter for the age | No, switch it on |
+| Sale and Purchase Order Line Numbers | `wt_order_line_numbers` | A # column on sale and purchase order lines | Yes |
+
+All three are free under LGPL-3 and need the Sales app (the line numbers also need Purchase).
+
+## Auto cancel expired quotations
+
+Standard Odoo gives every quotation an **Expiration** date (the validity date) and shows it in red once it has passed, but leaves the quotation open. With the module installed, a scheduled action named **Auto-Cancel Expired Quotations** runs once a day and cancels every quotation that:
+
+- is in **Quotation** or **Quotation Sent** state, and
+- has an Expiration date, and
+- whose Expiration date is before today.
+
+Each one is cancelled with Odoo's normal Cancel, exactly as if a salesperson had clicked it, so the chatter shows the state change. Quotations with no Expiration date are never touched, and neither are confirmed orders. If one quotation cannot be cancelled, it is skipped, a warning naming it goes into the server log, and the job carries on with the rest.
+
+<Shot src="/odoo-guides/odoo-auto-confirm-cancel-expired-quotations/ac-cancelled.webp" alt="Sales quotations list where two quotations whose expiration date had passed now show the Cancelled status among open quotations and confirmed orders" width={1440} height={900} caption="After the job ran: the two expired quotations are Cancelled, the rest are untouched." />
+
+### Setting it up
+
+There is nothing to set. The job is installed switched on and runs once a day as the administrator. To set how long a quotation stays valid, use Odoo's own setting: **Sales, Configuration, Settings, Quotations and Orders, Default Quotation Validity** fills the Expiration date of new quotations. A quotation template can carry its own validity too.
+
+To switch the job off or change when it runs, turn on developer mode (Settings, Activate the developer mode), then **Settings, Technical, Automation, Scheduled Actions** and open **Auto-Cancel Expired Quotations**. Untick **Active** to stop it, change **Next Execution Date** to move the time of day, or click **Run Manually** to cancel today's expired quotations straight away.
+
+<Shot src="/odoo-guides/odoo-auto-confirm-cancel-expired-quotations/ac-cron.webp" alt="Scheduled action form Auto-Cancel Expired Quotations on model Sales Order, active, running every 1 day with the code model._cron_cancel_expired_quotations()" width={1440} height={900} caption="The scheduled action: active, daily, with a Run Manually button." />
+
+<Callout title="Today means the administrator's today">
+The job compares the Expiration date with today's date in the time zone of the user it runs as, the administrator. A quotation that expires on the 10th is cancelled by the first run on the 11th.
+</Callout>
+
+## Auto confirm old quotations
+
+Some businesses quote, and unless the customer says no, the order goes ahead. The **Auto-Confirm Aged Quotations** job confirms every quotation that:
+
+- is in **Quotation** or **Quotation Sent** state, and
+- has an **Order Date** at least the set number of days in the past (7 unless you change it).
+
+Each one is confirmed with Odoo's normal Confirm, so everything that follows confirmation in your database happens: the delivery is created, the order moves to Sales Order, and any automation you have on confirmation runs. If a quotation cannot be confirmed, for example because a required field is missing, it is skipped, a warning goes into the server log and the job moves on.
+
+### Switching it on
+
+The job is installed **switched off** so that nothing is confirmed by surprise.
+
+1. Turn on developer mode.
+2. **Settings, Technical, Parameters, System Parameters**. Find `wt_auto_confirm_so.days`. It holds `7`. Change it to the number of days a quotation should wait.
+3. **Settings, Technical, Automation, Scheduled Actions**, open **Auto-Confirm Aged Quotations**, tick **Active** and save. Set **Next Execution Date** to the time you want it to run each day.
+
+<Shot src="/odoo-guides/odoo-auto-confirm-cancel-expired-quotations/ac-param.webp" alt="System Parameters list filtered to wt_auto_confirm_so.days with the value 7" width={1440} height={900} caption="The age limit: one system parameter, 7 days to start with." />
+
+<Shot src="/odoo-guides/odoo-auto-confirm-cancel-expired-quotations/ac-confirm-cron.webp" alt="Scheduled action form Auto-Confirm Aged Quotations on Sales Order, running every 1 day, with the Active switch off as installed" width={1440} height={900} caption="Auto-Confirm Aged Quotations as installed: switched off until you turn it on." />
+
+<Callout title="Age is the Order Date, not the Expiration">
+The job looks only at the quotation's Order Date. It does not check the Expiration date, the customer or the amount. A quotation whose Expiration has already passed is still confirmed once it is old enough, and editing a quotation does not reset its age unless the Order Date changes. Odoo sets the Order Date again when an order is confirmed, so confirmed orders show the day they were confirmed.
+</Callout>
+
+## Running both together
+
+The two jobs pick from the same quotations. If both are on, a quotation that has expired and is also older than the age limit is cancelled or confirmed depending on which job runs first that day. Decide which rule matters to you: confirming quotations nobody refused, or cancelling quotations nobody accepted. If you use both, give your quotations an Expiration date shorter than the auto confirm age and run the cancel job first, or switch one of them off.
+
+If the [Auto Validate Delivery](/odoo-guides/odoo-auto-validate-delivery-receipt/) module is also installed, every quotation the job confirms has its delivery validated as well, so goods are taken out of stock without anyone touching the order. Be sure that is what you want before switching the auto confirm job on.
+
+## Line numbers on sale and purchase orders
+
+Install **Sale and Purchase Order Line Numbers** and a **#** column appears as the first column of the order lines on every sale order (quotations included) and every purchase order (requests for quotation included).
+
+<Shot src="/odoo-guides/odoo-auto-confirm-cancel-expired-quotations/ln-sale.webp" alt="Sale order lines with a # column numbering the product lines 1, 2 and 3, the Furniture and Services section lines showing 0 and a note line with no number" width={1440} height={900} caption="Product lines are numbered 1, 2, 3; sections and notes are skipped." />
+
+- Only product lines are numbered. Section and note lines do not use up a number, so the numbers run 1, 2, 3 across the sections. On sale orders a section line shows a 0 in the column; note lines and purchase order sections show nothing.
+- The number follows the order of the lines. Drag a line to a new position and the lines are renumbered.
+- The number is worked out when the order is shown, not stored, so it cannot be searched, grouped or exported, and there is nothing to fix after reordering.
+- The column is optional: hide it for yourself from the column menu at the right end of the lines' header.
+
+<Shot src="/odoo-guides/odoo-auto-confirm-cancel-expired-quotations/ln-purchase.webp" alt="Purchase order lines with the # column numbering each product line" width={1440} height={900} caption="The same column on a purchase order." />
+
+<Callout title="On screen only">
+The numbers appear on the order form in the back office. The printed quotation, the sale order PDF, the purchase order PDF, the customer portal and invoices are not changed.
+</Callout>
+
+## Uninstalling
+
+Uninstalling a module stops it. Quotations already cancelled or confirmed stay as they are; the line number column simply disappears. The system parameter `wt_auto_confirm_so.days` and the two scheduled actions are removed with their modules.
+
+Back to [all ten free modules](/odoo-guides/odoo-free-modules-sales-inventory-automation/).

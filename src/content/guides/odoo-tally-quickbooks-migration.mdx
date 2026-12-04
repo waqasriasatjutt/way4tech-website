@@ -1,0 +1,150 @@
+---
+title: "Migrating your books into Odoo: chart of accounts, open invoices and a trial balance that matches"
+metaTitle: "Tally and QuickBooks to Odoo Migration"
+description: "Move a company from Tally or QuickBooks Desktop into Odoo 20: map accounts, dry run, run in batches, then check the trial balance account by account."
+targetQuery: "tally quickbooks to odoo migration"
+category: "Integration"
+summary: "How the Accounting Data Migration engine moves a company into Odoo 20: a project per company, mapping with suggestions, a dry run that writes nothing, a run in background batches and a reconciliation against the old trial balance, with the free WT Migrator desktop app."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-tally-quickbooks-migration"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-tally-quickbooks-migration.pdf"
+  pages: 29
+modules:
+  - name: "Accounting Data Migration (Engine)"
+    technical: "wt_migration_base"
+    version: "20.0"
+    note: "USD 79, Odoo 20, needs only Invoicing or Accounting. The engine the two readers run on"
+  - name: "Tally to Odoo Migration"
+    technical: "wt_migration_tally"
+    version: "20.0"
+    note: "USD 120, Odoo 20, reads the XML files TallyPrime and Tally.ERP 9 export"
+  - name: "QuickBooks Desktop to Odoo Migration"
+    technical: "wt_migration_quickbooks"
+    version: "20.0"
+    note: "USD 100, Odoo 20, reads IIF lists and CSV or Excel reports"
+related: ["odoo-tally-to-odoo-migration", "odoo-quickbooks-desktop-to-odoo-migration", "odoo-20-whats-new-migration"]
+linkFrom: ["/products/wt-migration-base/", "/products/wt-migration-tally/", "/products/wt-migration-quickbooks/"]
+sources: []
+faqs:
+  - q: "Does the migration write anything before I am ready?"
+    a: "No. Analyse, mapping and the dry run only read. The dry run lists every record the run would create, update or leave alone, with amounts, and writes nothing. Only Start run or Run now writes, and only after a confirmation."
+  - q: "What happens if I run the migration twice?"
+    a: "Nothing is duplicated. Every record the run creates gets an external id built from the source, so a second run finds it and updates it or leaves it alone. A run that stops half way continues where it stopped. Posted entries are never rewritten unless you tick Rewrite entries that changed in the source."
+  - q: "Are my old invoices moved one by one?"
+    a: "The invoices and bills still open at the cutover are created as real posted documents with their date and due date and the old number as the reference, so you can register payments against them. Paid history goes into one opening balance entry, or, if you choose Full voucher history, every voucher becomes a posted journal entry."
+  - q: "How do I know the figures are right?"
+    a: "After the run the module compares Odoo's trial balance at the cutover with the source, account by account and customer by customer, and checks that the clearing account is zero. When Tally's own trial balance is uploaded, Odoo is also compared with that report line by line. The result prints as a PDF and downloads as Excel."
+  - q: "Do I need the desktop app?"
+    a: "Not with export files: the Tally and QuickBooks modules read them in Odoo. The free WT Migrator app is for reading Tally over the office network or QuickBooks Desktop on the same PC, and it sends the result to the migration project as a package."
+  - q: "Who can run a migration?"
+    a: "Only users with the Accounting administrator role. The Data Migration app is hidden from everyone else, and each project is limited to the companies the user can open."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Moving a company off Tally or QuickBooks Desktop is rarely about the customer list. The hard part is the money: every ledger landing on the right Odoo account, the invoices still unpaid at the cutover arriving as invoices you can collect, taxes that are not guessed, and an accountant who can see that the books in Odoo say the same as the books they left. This guide covers how our **Accounting Data Migration** modules do that on Odoo 20, one project per company, and where the free WT Migrator desktop app fits in. The screenshots come from a test database with two invented companies: a Pakistani trading company coming from Tally and an American supplies company coming from QuickBooks.
+
+## The modules
+
+| Module | Technical name | Price | What it adds |
+|---|---|---|---|
+| Accounting Data Migration (Engine) | `wt_migration_base` | USD 79 | The project, mapping, dry run, run, reconciliation, PDF and Excel, and the link to the desktop app |
+| Tally to Odoo Migration | `wt_migration_tally` | USD 120 | Reads Tally's own XML export files |
+| QuickBooks Desktop to Odoo Migration | `wt_migration_quickbooks` | USD 100 | Reads IIF lists and CSV or Excel reports |
+
+The engine depends only on Odoo's accounting module, so it runs on Community with Invoicing as well as on Enterprise. On its own it reads packages from the desktop app; to read export files directly in Odoo, add the reader for your source. Installing a reader installs the engine with it.
+
+The app is called **Data Migration** and has one menu, **Migrations**. Only an **Accounting administrator** sees it, and a project only shows to users who can open its company.
+
+## One project per company, six steps
+
+A migration is a project that moves one company in the source into one Odoo company. The status bar shows the steps: **Upload, Analyse, Map, Dry run, Run, Reconcile**, plus **Failed** if a batch stopped. The **Checklist** tab ticks off what is done: source data received, analysed, mapping done with taxes confirmed, a dry run without errors, migrated, and trial balance matches.
+
+<Shot src="/odoo-guides/odoo-tally-quickbooks-migration/project-checklist.webp" alt="Odoo migration project form with the status bar Upload, Analyse, Map, Dry run, Run, Reconcile, the source dates and currency, the What to move options and the checklist tab" width={1440} height={900} caption="A project: the source, what to move, and the checklist of what is left." />
+
+On the form you set:
+
+- **Source**: export files from Tally, QuickBooks exports, or a package from the desktop app.
+- **Company in the source**, **Source currency**, **Books begin from** and **Fiscal year starts** (month and day, such as 07-01). Analyse fills these from the files when it can.
+- **Cutover date**: balances are taken at the end of this day. It is required.
+- **What to move**: Masters (accounts, customers, vendors, products, units, warehouses, taxes), Opening balances, Open invoices and bills, or Full voucher history instead of open items.
+- **Set the company currency to the source currency**: only possible while the Odoo company has no journal items.
+
+## Analyse
+
+Upload the files on **Source files** and press **Analyse**. The source is read and counted: ledgers or accounts, customers and vendors, products, units, godowns or warehouses, tax ledgers, cost centres, open bills, vouchers to the cutover and foreign currencies. Anything wrong is listed in plain words on the **Analysis** tab, such as a voucher that does not balance or opening balances that do not add up. Nothing is written to your accounts.
+
+## Map: every account gets a target
+
+**Suggest mapping** gives every source account a target, and **Refresh suggestions** fills in what is still empty without touching anything you changed by hand. The order of suggestions is:
+
+1. customer and vendor ledgers go to the receivable and payable control accounts;
+2. the source's profit and loss ledger goes to Odoo's undistributed earnings;
+3. an Odoo account with the same code;
+4. an Odoo account with the same name;
+5. otherwise a new account, with a free code in the range of its type.
+
+An extra line, **Opening Balance Clearing**, is created for the clearing account the migration posts through. For each line you can choose **Use existing**, **Create** (with the new code, name, type and, for bank and cash ledgers, a bank or cash journal) or **Do not migrate**. The **Why** column says where each suggestion came from.
+
+<Shot src="/odoo-guides/odoo-tally-quickbooks-migration/mapping-accounts.webp" alt="Mapping tab listing each source ledger with its group, balance at the cutover, the target Use existing or Create, the Odoo account or the new code and type, and the reason for the suggestion" width={1440} height={900} caption="The chart of accounts mapping, with the balance at the cutover and why each line was suggested." />
+
+**Taxes are never guessed.** Each tax is suggested by its rate and use, but stays unused until you tick **Confirmed** on it or press **Accept tax suggestions**. While a tax that products use is unconfirmed, a warning shows on the tab. Units are matched by name (Nos and Pcs to Units, Kgs to kg) and godowns become warehouses when Inventory is installed. <Shot src="/odoo-guides/odoo-tally-quickbooks-migration/mapping-taxes.webp" alt="Mapping tab further down: two Tally tax ledgers with the suggestion Create a new tax and the Confirmed box not yet ticked, then units of measure matched to kg and Units or created, and three godowns" width={1440} height={900} caption="Taxes wait for your confirmation; units and godowns are matched or created." />
+
+At the bottom you can pick the sales and purchase journals for the open invoices and bills, and two switches: **Rewrite entries that changed in the source** and **Reuse customers and vendors with the same name**.
+
+## Dry run: the exact plan, written nowhere
+
+**Dry run** builds the full plan and stores it on the **Dry run** tab: a summary per step (currencies, chart of accounts, journals, cost centres, units, product categories, taxes, customers and vendors, products, warehouses, currency rates, open invoices and bills, the opening balance entry) with how many records will be created, updated, left unchanged, matched to an existing record, skipped, blocked or in conflict. Below it is every single record with its amount and the external id it will carry. **Download as Excel** gives you the same list to go through with the client.
+
+<Shot src="/odoo-guides/odoo-tally-quickbooks-migration/dry-run.webp" alt="Dry run tab with a table of steps and counts of records to create, update, keep or skip, followed by the warnings and the list of planned records" width={1440} height={900} caption="The dry run: what each step will do, before anything is written." />
+
+Blocked lines stop the run, with the reason: an account with no target, an account type not set, a company locked up to a date after the opening entry, a source in a different currency from the company, or a source tag already used by another company in the database. Warnings, such as analytic accounting being off so cost centres are skipped, do not stop it.
+
+## Run in batches
+
+**Start run** asks for confirmation, then queues the work. A scheduled action, **Data migration: write the next batches**, writes it in the background, 200 records per batch by default (the **Batch size** on the **Run log** tab), with a progress bar on the form. **Run now** does the same in one go in your browser, which suits small companies. Each batch is written on its own; if one fails, the project goes to **Failed** with the reason, and running again continues from where it stopped. **Back to mapping** returns a project to mapping at any point without losing what was already created.
+
+What the run writes:
+
+- the masters, each tagged with an external id `wt_migrator.<source tag>_<kind>_<key>`;
+- the invoices, bills and credit notes open at the cutover, as real posted documents with their date and due date, numbered by Odoo with the source number kept as the reference, foreign currency ones in their currency;
+- one **opening balance entry** at the cutover in a **Migration opening balances** journal (code MIG). With full history, every voucher instead becomes a posted entry in a **Migration history** journal (MIGH), with the opening entry the day before the books begin.
+
+When nothing is left to write, the project reconciles itself. The **Run log** tab keeps every step: what each batch created, updated and posted, and every dry run before it.
+
+<Shot src="/odoo-guides/odoo-tally-quickbooks-migration/run-log.webp" alt="Run log tab with batch size 200, 48 records to write and 48 written, and log lines for each step from the company currency to the opening balance entry and the trial balance check" width={1440} height={900} caption="The run log: each step, what it wrote, and the final check." />
+
+## Reconcile
+
+The **Reconciliation** tab compares the source with Odoo at the cutover:
+
+- **Against the source's own trial balance**, when the source gives one (Tally does): line by line, the way Odoo's trial balance shows it.
+- **Migration postings by account**: what should be on each Odoo account against what is there.
+- **Customers and vendors**: the balance of each party.
+
+The **Clearing account balance** must be zero, and **Trial balance matches** is ticked when every line agrees. **PDF** prints the reconciliation for the accountant to sign; **Excel** downloads it with a summary sheet.
+
+<Shot src="/odoo-guides/odoo-tally-quickbooks-migration/reconciliation.webp" alt="Reconciliation tab with Trial balance matches ticked, the clearing account balance at zero, and per account the source amount, the Odoo amount and the difference" width={1440} height={900} caption="The check that matters: every account, source against Odoo, difference zero." />
+
+## The WT Migrator desktop app
+
+Some sources cannot be uploaded: a Tally that only runs on the office network, or a QuickBooks Desktop company file on one PC. The free [WT Migrator](/migrator/) Windows app reads those. It talks to Tally through Tally's own XML server on port 9000 (nothing to install in Tally) and to QuickBooks Desktop through the QuickBooks SDK on the same PC, and it can also read the same export files. It is a seven step wizard (Source, Company and period, Odoo, Mapping, Dry run, Run, Reconciliation) that keeps everything in a `.wtmig` project file, and it has a command line too.
+
+To hand the data to this module, open the project's **Desktop app** tab and press **New pairing code**. The code (MIG-XXXX-XXXX) works once and for seven days; the tab also shows an invite link and a QR code. Pair the app with it, then use **Send to Odoo** in the app, or save the package (`.wtpkg`) and upload it with **Upload a package** on the Source files tab. The package is checked file by file before it is analysed. **Unpair** cuts the app off.
+
+<Shot src="/odoo-guides/odoo-tally-quickbooks-migration/desktop-tab.webp" alt="Desktop app tab of a migration project showing a pairing code, its expiry, the invite link, the paired device and the time the package was received, with a QR code" width={1440} height={900} caption="Pairing the desktop app: a single use code, then packages arrive on the project." />
+
+<Callout title="Writing straight to Odoo from the app">
+The app can also write to Odoo directly over the external API with an API key, without these modules. In the version reviewed it does that for Odoo 16 to 19, and the paid steps (opening balances, open items and history) then need a license file from us. On Odoo 20, send the package to this module instead: the module runs every step itself.
+</Callout>
+
+## The chapters
+
+Each source has its own chapter: [Tally to Odoo](/odoo-guides/odoo-tally-to-odoo-migration/), from Tally's Export menu to the line by line check against Tally's trial balance, and [QuickBooks Desktop to Odoo](/odoo-guides/odoo-quickbooks-desktop-to-odoo-migration/), from the IIF lists and reports to the open bills in Canadian dollars.
+
+## Where to go from here
+
+The full printable guide walks every tab and button with both test companies. If you would rather we ran the migration and handed you a signed reconciliation, [get in touch](/contact/).

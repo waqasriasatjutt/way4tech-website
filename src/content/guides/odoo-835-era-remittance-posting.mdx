@@ -1,0 +1,91 @@
+---
+title: "835 remittance posting in Odoo: read the ERA, match the claims, prove the deposit and post"
+metaTitle: "835 ERA Remittance Posting in Odoo"
+description: "Post 835 ERA files in Odoo: read the file, match each row to a claim, refuse a deposit that does not balance, post payments and adjustments, raise denials."
+targetQuery: "835 remittance posting odoo"
+category: "Industry"
+summary: "How the US Medical Billing and RCM module reads an 835 electronic remittance, matches rows to claims with a stated confidence, checks the deposit against the payments and provider adjustments, and posts payments, CARC adjustments, patient responsibility and denials."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-medical-billing-rcm"
+seriesOrder: 2
+modules:
+  - name: "US Medical Billing and RCM"
+    technical: "wt_medical_billing"
+    version: "20.0"
+    note: "USD 1,499, Odoo 20 Community (20.0.2.0.1) and Odoo 19 Community (19.0.2.0.0)"
+related: ["odoo-medical-billing-rcm", "odoo-837p-claim-scrubber", "odoo-medical-denial-management-appeals"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "What happens if the 835 does not add up?"
+    a: "Match and Reconcile stops with the deposit, the computed total and the difference. A remittance can only be posted once it is reconciled and balanced, so a truncated or misread file never reaches the claims."
+  - q: "Can the same 835 be posted twice?"
+    a: "No. The payer's trace number is unique, so the same remittance loaded again under another file name is refused."
+  - q: "What if the payer sends a claim that is not ours?"
+    a: "Open the row and press Not Our Claim. The row stops blocking the deposit and nothing is posted for it."
+  - q: "Does posting create accounting entries?"
+    a: "No. Posting moves the money onto the claims, which drives their balances, AR and denials. The only accounting document the module raises is your own invoice to the client from a billing run."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To post an 835 in Odoo, create a remittance under **Operations, Payments, Remittances**, attach the 835 file, press **Read the File**, then **Match and Reconcile**, check any guessed matches, and press **Post**. The payments, adjustments and patient responsibility land on the claims, and every refused claim or line raises a denial. This chapter of the [medical billing guide](/odoo-guides/odoo-medical-billing-rcm/) covers each step and what the module refuses to do.
+
+## Before you start
+
+- The claims were sent from the module, so the 835's claim numbers (CLP01) and line control numbers (REF*6R) are the module's own. Claims billed elsewhere cannot be matched.
+- Have the 835 file itself, not the payer's PDF of it.
+
+## Step 1: read the file
+
+**New**, pick the practice and the payer, attach the file and press **Read the File**. The header fills in: deposit amount, trace number, effective date, payment method, payer and payee names, payee NPI and production date. Each claim in the file becomes a row with its status, charge, paid, write off and patient responsibility, its service lines and its CAS adjustments, and provider level adjustments (PLB) go on their own tab. A file that is not an 835 is refused with the error type only, never the segment, because a segment can name a patient. Reading again is allowed until the remittance is posted.
+
+<Shot src="/odoo-guides/odoo-835-era-remittance-posting/remittance-form.webp" alt="Posted remittance for a fictional payer showing deposit amount, trace number, effective date, the totals block with charges, paid, written off, patient responsibility, provider adjustments and difference, and the claim rows tab with match method for each row" width={1440} height={900} caption="A posted remittance: deposit, totals that balance, and one row per claim." />
+
+## Step 2: match and reconcile
+
+**Match and Reconcile** attaches every row to a claim, on the best evidence it has, and records how:
+
+| Match | Evidence |
+|---|---|
+| Claim number | CLP01 equals our claim number |
+| Line control number | Our line control number echoed on a line, when the payer mangled CLP01 |
+| Payer claim number | The payer's own number from an earlier remittance on the same practice |
+| Member ID and amount | The member id on the policy and an identical charge; flagged as a guess |
+| Matched by hand | A person picked the claim |
+| Not ours | A person marked it as someone else's claim |
+
+Service lines are then matched to claim lines by line control number, procedure and charge, or position.
+
+The deposit is then proved: the BPR amount must equal the claim payments less the provider adjustments. If it does not, the button stops with both figures and the difference, and the remittance stays Parsed. Banners on the form show a difference, unmatched rows and guessed matches.
+
+Open a row to deal with it. **Confirm This Match** accepts a guessed match. **Not Our Claim** marks a row the payer sent for somebody else (a shared NPI, another billing company) so it stops blocking the deposit. Rematching never undoes a person's decision.
+
+<Shot src="/odoo-guides/odoo-835-era-remittance-posting/remittance-row.webp" alt="Remittance row form with Confirm This Match and Not Our Claim buttons, match method status bar, the matched claim, the claim status from the payer and the service lines with CAS adjustment group and reason codes" width={1440} height={900} caption="One remittance row: the claim it matched, how, and its adjustments." />
+
+## Step 3: post
+
+**Post** is refused unless the remittance is reconciled, balanced and has no unmatched rows. Posting then:
+
+1. moves each matched claim to **Paid** when nothing is left for the payer, **Adjudicated** when a balance remains, or **Denied** when the payer denied it, and stores the payer's claim number on it;
+2. updates the claim's paid, written off and patient responsibility amounts from the posted rows, so balances can never disagree with what was posted;
+3. raises a **denial** for each refused claim, and for each service line that paid nothing inside a paid claim, one per line and reason code, with the CARC, remark codes, amount and denial date;
+4. recovers earlier open denials on the same claim when money now arrives for them, in part or in full;
+5. writes a PHI access log entry for the posting.
+
+A claim the payer settled in full still shows in patient balances while the patient owes a deductible or coinsurance. A second 835 against the same claim, such as a reversal or a reprocessed claim, is accepted and brings the claim back for someone to look at.
+
+**Operations, Payments, Posted Payments** lists every remittance row with its match, amounts, allowed amount and whether it has already been billed to the client. Filters on the remittance list: Does Not Balance, Has Unmatched Rows, Has Guessed Matches, Waiting To Post, Posted, Paid This Month.
+
+<Shot src="/odoo-guides/odoo-835-era-remittance-posting/posted-payments.webp" alt="Posted payments list of remittance rows with effective date, remittance, practice, payer, control number, matched claim, status, charges, paid, written off and patient responsibility" width={1440} height={900} caption="Posted Payments: every claim row from every 835." />
+
+## What cannot be undone here
+
+A posted remittance cannot be cancelled or reset to draft. Reverse the payments on the claims, or load the payer's own reversal file. Before posting, **Cancel** and **Reset to Draft** are open.
+
+<Callout title="Remittance codes ship without wording">
+Adjustment reason codes (CARC) are created as remittances arrive, with no description, because the wording is maintained under licence. Load the descriptions you are entitled to use under Configuration, Code Tables, Adjustment Reason Codes. The code form also has a denial tick box whose help says denial worklists are built from it; nothing in the module reads it. Denials are raised from the 835 itself: a claim with status 4 (denied), or a line that paid nothing, with its CO, OA and PI adjustments.
+</Callout>
+
+Next: [working the denials and writing the appeal](/odoo-guides/odoo-medical-denial-management-appeals/).

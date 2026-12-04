@@ -1,0 +1,139 @@
+---
+title: "Mapping Odoo accounts to Tally ledgers: voucher types, party ledgers, bill-wise and item invoices"
+metaTitle: "Map Odoo Accounts to Tally Ledgers"
+description: "Set up the Odoo to Tally connector: pair the agent, pick documents and voucher types, map accounts, taxes and banks to Tally ledgers, choose item invoices."
+targetQuery: "odoo tally ledger mapping"
+category: "Integration"
+summary: "Pairing the agent, every setting on the What to send tab, the seven voucher type names, which masters the agent may create, accounting against item invoice mode, and the ledger mapping that Odoo checks against Tally's own ledger list."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-tally-integration"
+seriesOrder: 1
+modules:
+  - name: "Odoo to Tally Live Connector"
+    technical: "wt_tally_connector"
+    version: "20.0"
+    note: "USD 199, Odoo 20 (also sold for Odoo 19), needs Invoicing"
+related: ["odoo-tally-integration", "odoo-tally-sync-queue-reconciliation"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does the connector guess which Tally ledger an account goes to?"
+    a: "No. Suggest ledger mapping creates a line for each income, expense, current asset, current liability account, each tax and each bank and cash journal, and fills in a Tally ledger of the same name when Tally has one. Anything else you type. A document that uses an unmapped account waits in the queue and names the account."
+  - q: "How do I know a ledger name is right?"
+    a: "Press Read Tally lists. The agent sends Tally's ledger, voucher type, unit and cost centre lists, and each mapping line shows Found in Tally in green or Not in Tally in red."
+  - q: "Will Tally keep the Odoo invoice numbers?"
+    a: "Only if the Tally voucher type uses manual numbering and you tick Use Odoo numbers as Tally voucher numbers. With Tally's automatic numbering Tally gives its own number, and the Odoo number goes into the reference, the narration and the bill name."
+  - q: "Can stock items and godowns go to Tally?"
+    a: "Yes, in item invoice mode. Goods lines go as stock items with quantity, unit, rate and a godown you name, and the agent can create missing stock items, units and godowns. Services stay as ledger lines."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+This chapter of the [Odoo Tally integration guide](/odoo-guides/odoo-tally-integration/) covers the setup an Accounting Manager does once: pairing the agent, telling Odoo what to send and how, and mapping every Odoo account that documents touch to a Tally ledger. It all happens on one screen, **Tally, Dashboard** (also under **Tally, Configuration, Connection**), which holds one connection per company.
+
+## Pairing the agent
+
+The **Pairing** tab shows the pairing code, the date it runs out, an invite link and the same link as a QR code. A code is single use and valid for seven days. On the Tally PC, click the invite link (the agent registers `wttally://` links when it installs), or type the code and the Odoo address in the agent's **Pair with Odoo** tab. The agent asks you to confirm the address first.
+
+Once paired, the tab shows the agent PC, its Windows version, when it last reported, whether it is online (it counts as offline after three missed reports), whether Tally answers, the companies open in Tally and how many ledgers it read. The chatter records every pairing.
+
+- **New pairing code** makes a fresh code. An agent already paired keeps working.
+- **Revoke agent** cuts the paired agent off at its next call; it has to be paired again with a new code.
+
+<Shot src="/odoo-guides/odoo-tally-ledger-mapping/pairing.webp" alt="Pairing tab of the Tally connection in Odoo with the pairing code, the date it is valid until, the invite link, a QR code and the agent PC, last seen time, Tally answers flag and the companies open in Tally" width={1440} height={900} caption="Pairing: code, invite link and QR, then what the agent last reported." />
+
+## What to send
+
+The **What to send** tab decides which documents join the queue.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Send documents dated from | Today | Anything dated earlier is never sent, because it is already in Tally |
+| Customer invoices, credit notes, vendor bills, vendor refunds, payments and receipts | On | One switch each |
+| Other journal entries | Off | Miscellaneous entries as Journal vouchers |
+| Remove from Tally when reset to draft or cancelled | On | Queues a removal of the voucher |
+| Tally company | Empty | The exact company name in Tally; empty means the company open in Tally when only one is |
+| Mode | Accounting only | Or item invoices with stock items, units and godowns |
+| Godown | Main Location | Item mode only: the godown every goods line uses |
+| Send analytic accounts as cost centres | Off | Lines fully split across analytic accounts go with cost centre allocations |
+| Use Odoo numbers as Tally voucher numbers | Off | Only for voucher types set to manual numbering in Tally |
+
+Some documents never go, whatever the switches say: the journal entry behind a payment (the payment itself goes as a Receipt or Payment voucher), bank statement lines, internal transfers and payments without a partner.
+
+**Queue documents since start date** (shown once paired) adds every posted document and payment dated from the start date that is not in the queue yet. Use it after setting a start date in the past.
+
+<Shot src="/odoo-guides/odoo-tally-ledger-mapping/what-to-send.webp" alt="What to send tab with the start date, switches for each document type, the Tally company, accounting or item invoice mode, the seven Tally voucher type names and the masters the agent may create" width={1440} height={900} caption="What to send: documents, mode, voucher type names and masters." />
+
+### Voucher type names
+
+Seven fields hold the Tally voucher type for each kind of document: Sales, Purchase, Credit Note, Debit Note, Receipt, Payment and Journal. Change them if your company uses its own types, for example a separate sales type per branch. Once Tally's lists have been read, a document whose voucher type does not exist in Tally waits in the queue with that reason.
+
+### Masters the agent may create
+
+| Switch | Default | Effect |
+|---|---|---|
+| Create missing customer and vendor ledgers | On | New parties go under the group you name: Sundry Debtors for customers, Sundry Creditors for vendors by default, with address, phone, e-mail and tax number |
+| Create missing stock items and units | On | Item mode only |
+| Create missing godowns | On | Item mode only |
+| Create missing cost centres | On | When analytic accounts are sent |
+
+Sales, purchase, tax and bank ledgers are never created: they come from the mapping and must already exist in Tally.
+
+### Agent timing
+
+**Agent checks every** (30 seconds, at least 5) is how often the agent asks for waiting documents. **Agent reports every** (60 seconds, at least 15) is its heartbeat. **Min agent version** is passed to the agent with its settings. A change to the company, timing or create switches is picked up by the agent at its next report.
+
+## Ledger mapping
+
+**Suggest ledger mapping** creates a line for every account documents can touch (income, other income, expenses, cost of sales, depreciation, current assets and current liabilities), every tax and every bank and cash journal, and keeps lines you already have. When Tally's lists have been read it fills in the Tally ledger of the same name, ignoring case; otherwise it fills in the Odoo name for you to change.
+
+The **Ledger mapping** tab, and **Tally, Configuration, Ledger Mapping** across all lines, show each line with its type, the Odoo record, the Tally name and a **Check** column:
+
+- **Found in Tally** (green): the name is in the list the agent last read.
+- **Not in Tally** (red): change the name or create the ledger in Tally.
+- **Tally not read yet**: press **Read Tally lists** on the dashboard and reload after a minute.
+
+<Shot src="/odoo-guides/odoo-tally-ledger-mapping/mapping.webp" alt="Ledger mapping list in Odoo with accounts, GST taxes and a bank journal each mapped to a Tally ledger name, most rows green Found in Tally and one red Not in Tally" width={1440} height={900} caption="Every account, tax and bank journal with its Tally ledger, checked against Tally." />
+
+| Type | Maps | Used for |
+|---|---|---|
+| Account | An Odoo account | Income, expense and other lines |
+| Tax | An Odoo tax | Tax lines; a tax with no mapping of its own falls back to the mapping of the account its tax line posts to |
+| Bank / cash journal | A bank or cash journal | The bank or cash ledger on Receipt and Payment vouchers |
+| Analytic account (cost centre) | An analytic account | The cost centre name, when sending cost centres |
+| Unit of measure (unit) | An Odoo unit | The Tally unit in item mode |
+
+A line must name its Odoo record, and the same record cannot be mapped twice. Lines for accounts you never post to can stay red or be deleted: only accounts that a document actually uses must be mapped.
+
+### Customers, vendors and products
+
+Party ledgers are not in the mapping. Each customer and vendor goes to a ledger with its own company name, or with the name typed in the **Tally ledger** field on the contact's **Invoicing** tab when the Tally ledger is called something else.
+
+<Shot src="/odoo-guides/odoo-tally-ledger-mapping/partner-tally-ledger.webp" alt="Customer contact in Odoo on the Invoicing tab with the Tally ledger field set to the customer name with the city in brackets, as the ledger is named in Tally" width={1440} height={900} caption="A customer whose Tally ledger has a different name." />
+
+Products in item mode work the same way with the **Tally stock item** field, in the Tally group of the product's **Accounting** tab, and the product's internal reference goes as the item code.
+
+<Callout title="Where the Tally stock item field shows">
+Odoo shows the product's Accounting tab only to users with read access to full accounting. A user with Invoicing rights alone does not see the tab, so they cannot fill in the Tally stock item name; ask an accountant to do it, or leave it empty and the product name is used.
+</Callout>
+
+## Bill-wise references and cost centres
+
+Every party line carries bill-wise details so Tally's receivables and payables work:
+
+- an invoice or bill opens a **New Ref** under its own number, with the credit days from the invoice date to the due date;
+- a credit note or vendor refund created from an invoice goes **Agst Ref** that invoice;
+- a payment goes **Agst Ref** each invoice it was reconciled with, for the amount reconciled, and **On Account** for anything left.
+
+With **Send analytic accounts as cost centres** on, a line whose analytic distribution adds up to exactly 100 percent goes with its cost centre split. A partial distribution is sent without cost centres.
+
+## Accounting or item invoices
+
+In **Accounting only** mode each invoice is a ledger voucher: the party, the income or expense ledgers, the tax ledgers. In **Item invoices** mode the goods lines of invoices, bills and notes go as stock items with quantity, unit, rate and the godown, against the ledger the line's account maps to. Service lines stay as ledger lines either way.
+
+<Callout title="Educational Tally">
+TallyPrime without a licence accepts vouchers only on the 1st, 2nd and 31st of a month. The dashboard shows a warning when the agent reports Educational mode; other dates come back as errors in the queue.
+</Callout>
+
+Next: [the sync queue, errors and the Odoo against Tally check](/odoo-guides/odoo-tally-sync-queue-reconciliation/).

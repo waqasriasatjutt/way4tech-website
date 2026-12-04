@@ -1,0 +1,123 @@
+---
+title: "Odoo to Tally sync errors: the sync queue, Push again, edits and cancellations, and the Odoo against Tally check"
+metaTitle: "Odoo Tally Sync Queue and Reconciliation"
+description: "Read the Odoo to Tally sync queue, fix documents marked To fix, push again, see how edits and cancellations reach Tally, and compare balances per ledger."
+targetQuery: "odoo tally sync error"
+category: "Integration"
+summary: "The five queue states, what each error message means and how to clear it, Push again and Do not send, how a reset to draft or a cancellation reaches Tally, the automatic retries, and the ledger by ledger comparison of Odoo and Tally balances."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-tally-integration"
+seriesOrder: 2
+modules:
+  - name: "Odoo to Tally Live Connector"
+    technical: "wt_tally_connector"
+    version: "20.0"
+    note: "USD 199, Odoo 20 (also sold for Odoo 19), needs Invoicing"
+related: ["odoo-tally-integration", "odoo-tally-ledger-mapping"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Why is an invoice stuck in To fix?"
+    a: "Open the line: the red box says why in a sentence, for example that an Odoo account has no Tally ledger, that Tally has no ledger of that name or no such voucher type, or the message Tally itself returned. Fix the mapping or the ledger in Tally and press Push again."
+  - q: "Will Push again create a duplicate voucher in Tally?"
+    a: "No. Every Odoo document carries a fixed remote id, so Tally updates the same voucher. Push again on a line already In Tally sends the document as it is now."
+  - q: "What happens if Tally is closed when an invoice is posted?"
+    a: "The document waits. Errors the agent marks as temporary, such as Tally not answering or the company not open, go back to Waiting after 1, 2, 5, 10, 30 and then 60 minutes, up to 20 attempts."
+  - q: "Why does Odoo vs Tally show a difference on a ledger that is right?"
+    a: "Odoo counts only entries dated from the connection's start date, and Tally's opening balances are not in Odoo. A ledger with an opening balance in Tally, or with vouchers typed directly in Tally, shows that amount as the difference."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Once the [mapping is done](/odoo-guides/odoo-tally-ledger-mapping/), the connector runs by itself. This chapter of the [Odoo Tally integration guide](/odoo-guides/odoo-tally-integration/) is about the days it does not: a document that will not go, an invoice changed after it reached Tally, and the month end check that both sets of books agree.
+
+## The sync queue
+
+**Tally, Sync Queue** has one line per Odoo document. Posting an invoice, bill, note or payment adds it; posting it again after a change reuses the same line.
+
+| State | Meaning |
+|---|---|
+| Waiting | Ready for the agent, or waiting for a retry time |
+| Sending | Handed to the agent, which has 10 minutes to answer |
+| In Tally | Imported; the Tally number is written back |
+| To fix | Needs a person: the reason is on the line |
+| Not sent | Taken out of the queue by hand, or a removal that was not needed |
+
+The list shows the date, document, type, partner, amount, state, Tally voucher type, Tally number and the problem, with filters for **Needs attention**, **Waiting**, **In Tally**, **Invoices and notes**, **Bills and refunds** and **Payments**, and grouping by status or document type. The dashboard's **Waiting**, **Need attention** and **In Tally** buttons open the same list filtered.
+
+<Shot src="/odoo-guides/odoo-tally-sync-queue-reconciliation/queue.webp" alt="Tally sync queue in Odoo listing invoices, bills, a credit note and payments with their status In Tally or To fix, the Tally voucher type and number, and the problem text on the line that needs fixing" width={1440} height={900} caption="The sync queue: what is in Tally, with which number, and what needs a fix." />
+
+A line that sits in Sending past its 10 minutes (the agent PC was switched off mid-run, say) goes back to Waiting. A scheduled action, **Tally Connector: release stuck queue lines**, does that every five minutes.
+
+## Fixing a document marked To fix
+
+Open the line. The red box gives the reason in plain words, the **Tally** side shows anything Tally said, and **Open document** jumps to the invoice or payment.
+
+<Shot src="/odoo-guides/odoo-tally-sync-queue-reconciliation/queue-error.webp" alt="Sync queue line for a vendor bill in the To fix state with a red box saying Tally has no ledger of the mapped name, the Odoo details on the left and the empty Tally details on the right, and the Push again, Do not send and Open document buttons" width={1440} height={900} caption="A line to fix: the reason in a sentence and the three buttons." />
+
+| The message says | What to do |
+|---|---|
+| Map the Odoo account ... to a Tally ledger | Add the account in the ledger mapping |
+| Map the tax ... (or its account ...) to a Tally ledger | Map the tax, or the account its tax line posts to |
+| Map the journal ... to the Tally bank or cash ledger | Payments: map the bank or cash journal |
+| Tally has no ledger ... | Create the ledger in Tally, or correct the name in the mapping |
+| Tally has no voucher type ... | Create the voucher type in Tally, or correct the name on the What to send tab |
+| The voucher does not balance | Check the rounding on the document |
+| The document has no amounts to send | Nothing to send; press Do not send |
+| The receivable/payable line has no partner | Set the partner on the journal item |
+| A message from Tally | The agent's wording, with Tally's own text under Tally said |
+
+Odoo checks the mapping, the voucher type and the ledger names before it hands a document to the agent, so most problems show up as soon as the document is posted. The ledger and voucher type checks run once the agent has read Tally's lists.
+
+The buttons:
+
+- **Push again** builds the document afresh from what it is now and puts it back to Waiting, or back to To fix with the new reason. It shows on lines To fix, In Tally and Not sent, and as an action on several selected lines. The **Tally** button at the top of an invoice or payment does the same.
+- **Do not send** takes a Waiting or To fix line out of the queue.
+- **Open document** opens the Odoo document.
+
+Errors the agent marks as temporary, such as Tally not answering or the company not being open, are not left for a person: the line goes back to Waiting after 1, 2, 5, 10, 30 and then 60 minutes, for up to 20 attempts.
+
+## Changing a document after it reached Tally
+
+Every voucher carries a remote id made from the Odoo database and the document, so Tally always recognises it.
+
+- **Reset to draft or cancel** a posted invoice, bill or payment: with **Remove from Tally when reset to draft or cancelled** on (the default), the line becomes a removal and the agent deletes the voucher. If the document never reached Tally, the line simply goes to Not sent.
+- **Post it again**: the line becomes a create again and Tally updates the same voucher, keeping its number.
+- **Push again on a line In Tally**: the same voucher is updated with the document as it is now.
+
+With removal switched off, a reset or cancel leaves the voucher in Tally and someone has to deal with it there.
+
+<Callout title="The Tally number on the document">
+When Tally answers, the queue line and the document get the Tally voucher number and Tally's GUID. On an invoice or payment the **Tally** button at the top shows the number and the state; the invoice and payment lists have a **Tally no.** column. When a voucher is removed, the number is cleared.
+</Callout>
+
+## Odoo vs Tally
+
+The comparison is a two step job on the dashboard's **Reconciliation** tab:
+
+1. **Read Tally balances** asks the agent for every ledger's closing balance. It sends them at its next report, within about a minute.
+2. **Compare** builds **Tally, Odoo vs Tally**.
+
+Each row is one Tally ledger with the Odoo side worked out from the mapping:
+
+- an account ledger: posted journal items on the accounts mapped to it;
+- a tax ledger: the accounts the mapped taxes post to;
+- a bank or cash ledger: the journal's bank account and the outstanding receipts and payments accounts its payments use, because in Tally a receipt is on the bank ledger straight away;
+- each customer and vendor ledger: that partner's receivable and payable items.
+
+Only items dated from the connection's start date count. Both columns are debit positive.
+
+<Shot src="/odoo-guides/odoo-tally-sync-queue-reconciliation/reconcile.webp" alt="Odoo vs Tally comparison listing Tally ledgers with their group, kind, the Odoo accounts behind them, the Odoo balance, the Tally balance, the difference and a status of Matches, Differs or Not in Tally" width={1440} height={900} caption="Odoo against Tally, ledger by ledger, differences first." />
+
+| Status | Meaning |
+|---|---|
+| Not in Tally | The ledger name is not in Tally's balances |
+| Differs | Both have it, the balances differ |
+| Matches | Equal to the paisa |
+
+Rows with problems come first, the biggest difference on top. The filter **Differences** hides the matches, and the list groups by kind or status.
+
+<Callout title="Expected differences">
+Tally's opening balances are not in Odoo, and neither is anything typed straight into Tally or dated before the start date. A ledger carrying any of those shows it as the difference. So does a document still Waiting or To fix in the queue: it is in Odoo but not yet in Tally, so clear the queue before you compare. The check is a list to look through, not a correction: nothing is posted on either side.
+</Callout>

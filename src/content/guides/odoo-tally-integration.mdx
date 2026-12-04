@@ -1,0 +1,108 @@
+---
+title: "Odoo Tally integration: post invoices, bills and payments into TallyPrime as vouchers"
+metaTitle: "Odoo Tally Integration, Step by Step"
+description: "Send posted Odoo invoices, bills, credit notes and payments into TallyPrime or Tally.ERP 9 as vouchers, get the Tally number back and compare balances."
+targetQuery: "odoo tally integration"
+category: "Integration"
+summary: "How a business that runs sales and purchasing in Odoo keeps its accountant in Tally: a free Windows agent next to Tally, a sync queue in Odoo, ledger mapping that is checked against Tally, voucher numbers written back, and a ledger by ledger comparison."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-tally-integration"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-tally-integration.pdf"
+  pages: 18
+modules:
+  - name: "Odoo to Tally Live Connector"
+    technical: "wt_tally_connector"
+    version: "20.0"
+    note: "USD 199, Odoo 20 (also sold for Odoo 19), Community or Enterprise, needs Invoicing; the Windows agent is free"
+related: ["odoo-tally-ledger-mapping", "odoo-tally-sync-queue-reconciliation"]
+linkFrom: ["/tally/", "/products/wt-tally-connector/"]
+sources: []
+faqs:
+  - q: "Can Odoo send invoices to Tally automatically?"
+    a: "Yes, with the Odoo to Tally Live Connector. Every invoice, bill, credit note, debit note and payment you post in Odoo goes into a sync queue, and a free Windows agent next to Tally imports it as a voucher within about 30 seconds, then writes the Tally voucher number back onto the Odoo document."
+  - q: "Does it work with a cloud Odoo, Odoo.sh or Odoo Online?"
+    a: "The agent only makes outgoing calls: HTTPS to Odoo and the local network to Tally on port 9000. Nothing has to be opened on the office router, so a cloud Odoo works. The module has to be installed, so Odoo Online is out, and the Odoo address has to open one database by itself (one database per host name, as on Odoo.sh or a server with a database filter)."
+  - q: "Which Tally versions are supported?"
+    a: "TallyPrime and Tally.ERP 9, with the company loaded and the XML server switched on (port 9000). Educational mode works but Tally only accepts vouchers dated the 1st, 2nd or 31st of a month, and Odoo warns you when it sees it."
+  - q: "What happens if I edit an invoice after it reached Tally?"
+    a: "Reset it to draft and the voucher is removed from Tally (you can switch that off). Post it again and it goes back. A document pushed again always updates the same voucher, because each Odoo document carries a fixed remote id; it never makes a second voucher."
+  - q: "Does it create ledgers in Tally?"
+    a: "It creates customer and vendor ledgers under Sundry Debtors and Sundry Creditors, and in item invoice mode stock items, units and godowns, if you allow it. Sales, purchase, tax and bank ledgers are never created: you map each Odoo account to a ledger that already exists, and Odoo checks the name against Tally's own list."
+  - q: "Can it bring my old Tally data into Odoo?"
+    a: "No, this module only sends from Odoo to Tally. Moving a company out of Tally into Odoo is done with the separate Tally to Odoo migration modules and the WT Migrator app."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+import WhenLive from '../../components/guides/WhenLive.astro';
+
+A lot of businesses in India, Pakistan, the Gulf and Africa run their sales, purchasing and stock in Odoo while the accountant and the auditor stay in Tally. Then someone keys every invoice into Tally a second time, the numbers drift, and month end turns into a hunt for the one bill nobody typed. This guide covers how the **Odoo to Tally Live Connector** (`wt_tally_connector`, USD 199) sends posted Odoo documents into Tally as vouchers, and what you set up on each side. The screenshots come from an Odoo 20 test database for an invented trading company in Pune, with the agent running on its built-in Tally simulator.
+
+## Why Odoo cannot just call Tally
+
+Tally answers on its XML server, port 9000 of the PC it runs on. That port is on the office network, so an Odoo server in the cloud cannot reach it, and opening it to the internet is not something an accountant should agree to. The connector puts a small free Windows program, the **WT Tally Connector** agent, next to Tally. It makes outgoing calls only:
+
+| Piece | Where it runs | What it does |
+|---|---|---|
+| Odoo module `wt_tally_connector` | Your Odoo | Decides what goes to Tally: which documents, which voucher type, which ledger each account lands in. Keeps the queue and the results. |
+| WT Tally Connector agent | The Tally PC, or any Windows PC on the same network | Asks Odoo for waiting documents, imports them into Tally over XML, sends back the Tally number. |
+| Tally | TallyPrime or Tally.ERP 9 | Receives vouchers as if they were typed in. |
+
+The agent opens no listening port. Its token to Odoo is stored with Windows protection on that PC, and Odoo keeps only a hash of it.
+
+## What goes across
+
+| Odoo document | Tally voucher type (default name) |
+|---|---|
+| Customer invoice, sales receipt | Sales |
+| Customer credit note | Credit Note |
+| Vendor bill, purchase receipt | Purchase |
+| Vendor refund | Debit Note |
+| Customer payment | Receipt |
+| Vendor payment | Payment |
+| Other journal entry (off by default) | Journal |
+
+Each voucher carries the party ledger with bill-wise references, so Tally's outstanding reports work: an invoice opens a **New Ref** with its credit days, a credit note raised from an invoice goes **Agst Ref** that invoice, and a payment goes Agst Ref each invoice it was reconciled with and On Account for the rest. You choose accounting vouchers (ledgers only) or item invoices with stock items, units and a godown.
+
+<Shot src="/odoo-guides/odoo-tally-integration/dashboard.webp" alt="Tally Dashboard in Odoo for Sahyadri Traders Pvt Ltd with the four step setup checklist ticked, counters for waiting, needing attention and in Tally documents, and a banner saying the agent uses its built-in simulator" width={1440} height={900} caption="The Tally Dashboard: setup checklist, counters and the pairing tab." />
+
+## Setting it up, in order
+
+1. **Install the module** and open **Tally, Dashboard**. The connection for your company is created on first open, with a pairing code.
+2. **Switch on Tally's XML server**: in TallyPrime, F1 Help, Settings, Connectivity, Client/Server configuration, set TallyPrime acts as Both on port 9000. In Tally.ERP 9 it is under F12 Configure, Advanced Configuration.
+3. **Install the agent** from the [WT Tally Connector download page](/tally/) on the Tally PC. It installs for the current user, needs no administrator rights and starts at login.
+4. **Find Tally**: the agent searches this PC and the network for Tally servers and lists the open companies. Pick one and continue. With no Tally to hand, **Use the simulator** runs a built-in fake Tally for a trial.
+5. **Pair**: click the invite link from the Odoo dashboard on the Tally PC, or type the code (it looks like `TLY-XXXX-XXXX`, works once and lasts seven days) and your Odoo address.
+6. **Choose what to send and map the ledgers** in Odoo, then post an invoice. When the fourth line of the checklist ticks, the first voucher is in Tally.
+
+<Shot src="/windows-apps/tally/agent-find.webp" alt="WT Tally Connector agent window on the Find Tally tab listing a TallyPrime server on localhost port 9000 with its open company, and buttons to search again, use the simulator or use this Tally and continue" width={993} height={722} caption="The agent finds Tally on this PC and the office network." />
+
+The detail of step 6, every setting on the What to send tab and the ledger mapping, is in the chapter on [mapping Odoo accounts to Tally ledgers](/odoo-guides/odoo-tally-ledger-mapping/).
+
+## Day to day
+
+Nobody has to press anything. Post an invoice in Odoo and it joins the sync queue; the agent checks every 30 seconds by default, imports it, and the Tally voucher number appears on the invoice as a button at the top and as a **Tally no.** column in the invoice and payment lists. The agent's own Status tab lists the same documents with the Tally number and the result.
+
+<Shot src="/odoo-guides/odoo-tally-integration/invoice-tally-no.webp" alt="Posted customer invoice in Odoo with a Tally button at the top showing the Tally voucher number and the status In Tally" width={1440} height={900} caption="The Tally voucher number written back on the invoice." />
+
+<Shot src="/windows-apps/tally/agent-status.webp" alt="WT Tally Connector agent Status tab listing Odoo documents with the voucher type, the result created or altered and the Tally voucher number" width={993} height={722} caption="The agent's Status tab: every document sent and the Tally number it got." />
+
+When something cannot go, for example an account with no Tally ledger, the document waits in **Tally, Sync Queue** under **To fix** with the reason in a sentence. Fix it and press **Push again**. Change a posted invoice by resetting it to draft and the voucher is removed from Tally; post it again and it comes back on the same voucher. **Tally, Odoo vs Tally** puts each ledger's Tally closing balance next to the Odoo balance. Both are covered in the chapter on [the sync queue, errors and the Odoo against Tally check](/odoo-guides/odoo-tally-sync-queue-reconciliation/).
+
+## Who can do what
+
+The module adds no groups of its own. Anyone with Billing rights sees the Tally menu, the queue and the comparison and can push a document again. The Configuration menu (the connection and the ledger mapping) is for Accounting Managers. Each company has its own connection and its own agent, and users only see the queue of companies they work in.
+
+<Callout title="What the connector does not do">
+It sends one way, Odoo to Tally. Vouchers typed directly in Tally do not come back into Odoo, and the comparison only reports differences. It does not create sales, purchase, tax or bank ledgers in Tally, does not move opening balances or old history, and does not send multi-currency amounts: every amount goes in the company currency. Tax goes across as amounts on the tax ledgers you map; the vouchers carry no HSN codes or GST rate details.
+</Callout>
+
+## Moving out of Tally instead
+
+If the plan is to leave Tally and keep the books in Odoo, the live connector is the wrong tool. <WhenLive slug="odoo-tally-to-odoo-migration">The [Tally to Odoo migration guide](/odoo-guides/odoo-tally-to-odoo-migration/) covers moving ledgers, parties with their bill-wise balances, stock items and the trial balance into Odoo.</WhenLive> The [WT Migrator page](/migrator/) has the desktop app for that job.
+
+## Where to go from here
+
+The full printable guide walks through pairing, every setting, the mapping, the queue, the error messages and the comparison, with a menu map. Read on with [ledger mapping and what to send](/odoo-guides/odoo-tally-ledger-mapping/) and [the sync queue and reconciliation](/odoo-guides/odoo-tally-sync-queue-reconciliation/). If you want us to install the agent on your Tally PC and map your ledgers, [get in touch](/contact/).

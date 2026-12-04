@@ -1,0 +1,144 @@
+---
+title: "PostEx, Trax, BlueEx, M&P and Call Courier in Odoo: booking, tracking and COD settlement"
+metaTitle: "PostEx, Trax and Pakistani Couriers in Odoo"
+description: "Book PostEx, Trax, BlueEx, M&P and Call Courier from Odoo 20, track every parcel, map cities, and post the courier COD payout against your invoices."
+targetQuery: "odoo postex trax integration"
+category: "Integration"
+region: "Pakistan"
+summary: "Set up the five Pakistani couriers on Odoo 20: the cash to collect taken from the invoice, city mapping, booking on validation, labels, tracking every two hours, the COD settlement that clears invoices and books the courier's charges, unpaid COD and the RTO rate."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-courier-integration"
+seriesOrder: 2
+modules:
+  - name: "PostEx, Trax, BlueEx, M&P and Call Courier Shipping"
+    technical: "wt_delivery_pk_couriers"
+    version: "20.0"
+    note: "USD 79, runs on Odoo 20 Community, needs Sales, Inventory and Invoicing"
+  - name: "Aramex, SMSA, Naqel, Leopards and TCS Shipping"
+    technical: "wt_delivery_carrier_connector"
+    version: "20.0"
+    note: "USD 129, the connector this add-on is built on (Leopards and TCS are in it)"
+related: ["odoo-courier-integration", "odoo-cod-order-verification", "odoo-pakistan-payment-gateways", "odoo-payroll-pakistan"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Which Pakistani couriers does Odoo connect to?"
+    a: "This add-on books PostEx, Trax, BlueEx, M&P (Muller and Phipps) and Call Courier. Leopards and TCS are in the carrier connector it is built on, so with both modules installed you have seven Pakistani couriers as Odoo delivery methods."
+  - q: "How does it know how much cash the courier should collect?"
+    a: "When COD From Order is on, the amount is the balance still due on the order's posted invoices, or the order total less online payments when nothing is invoiced yet. Cash already booked on another delivery of the same order is taken off, so a split delivery does not collect twice."
+  - q: "Can Odoo reconcile the PostEx payment?"
+    a: "Yes. Import the courier's payment statement as CSV or XLSX, or fetch paid shipments from PostEx through its API. Lines are matched to deliveries by tracking number, and posting clears each customer invoice, books the courier charges and tax, and leaves the net payout on a COD receivable account for the bank deposit."
+  - q: "Has it been tested on live courier accounts?"
+    a: "It is tested against each courier's published API format, not certified on a live merchant account. Some calls rest on assumptions because the courier publishes no document: BlueEx's answers, and the Trax payment status call. Every courier also runs in simulation mode."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Most online orders in Pakistan are paid on the doorstep. The courier collects the cash, keeps its charges and the tax it withholds, and pays the rest days later in a statement nobody wants to tick off by hand. This chapter of the [courier integration guide](/odoo-guides/odoo-courier-integration/) covers **PostEx, Trax, BlueEx, M&P and Call Courier Shipping** (`wt_delivery_pk_couriers`, USD 79, Odoo 20), which books the parcels and then closes the loop on the money. It is an add-on to the [Aramex, SMSA, Naqel, Leopards and TCS connector](/odoo-guides/odoo-aramex-smsa-naqel-integration/) and uses its Shipping app, simulation mode, call log and error messages. The screenshots come from a test database for an invented Lahore homeware shop.
+
+## What each courier does in Odoo
+
+| Courier | Booking | Label | Tracking | Cancel | COD payout |
+|---|---|---|---|---|---|
+| PostEx | Yes | Courier PDF | Yes | Yes | Fetch from API or import statement |
+| Trax | Yes | Courier PDF | Yes | Yes | Fetch from API (assumed endpoint) or import |
+| BlueEx | Yes | Odoo label and courier slip link | Yes | Yes | Import statement |
+| M&P | Yes | Odoo label | Yes | Yes | Import statement |
+| Call Courier | Yes | Odoo label and courier slip link | Yes | Mark Cancelled in Odoo | Import statement |
+
+Prices come from your service tariff for every courier except Trax, which quotes live. Most of these couriers price on your contract rather than through an API, so put your rate card in the tariff.
+
+## Step 1: set up the courier
+
+Go to **Shipping, Configuration, Pakistan Couriers** and create a delivery method with the courier as the **Provider**. The **Carrier Account** tab changes its labels to what that courier calls things.
+
+<Shot src="/odoo-guides/odoo-pakistan-courier-integration/courier-setup.webp" alt="Odoo delivery method for PostEx with the API token, a pickup address code, simulation mode on, cash on delivery allowed, COD from order ticked and book when validated, with Test Connection and Cities buttons at the top" width={1440} height={900} caption="PostEx: the token, the pickup address code, and the COD and booking switches." />
+
+| Courier | What you enter |
+|---|---|
+| PostEx | API Token, Pickup Address Code |
+| Trax | API Key, Pickup Address Id |
+| BlueEx | User Name, API Password, Account No. |
+| M&P | User Name, API Password, Account No., Location Id |
+| Call Courier | Login Id, Shipper Area Id |
+
+**Origin City** sits under the service settings for every courier: the courier's own record of the city you ship from. Trax needs it for a live quote, BlueEx and Call Courier for every booking.
+
+The credentials are visible to Settings users only, masked in the call log, and cleared (with simulation switched back on) when the database is neutralised for a copy. Then:
+
+- **Allow Cash on Delivery** and **COD From Order**: fill the amount to collect from the order, as described below.
+- **Book When Validated**: book with the courier as soon as the delivery is validated. If the courier refuses, the delivery stays validated and a to-do with the reason is left on it, because the goods have already left the shelf.
+- **Test Connection** calls the courier's cheapest signed-in endpoint and says what came back; nothing is booked.
+- The module ships eight services: COD Delivery (PostEx), Rush and Saver Plus (Trax), Swift and Overnight (BlueEx), Overnight and Second Day (M&P) and Overnight (Call Courier). Set your contract rates on them under **Services and Tariffs**.
+
+## Step 2: map the cities
+
+Couriers reject a city they do not know, and each spells them its own way. **Shipping, Configuration, Courier Cities** keeps one table per courier: the courier's city name, its code, and **Also Written As**, the spellings your customers type.
+
+<Shot src="/odoo-guides/odoo-pakistan-courier-integration/courier-cities.webp" alt="Courier cities list grouped by courier with Trax cities, their courier codes, aliases such as Lhr, DHA Lahore and Lahore Cantt for Lahore, and a from courier tick" width={1440} height={900} caption="Trax's cities with their codes, and the spellings customers use as aliases." />
+
+The **Cities** button on the delivery method syncs the list from the courier's API. A sync keeps your aliases, adds new cities and archives the ones the courier no longer lists rather than deleting them. Cities you add by hand are marked as typed in. On a delivery, the **Courier City** is found from the customer's city through the names and the aliases; check it before booking when it is empty.
+
+## Step 3: the cash to collect
+
+With **COD From Order** on, the **Cash on Delivery** amount on the delivery is filled when the courier is chosen or just before booking:
+
+- the balance still due on the order's posted customer invoices, with credit notes taken off, and payments registered in Odoo 20 but not yet on the bank statement taken off too;
+- when nothing is invoiced, the order total less what was paid online;
+- less any cash already booked on another delivery of the same order.
+
+A prepaid order comes out at zero. **COD Due on Order** shows the figure on the transfer, and you can type over the amount.
+
+## Step 4: book, label and track
+
+Press **Send to Carrier** on the delivery, or validate it when **Book When Validated** is on. Pieces are the number of packages when the delivery was packed.
+
+<Shot src="/odoo-guides/odoo-pakistan-courier-integration/delivery-booked.webp" alt="Delivery order booked with Trax showing booked shipment, courier status Delivered, courier says Shipment Delivered, status since, last checked, tracking reference, carrier charge, tracking link and Rs 1,200 cash on delivery" width={1440} height={900} caption="A Trax delivery: tracking number, the courier's own words, the common status and the cash to collect." />
+
+The label is stored on the delivery. PostEx and Trax send their own airway bill PDF; for the others, and whenever the courier's label call fails, Odoo prints a plain 4 by 6 inch label with the tracking barcode, the cash to collect, the destination city, the order and the sender. BlueEx and Call Courier also give a printable slip, opened with **Courier Slip**.
+
+<Shot src="/odoo-guides/odoo-pakistan-courier-integration/courier-label.webp" alt="Plain 4 by 6 shipping label printed by Odoo for M&P with the cash on delivery amount, a tracking barcode, the customer name and area, the destination city in capitals, the order and transfer numbers, pieces and weight, contents and the sender" width={645} height={958} caption="The label Odoo prints for couriers with no label API. It carries the courier's name as text, never its logo." />
+
+A scheduled action, **Shipping: update courier tracking**, asks the couriers every two hours about shipments still moving, oldest checked first; **Update Tracking** does it now for one delivery or for a selection in **Courier Shipments**. Each courier's statuses are mapped onto one list: Booked, Picked Up, In Transit, Out for Delivery, Delivery Attempted, Delivered, Returned (RTO) and Cancelled. The courier's own wording is kept next to it as **Courier Says**, the history is kept on the delivery without duplicates, and a change is posted in the chatter. A status the mapping does not know is kept as text and the common status stays where it was.
+
+**Cancel Shipment** cancels at the courier. Call Courier has no cancellation API, so cancel in its portal and press **Mark Cancelled**.
+
+## Step 5: settle the courier's COD payout
+
+Fill the **COD Settlement** tab of the delivery method once: **Settle Within (days)** (10 by default), the **Courier Contact**, a general **Settlement Journal**, a reconcilable **COD Receivable Account** for what the courier owes you, a **Courier Charges Account** for its charges and withheld tax, and the **Statement Columns** layout of its statement.
+
+Then for each payout, **Shipping, COD, Settlements, New**: pick the courier and type the statement or CPR number.
+
+- **Import Statement** reads the courier's CSV or XLSX. The column layouts for a generic statement, PostEx CPR, Trax, BlueEx, M&P and Call Courier ship with the module and list the header names they accept; edit them under **Statement Columns** when your courier's file says something else.
+- **Fetch From Courier** asks PostEx (and Trax, on an assumed endpoint) which delivered or returned shipments it has paid, and adds a line for each.
+
+<Shot src="/odoo-guides/odoo-pakistan-courier-integration/cod-settlement.webp" alt="COD settlement in draft for PostEx with the CPR number, journal and accounts, totals for COD collected, charges, tax and other, net payout, six matched and two lines needing attention, and the lines with tracking number, order, delivery, customer, invoice, COD booked, COD collected and charges" width={1440} height={900} caption="A PostEx statement imported and matched: one short-paid line in orange, one unknown tracking number in red." />
+
+Lines are matched to deliveries by tracking number, then by order reference, and marked **Matched**, **Short Paid**, **Over Paid**, **Unmatched**, **Already Settled** or **Excluded**. **Settlement Exceptions** lists every line that needs attention across settlements. **Match Again** re-runs the matching after you fix a delivery.
+
+**Post** needs invoicing rights in Accounting. It creates one journal entry: each customer's receivable is credited with the cash the courier collected and reconciled with that customer's invoice, the charges, tax and other deductions are debited to the charges account, and the net payout is debited to the COD receivable account on the courier's contact. Match the bank deposit against that line in the normal bank reconciliation. **Cancel** undoes a posting: it unreconciles the invoices, cancels the journal entry and frees the deliveries so they can be settled again. A cancelled settlement can be reset to draft; a posted one cannot be deleted.
+
+<Callout title="Short and over paid lines are posted unless you exclude them">
+The listing says short payments and over payments are left out until someone decides. In the code, Matched, Short Paid and Over Paid lines are all posted; only Unmatched and Already Settled lines are left out. A short line is posted at what the courier paid, so the invoice stays partly open, which is the truth. If you want to hold a short or over paid line back, press **Exclude** on it before posting.
+</Callout>
+
+**Shipping, COD, COD Awaiting Settlement** lists delivered parcels with cash booked that no posted settlement covers, past each courier's own **Settle Within** days. The **Unpaid COD** button on a settlement opens the same list for that courier.
+
+## Step 6: the reports
+
+**Shipping, Reporting** has three views of every courier shipment:
+
+- **Shipments by Courier**: count by courier and status, as a graph, pivot or list.
+- **RTO Rate**: returned shipments as a share of delivered plus returned, by courier and city.
+- **COD Outstanding**: cash the couriers collected and have not settled, per courier.
+
+<Shot src="/odoo-guides/odoo-pakistan-courier-integration/rto-rate.webp" alt="RTO rate pivot with couriers across the top and cities down the side, showing the return rate and the number returned for each pair and a total per courier" width={1440} height={900} caption="Which courier returns the most parcels, and in which cities." />
+
+<Shot src="/odoo-guides/odoo-pakistan-courier-integration/cod-outstanding.webp" alt="Bar chart of cash on delivery outstanding per courier for PostEx, Trax, BlueEx, M&P and Call Courier" width={1440} height={900} caption="COD collected by each courier and not yet paid out." />
+
+## What was verified, and what was assumed
+
+The module was built from each courier's API document where one exists and tested against recorded answers in that format; it has not been certified on a live merchant account with any of them. PostEx, M&P and Call Courier are built from their published documents. Trax is built from a client written against its SONIC API; its sandbox host and its payment status call are assumed, and the payment reader reports "not paid" when it cannot read an answer, so a different shape never produces a wrong amount. BlueEx publishes no document: its host and operations were confirmed, its answer shapes are read tolerantly from several likely keys. No courier documents a separate sandbox for PostEx or Call Courier, so their test mode uses the live host; keep them in simulation until you are ready. The statement column names are common names, assumed and editable.
+
+For the cash side before the courier, see [COD order verification](/odoo-guides/odoo-cod-order-verification/), which holds a cash order until the customer confirms it.

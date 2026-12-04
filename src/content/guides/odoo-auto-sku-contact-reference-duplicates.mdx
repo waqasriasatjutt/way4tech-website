@@ -1,0 +1,117 @@
+---
+title: "Automatic product SKUs, customer reference codes and a duplicate contact warning in Odoo 20"
+metaTitle: "Auto SKU and Contact Codes in Odoo 20"
+description: "Three free Odoo 20 modules: an Internal Reference from a sequence for new products, a C00001 code for new contacts, and a warning on duplicate contacts."
+targetQuery: "odoo auto generate product internal reference sku"
+category: "Operations"
+summary: "How Product Auto SKU and Auto Reference Code for Contacts number new records, how to change the prefix and next number, what they skip, and what the Duplicate Contact Warning does and does not catch."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-free-modules-sales-inventory-automation"
+seriesOrder: 3
+modules:
+  - name: "Product Auto SKU"
+    technical: "wt_product_auto_sku"
+    version: "20.0"
+    note: "Free (LGPL-3), Odoo 20 Community, needs Product only"
+  - name: "Auto Reference Code for Contacts"
+    technical: "wt_partner_auto_ref"
+    version: "20.0"
+    note: "Free (LGPL-3), Odoo 20 Community, needs Contacts"
+  - name: "Duplicate Contact Warning"
+    technical: "wt_duplicate_partner"
+    version: "20.0"
+    note: "Free (LGPL-3), Odoo 20 Community, needs Contacts"
+related: ["odoo-free-modules-sales-inventory-automation", "odoo-auto-confirm-cancel-expired-quotations"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "How do I make Odoo generate the product Internal Reference automatically?"
+    a: "Install Product Auto SKU. Every product created with the Internal Reference left empty is saved with the next code from the Product Auto SKU sequence: SKU00001, SKU00002 and so on. Change the prefix or the next number under Settings, Technical, Sequences."
+  - q: "Will it give codes to the products and contacts I already have?"
+    a: "No. Both modules fill the code when a record is created. Existing products and contacts keep an empty reference until you type one or import the codes."
+  - q: "Does the duplicate warning stop the user saving?"
+    a: "No. It is a warning while typing. The user can close it and save, so two genuine customers with the same name can both exist."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Clean master data starts with codes. A product without an Internal Reference is hard to find on a barcode label, a price list or an import file, and a customer without a reference code is easy to confuse with another of the same name. Three of our [free Odoo 20 modules](/odoo-guides/odoo-free-modules-sales-inventory-automation/) help: two give new records a code from a sequence, and the third warns you when the contact you are typing already exists.
+
+| Module | Technical name | First code | Needs |
+|---|---|---|---|
+| Product Auto SKU | `wt_product_auto_sku` | SKU00001 | Product only (installs with Sales, Inventory, Purchase or Invoicing) |
+| Auto Reference Code for Contacts | `wt_partner_auto_ref` | C00001 | Contacts |
+| Duplicate Contact Warning | `wt_duplicate_partner` | | Contacts |
+
+All three are free under LGPL-3 and work as soon as they are installed.
+
+## Product Auto SKU
+
+When a product is created with the **Internal Reference** left empty (the field is called **Reference** on the Odoo 20 product form), it is saved with the next number from a sequence called **Product Auto SKU**: SKU00001, SKU00002, SKU00003 and so on. A product created with a reference keeps the one you typed. The code is given when the product is created as a product template: from the product form in Sales, Inventory, Purchase or Invoicing, or by an import or a module that creates products that way.
+
+<Callout title="Products created as a variant get no visible code">
+Some screens create the product variant rather than the product: typing a new product name on a sale or purchase order line and choosing Create, the Product Variants menu, or a module that creates variants. In that case the number is written on the template but not on the variant, and it is the variant's code that order lines, barcodes and reports show. In our test a desk created that way showed Reference SKU00004 on its product form but no code on the order line. Open such products and type the code again, or create products from the product form.
+</Callout>
+
+<Shot src="/odoo-guides/odoo-auto-sku-contact-reference-duplicates/sku-product.webp" alt="Product form for Oak Desk 140 cm with Reference SKU00004 filled in automatically on save" width={1440} height={900} caption="A new product saved with the Internal Reference left empty." />
+
+<Callout title="Products with variants">
+The code is written on the product template. A product with one variant shows it on the variant too, which is what lists, orders and barcodes use. A product with two or more variants takes a number from the sequence, but its variants are left without an Internal Reference. In our test a Meeting Table with Oak and Black finishes used one number and both variants stayed blank. Give variants their own codes by hand or by import.
+</Callout>
+
+- **Existing products are not numbered.** Products already in the database when the module is installed keep an empty reference. Type their codes or import them.
+- **Only at creation.** Clearing the reference of an existing product later does not give it a new code, and duplicating a product copies no reference (Odoo leaves it empty on the copy), so the copy gets the next number.
+- **Gaps are normal.** A number is taken when a product is saved and never handed out again, even if the product is deleted later or is a product with variants.
+
+<Shot src="/odoo-guides/odoo-auto-sku-contact-reference-duplicates/sku-list.webp" alt="Products list searched for SKU with an Internal Reference column showing SKU00002 to SKU00009 and an ID column" width={1440} height={900} caption="New products numbered from the sequence, with the ID column from Show Record ID. Gaps such as the missing SKU00001 are normal." />
+
+## Auto Reference Code for Contacts
+
+When a contact is created with the **Reference** empty and **no parent company**, it is saved with the next code from the **Partner Auto Reference** sequence: C00001, C00002 and so on. That covers companies and individuals at the top level: customers, vendors, and the contact Odoo creates behind a new user or a new company. On a fresh database the first code usually goes to the company's own contact. Contacts that belong to a company (its people, invoice and delivery addresses) are skipped, because they share the company's code. A contact created with a reference keeps it.
+
+The Reference field is on the contact form under **Sales & Purchase**, in the **Misc** group, and can be added to the contacts list as a column.
+
+<Shot src="/odoo-guides/odoo-auto-sku-contact-reference-duplicates/ref-partner.webp" alt="Contact form for Harbour Lane Interiors on the Sales and Purchase tab with Reference C00002 filled in under Misc" width={1440} height={900} caption="A new company saved with Reference C00002. C00001 went to the company's own contact." />
+
+Like product codes, references are given only at creation. Contacts already in the database keep an empty reference, and turning a child contact into a top level one later does not give it a code.
+
+## Changing the prefix or the next number
+
+Both sequences live in **Settings, Technical, Sequences & Identifiers, Sequences** (developer mode). Open **Product Auto SKU** or **Partner Auto Reference** and change:
+
+- **Prefix** (SKU or C) to anything, for example `FG-` or `CUST`. You can also use date parts such as `%(year)s`.
+- **Sequence Size** (5) for the number of digits.
+- **Next Number** to start from, say, 10001 or to carry on from your old system's last code.
+- **Step** to count in steps other than 1.
+
+<Shot src="/odoo-guides/odoo-auto-sku-contact-reference-duplicates/sku-sequence.webp" alt="Sequence form Product Auto SKU with code wt.product.auto.sku, prefix SKU, sequence size 5, step 1 and next number 11" width={1440} height={900} caption="The Product Auto SKU sequence: prefix, size and next number." />
+
+<Callout title="Codes are not checked for uniqueness">
+The sequence never hands out the same number twice, but nothing stops a user typing a code that already exists on another product or contact. If you set Next Number lower than codes already used, new records will get duplicates. Odoo itself does not require unique product references either.
+</Callout>
+
+## Duplicate Contact Warning
+
+While someone types the **Name** or **Email** of a contact, the module looks for another contact with the same value and, if it finds one, shows a **Possible Duplicate Contact** warning naming the existing contact and its reference.
+
+<Shot src="/odoo-guides/odoo-auto-sku-contact-reference-duplicates/dup-warning.webp" alt="New contact form with the name harbour lane interiors typed and a Possible Duplicate Contact warning saying a contact Harbour Lane Interiors already exists with its reference" width={1440} height={900} caption="Typing a name that already exists: a warning, not a block." />
+
+How the check works, from the code:
+
+- The **name** must match exactly, ignoring capitals: "harbour lane interiors" finds "Harbour Lane Interiors", but "Harbour Lane" or "Harbour Lane Interiors Ltd" do not.
+- The **email** must match exactly, ignoring capitals.
+- Either match is enough. The first matching contact is named.
+- Only active contacts are compared; archived ones are not.
+- Companies, people and addresses are all compared, so typing the name of a person who already exists as a contact of another company also warns.
+- It is a warning only. Close it and save, and both contacts exist. It never stops an import or a contact created by another module, because it runs only while typing in a form.
+
+<Callout title="A slip in the warning text">
+When the existing contact has no reference, the warning ends with "(reference: , )": the module prints a comma where the empty reference would be. It is cosmetic; the contact named is still the match.
+</Callout>
+
+## Using the three together
+
+On a fresh database, install all three before loading data. Products and customers you create get their codes, and staff are warned before creating the same customer twice. If you import contacts, put the codes from your old system in the Reference column and set the sequence's Next Number above the highest one.
+
+Back to [all ten free modules](/odoo-guides/odoo-free-modules-sales-inventory-automation/).

@@ -2093,15 +2093,15 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
    {
     "name": "JazzCash",
     "kind": "mobile wallet",
-    "note": "JazzCash is one of the two wallets most Pakistani shoppers already have on their phone, so leaving it off checkout loses orders. Odoo ships no connector for it, so you buy the Expert IT Solutions module for Odoo 19 that routes JazzCash through the Alfa Payment Gateway redirect.",
+    "note": "JazzCash is one of the two wallets most Pakistani shoppers already have on their phone, so leaving it off checkout loses orders. Odoo ships no connector for it. Our JazzCash module for Odoo 20 (USD 89) adds it as a payment provider for website checkout, invoice and quote payment and payment links, with the hosted checkout, payment notifications and a status check every 10 minutes. Step-by-step guide: /odoo-guides/odoo-jazzcash-payment-gateway/",
     "support": "third_party_paid",
     "verified": true
    },
    {
     "name": "Easypaisa",
     "kind": "mobile wallet",
-    "note": "Easypaisa is the other wallet Pakistani buyers expect to see next to JazzCash at checkout. A search of the Odoo apps store returns no Easypaisa connector at any version, so accepting it inside Odoo means building against the Easypaisa merchant API.",
-    "support": "custom_build",
+    "note": "Easypaisa is the other wallet Pakistani buyers expect to see next to JazzCash at checkout. Odoo ships no connector for it. Our Easypaisa module for Odoo 20 (USD 79) adds it as a payment provider for website checkout, invoices and payment links; it is labelled beta until it has been run against a live store. Step-by-step guide: /odoo-guides/odoo-easypaisa-payment-gateway/",
+    "support": "third_party_paid",
     "verified": true
    },
    {
@@ -2121,16 +2121,16 @@ export const COUNTRY_DETAIL: Record<string, CountryDetail> = {
    {
     "name": "Safepay",
     "kind": "local gateway",
-    "note": "Safepay is a State Bank regulated Pakistani gateway with a clean checkout that a lot of direct to consumer brands use. MountSol sells an Odoo 19 connector for it on the apps store under the technical name ms_safepay_payment.",
+    "note": "Safepay is a State Bank regulated Pakistani gateway with a clean checkout that a lot of direct to consumer brands use. Our Safepay module for Odoo 20 (USD 59) adds it as a payment provider with webhooks and refunds. Step-by-step guide: /odoo-guides/odoo-safepay-payment-gateway/",
     "support": "third_party_paid",
     "verified": true
    },
    {
     "name": "PayFast Pakistan (GoPayFast)",
     "kind": "local gateway",
-    "note": "GoPayFast is the Pakistani PayFast and was the first local gateway to go live with Raast person to merchant. Be careful on the apps store: almost every module named PayFast there is the unrelated South African company, and the one genuine GoPayFast module is published for Odoo 18, so budget a port to 19.",
+    "note": "GoPayFast is the Pakistani PayFast and was the first local gateway to go live with Raast person to merchant. Most modules named PayFast on the apps store are for the unrelated South African company. Our PayFast Pakistan module for Odoo 20 (USD 59) adds GoPayFast as a payment provider, with refunds as an option. Step-by-step guide: /odoo-guides/odoo-payfast-pakistan-payment-gateway/",
     "support": "third_party_paid",
-    "verified": false
+    "verified": true
    },
    {
     "name": "Alfa Payment Gateway (Bank Alfalah)",

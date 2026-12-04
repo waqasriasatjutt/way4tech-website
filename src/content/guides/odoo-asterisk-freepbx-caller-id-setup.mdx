@@ -1,0 +1,121 @@
+---
+title: "Connecting Asterisk, FreePBX, MicroSIP, Zoiper or a landline to Odoo for caller ID"
+metaTitle: "Asterisk and FreePBX Caller ID in Odoo"
+description: "Set up the AMI user on Asterisk, FreePBX or Issabel, hook MicroSIP or Zoiper, or plug in a caller ID modem, then map extensions to Odoo users."
+targetQuery: "odoo asterisk freepbx integration caller id"
+category: "Integration"
+summary: "The phone side of WT Caller ID: the AMI user on an Asterisk based PBX, the MicroSIP and Zoiper hooks, a USB caller ID modem on a landline, mapping extensions to users, managing connected PCs, and what each agent error means."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-caller-id-call-logging"
+seriesOrder: 1
+modules:
+  - name: "WT Caller ID & Call Logger"
+    technical: "wt_caller_id"
+    version: "20.0"
+    note: "USD 99, Odoo 20 (also on 19), Community or Enterprise; the Windows agent is a free download"
+related: ["odoo-caller-id-call-logging", "odoo-missed-call-follow-up", "odoo-sales-crm-dashboard"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "What rights does the AMI user on the PBX need?"
+    a: "Read rights on call and cdr events, and a permit line for your office network. The agent only listens: it does not originate calls or change anything on the PBX."
+  - q: "Does every PC need the PBX password?"
+    a: "No. A Caller ID Manager sets the PBX address, AMI user and secret once in Odoo, in the Caller ID settings. Each connected PC receives them from Odoo when it starts. The agent stores the secret encrypted with Windows DPAPI."
+  - q: "Can I use caller ID on a plain landline?"
+    a: "Yes, with a USB caller ID modem between the line and the phone. The line must have the caller ID service from the phone company. A landline call cannot tell answered from missed, so it is logged as not known unless someone uses a button on the card."
+  - q: "Why does a user see every call instead of only their own?"
+    a: "Because no extension is mapped to that user. A user with no extension is treated as reception and sees every incoming call. Map the extension in Caller ID, Configuration, Extensions."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+This chapter of the [caller ID guide](/odoo-guides/odoo-caller-id-call-logging/) covers the phone side: getting the calls from your phone system into the WT Caller ID agent, telling Odoo which extension belongs to whom, and looking after the connected PCs. Everything here needs the **Caller ID Manager** role, which the administrator has from the start. The agent itself is on the [WT Caller ID download page](/callerid/).
+
+## Choose the source
+
+| You have | Use | Set up in |
+|---|---|---|
+| Asterisk, FreePBX, Issabel, Grandstream UCM or Yeastar | The PBX over AMI (TCP port 5038) | Odoo, once for every PC |
+| MicroSIP softphone | The MicroSIP hook | The agent on that PC, one click |
+| Zoiper 5 softphone | Three Zoiper event rules | Zoiper on that PC |
+| A landline | A USB caller ID modem | The agent on that PC |
+| Nothing yet | The simulator | Tray icon, Simulate a call |
+
+One PC can use more than one: a sales desk can take the PBX and a softphone at the same time.
+
+## A PBX over AMI
+
+### 1. Make the AMI user on the PBX
+
+- **FreePBX or Issabel**: Admin, Asterisk Manager Users, Add. Read rights `call` and `cdr`. Permit your office network, for example `192.168.1.0/255.255.255.0`. Apply the configuration.
+- **Plain Asterisk**: in `manager.conf` set `enabled = yes` and add a section such as `[wtcaller]` with a `secret`, `read = call,cdr` and a `permit` line. Adding `timestampevents = yes` under `[general]` gives exact times.
+- FreePBX sends the billing record (CDR) to AMI through `cdr_manager`, which is on by default. Without it the talk time is worked out from the call events instead.
+
+### 2. Put the PBX in Odoo
+
+Open **Caller ID, Configuration, Settings** and fill in **PBX for every PC**: the PBX address, the AMI port (5038 unless you changed it), the AMI user and the AMI secret. Only users with Settings rights see the secret field. Connected PCs pick the PBX up from Odoo with no setup of their own, and saving a change here tells every connected PC to fetch its settings again.
+
+<Shot src="/odoo-guides/odoo-asterisk-freepbx-caller-id-setup/settings.webp" alt="Caller ID settings in Odoo with the PBX address, AMI port 5038, AMI user and an empty AMI secret, the country for local numbers set to United Kingdom, the user who receives missed calls, the card time of 25 seconds and the log internal calls option" width={1440} height={900} caption="Caller ID settings: one PBX for every PC, the local country and the missed call owner." />
+
+The same page holds the rest of the module's settings:
+
+| Setting | What it does |
+|---|---|
+| Local numbers | The country used for numbers without a country code. Empty: the company's country |
+| Missed calls go to | Who gets the call back activity when a missed call has no user |
+| Caller ID card | How long the card stays on screen after a call, in seconds (25 by default) |
+| Log internal calls | Also log calls between two extensions (off by default) |
+
+### 3. Map the extensions
+
+**Caller ID, Configuration, Extensions** is an editable list: the extension number (1 to 6 digits), the user and a free note for the desk or room. An extension can belong to one user per company. With a PBX, a call rings up on the card only for the user whose extension it is, and an answered call is logged under the user of the extension that picked up. A user with no extension sees every incoming call, which is what reception wants.
+
+<Shot src="/odoo-guides/odoo-asterisk-freepbx-caller-id-setup/extensions.webp" alt="Extensions list in Odoo mapping extension 101 to the sales desk user, 102 to the support desk and 103 to the office manager" width={1440} height={900} caption="Extensions: one line per phone, with the desk it sits on." />
+
+If the agent cannot reach the PBX set in Odoo, or you want one PC on a different PBX, the agent's **Phone system** tab has **Find PBX on my network**, its own address, port, user and secret, and **Test connection**.
+
+<Shot src="/windows-apps/callerid/agent-settings.webp" alt="WT Caller ID agent settings on Windows, Phone system tab, showing the PBX taken from Odoo and connected, the MicroSIP and Zoiper section and the caller ID modem port" width={622} height={696} caption="The agent's Phone system tab." />
+
+## MicroSIP
+
+Close MicroSIP, click **Connect MicroSIP** in the agent, then start MicroSIP again. The agent writes its own program into MicroSIP's settings for incoming, answered, started, ended and outgoing calls, and keeps the old file as `microsip.ini.wtbak`. If the card never shows, MicroSIP was probably open while you connected: it rewrites its file when it closes. Close it and connect again.
+
+## Zoiper 5
+
+In Zoiper, open Settings, Features, Automation, Event rules and add three rules, Ringing, Answered and Hangup, each with the action Open URL and the link the agent shows next to it (there is a copy button). Event rules may need a paid Zoiper edition. Any other softphone that can open a link on an incoming call can use the same kind of `wtcaller://incoming` link.
+
+## A landline with a caller ID modem
+
+Plug in the USB caller ID modem and install its driver. The phone line goes into the modem's LINE socket and the phone into its PHONE socket, or use a splitter. In the agent click **Find modem**, then Save. The line needs the caller ID service from the phone company.
+
+<Callout title="Landline calls are logged as not known">
+A modem hears the ring and the number but not whether someone picked up. A landline call ends as **Not known (landline)** eight seconds after the last ring, unless someone used a button on the card, which counts as answered. So landline calls do not create missed call activities on their own.
+</Callout>
+
+## Connected PCs
+
+**Caller ID, Configuration, Connected PCs** lists every PC: its name and user, the Windows PC name, the agent version, the call sources it reports (for example PBX connected, Softphone hooked, Modem listening), when it was last seen and whether it is online. A PC counts as online if it was heard from in the last 12 minutes; the agent checks in every five minutes.
+
+<Shot src="/odoo-guides/odoo-asterisk-freepbx-caller-id-setup/agents.webp" alt="Connected PCs list in Odoo with a reception, sales and support PC connected and online, each with its call sources, a warehouse PC disconnected and a new PC not connected yet" width={1440} height={900} caption="Connected PCs: who is on which PC, and which phone source each one hears." />
+
+A PC's form shows the same status plus the calls waiting to be sent from that PC and the time of its first call, with a **Calls** button and a chatter that records each connection. **Disconnect this PC** cuts it off at once: the token stops working and the PC has to be connected again with a new code. For a PC that is not connected, **New pairing code** makes a fresh six-digit code valid for 15 minutes. Users see only their own PCs; managers see them all.
+
+<Shot src="/odoo-guides/odoo-asterisk-freepbx-caller-id-setup/agent-form.webp" alt="A connected sales PC in Odoo showing the user, Windows version, agent version 1.0.1, last seen time, online, call sources PBX connected and softphone hooked, no calls waiting, and a Calls button with 13 calls" width={1440} height={900} caption="One PC: version, sources, queue and the Disconnect button." />
+
+Connecting the same PC again for the same user retires its old record, so a reinstall does not leave a ghost PC showing as connected. After ten wrong pairing codes from one address within ten minutes, Odoo makes that address wait before it can try again.
+
+## When something is wrong
+
+| The agent says | What to check |
+|---|---|
+| Tray icon amber, not connected to Odoo yet | Connect the PC from Caller ID, Setup |
+| Tray icon red, this PC is no longer connected | A manager disconnected it, or the user was archived. Connect again |
+| The PBX refused the AMI user | Wrong user or secret, or the PC's address is not in the AMI user's permit list |
+| The PBX did not answer on port 5038 | Wrong address, AMI switched off, or a firewall between the PC and the PBX |
+| The card shows for every call, not just mine | No extension mapped to the user (reception mode) |
+| The modem does not answer | Wrong COM port, driver missing, or other software holds the port |
+| The modem answers but no number arrives | The line has no caller ID service, or the exchange sends a format the modem cannot read |
+| Odoo did not answer | Internet or Odoo down. The card shows the number only, and the call waits on the PC until Odoo is back |
+
+The agent keeps its settings, the calls not yet sent and its log in `%LOCALAPPDATA%\WTCallerID`. Next: [missed calls, the dashboard and call analysis](/odoo-guides/odoo-missed-call-follow-up/).

@@ -1,0 +1,110 @@
+---
+title: "Easypaisa in Odoo 20: Easypay hosted checkout, mobile account payments, IPN and recorded refunds"
+metaTitle: "Easypaisa Payment Gateway for Odoo 20"
+description: "Set up Easypaisa (Easypay) in Odoo 20: Store ID and hash key, IPN URL, mobile account, card and shop methods, status checks and how refunds are recorded."
+targetQuery: "odoo easypaisa integration"
+category: "Integration"
+region: "Pakistan"
+summary: "The Easypaisa provider for Odoo 20 step by step: Store ID, hash key and API account, the IPN URL, the hosted and mobile account flows, the status cron and the manual refund flow."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-pakistan-payment-gateways"
+seriesOrder: 2
+modules:
+  - name: "Easypaisa Payment Provider"
+    technical: "wt_payment_easypaisa"
+    version: "20.0"
+    note: "USD 79, runs on Odoo 20 Community, depends only on Odoo's payment module"
+related: ["odoo-pakistan-payment-gateways", "odoo-jazzcash-payment-gateway", "odoo-pakistan-courier-integration"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "What do I need from Easypaisa to connect Odoo?"
+    a: "The Store ID and Hash Key from the Easypaisa merchant portal. For status checks and the mobile account flow, also a partner account (API username and password) and your merchant account number."
+  - q: "Does Odoo mark an Easypaisa order paid when the customer comes back from Easypay?"
+    a: "No. The browser return never confirms a payment. Odoo confirms only from the inquiry API or from IPN detail it fetches itself from an Easypaisa host."
+  - q: "Can I refund an Easypaisa payment from Odoo?"
+    a: "Easypaisa publishes no merchant refund API. The Refund button creates a pending refund with an instruction; you send the money from the Easypaisa merchant portal and press Mark Refund as Sent, which books the refund payment."
+  - q: "Is the mobile account flow ready for production?"
+    a: "It is labelled beta in the module. It needs the API account and calls Easypaisa's initiate-ma-transaction; its long-running behaviour was not confirmed without live sandbox credentials."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+This chapter of the [Pakistan payment gateways guide](/odoo-guides/odoo-pakistan-payment-gateways/) covers the **Easypaisa Payment Provider** (`wt_payment_easypaisa`, USD 79, Odoo 20). It connects Odoo to Easypay, the online checkout of Easypaisa (Telenor Microfinance Bank). Customers pay from an Easypaisa mobile account, by card through Easypaisa, or with a token paid at an Easypaisa shop. The screenshots are from the invented Lahore Home Store, in test mode with dummy credentials.
+
+## Step 1: get your Easypaisa merchant account
+
+Apply for an Easypaisa online merchant (Easypay) account through Easypaisa business or your Telenor Microfinance Bank relationship manager. After approval the merchant portal gives you a **Store ID** and a **Hash Key**. For status checks, create a partner account under Manage Partner Accounts: that gives an **API username and password**. Note your **merchant account number**. Ask Easypaisa for sandbox credentials to test first.
+
+## Step 2: fill in the provider
+
+Open **Configuration, Payment Providers, Easypaisa, Configuration**.
+
+| Field | What it does |
+|---|---|
+| Store ID | Your Easypay store. Checked against every IPN |
+| Hash Key | 16, 24 or 32 characters. Signs the checkout request (AES, as Easypaisa specifies). Settings administrators only |
+| API Username, API Password, Merchant Account Number | Optional, but needed for the inquiry API: the status button, the cron inquiry and the mobile account flow. Without them, payments are confirmed by the IPN only |
+| IPN URL | Shown read-only with a copy button. Paste it into the merchant portal |
+| Checkout Flow | Hosted Easypay page (default), or Mobile account number on this site (beta) |
+| Amount Format | One decimal (1500.0, default) or two decimals, if Easypaisa asks for it |
+| Payment Validity (hours) | Default 24, sent in Pakistan time. Unpaid payments are cancelled after it |
+| Status Check After (minutes) | Default 15. How old a payment must be before the cron checks it |
+
+With **Live** off the provider uses the sandbox host `easypaystg.easypaisa.com.pk`; with it on, `easypay.easypaisa.com.pk`.
+
+<Shot src="/odoo-guides/odoo-easypaisa-payment-gateway/credentials.webp" alt="Easypaisa provider Configuration tab in Odoo 20 in test mode with a dummy Store ID, masked hash key and API password, the IPN URL with a copy button, the checkout flow choice, amount format, 24 hour validity and 15 minute status check" width={1440} height={810} caption="Dummy credentials, the IPN URL to copy and the Easypaisa options." />
+
+## Step 3: payment methods
+
+The module creates **Easypaisa** (mobile account), **Card (via Easypaisa)** and **Easypaisa Shop (OTC)**. Switch each on or off on the Payment Methods tab. The provider is limited to Pakistan and to PKR.
+
+<Shot src="/odoo-guides/odoo-easypaisa-payment-gateway/checkout.webp" alt="Odoo 20 website checkout payment step with Easypaisa selected, Card via Easypaisa and Easypaisa Shop OTC, for a 15,222 rupee order" width={1440} height={602} caption="The three Easypaisa methods at checkout." />
+
+## How a hosted payment works
+
+1. The customer picks an Easypaisa method and presses Pay now. Odoo posts a signed request to Easypay.
+2. Easypay hands back an `auth_token` to `/payment/easypaisa/return/<reference>`, which Odoo posts on to Easypay's confirm step.
+3. The customer pays and lands on `/payment/easypaisa/result/<reference>`.
+4. Odoo confirms the outcome from the inquiry API or the IPN. Parameters in the browser address never confirm a payment, so a changed URL can at most leave the order pending.
+
+Status mapping: PAID confirms; PENDING or INITIATED stays pending; FAILED or DECLINED is an error; EXPIRED, DROPPED, CANCELLED and REVERSED cancel. A PAID that arrives after Odoo closed the window still confirms, because the money was received. A REVERSED never undoes a confirmed payment: it is logged so you can record the refund.
+
+## The mobile account flow (beta)
+
+With **Checkout Flow** set to mobile account, the customer types their Easypaisa number on an Odoo page protected by an access token, Odoo calls Easypaisa's mobile account API, and the customer approves on the phone. Odoo checks the result with the inquiry API right away, then by the cron.
+
+<Shot src="/odoo-guides/odoo-easypaisa-payment-gateway/mobile-account.webp" alt="Pay with Easypaisa page on the shop website showing the order reference and amount, a field for the Easypaisa mobile number and a Pay button" width={1440} height={900} caption="The mobile account page shown when the beta flow is chosen." />
+
+<Callout title="What was not confirmed without live credentials">
+The module follows the public Easypay integration guide and open source clients. Not yet confirmed against a live store: whether Easypaisa wants one or two decimals (hence the setting), status values other than PAID and REVERSED, the exact IPN detail format on current stores, and the long-running behaviour of the mobile account call (hence the beta label). Test in the sandbox before going live.
+</Callout>
+
+## IPN, status check and expiry
+
+- **IPN**: Easypay calls `/payment/easypaisa/ipn?url=<detail URL>`. Odoo fetches the detail only from an Easypaisa host over HTTPS and checks the Store ID and environment before recording anything.
+- **Scheduled action** "Easypaisa: Check Unconfirmed Payments", every 15 minutes: inquires draft and pending payments older than the Status Check delay and cancels those past the payment window.
+- **Check Easypaisa Status**: a button on draft, pending, cancelled or errored Easypaisa transactions.
+
+## Refunds
+
+Easypaisa has no merchant refund API, so Odoo records the refund and you send the money yourself:
+
+1. On the customer payment, press **Refund** and enter the full or partial amount.
+2. Odoo creates the refund transaction in **Pending**, with a message naming the Easypaisa order to refund.
+3. Send the refund from the Easypaisa merchant portal.
+4. Back on the refund transaction, press **Mark Refund as Sent**. Odoo confirms it and books the outgoing payment against the original.
+
+<Shot src="/odoo-guides/odoo-easypaisa-payment-gateway/refund-mark-sent.webp" alt="Pending Easypaisa refund transaction in Odoo 20 for minus 4,956 rupees with a Mark Refund as Sent button and a message to send the refund from the Easypaisa merchant portal for the named order" width={1440} height={677} caption="A refund waiting to be sent from the Easypaisa portal." />
+
+## Troubleshooting
+
+| What you see | Why, and what to do |
+|---|---|
+| Payments confirm only slowly | No API account entered, so only the IPN confirms. Add the API username, password and account number |
+| IPN ignored | The Store ID or environment in the detail does not match the provider, or the detail URL is not an Easypaisa host |
+| Easypay rejects the request | Check the Hash Key length (16, 24 or 32) and try the other Amount Format |
+| Easypaisa missing at checkout | Order not in PKR, provider unpublished, or the customer's country is not Pakistan |
+
+The full printable guide in the [Pakistan payment gateways hub](/odoo-guides/odoo-pakistan-payment-gateways/) covers all four gateways.

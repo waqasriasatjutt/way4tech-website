@@ -1,0 +1,81 @@
+---
+title: "Denial management in Odoo: denial board, appeal deadlines, suggested actions and appeal letters"
+metaTitle: "Denial Management and Appeal Letters in Odoo"
+description: "Work claim denials in Odoo: a board by stage, payer appeal deadlines, a suggested step per CARC code, appeal letters as PDF and root cause reports."
+targetQuery: "denial management software odoo"
+category: "Industry"
+summary: "How US Medical Billing and RCM turns 835 denials into owned records with an appeal deadline, suggests the next step from the reason code, remark and payer, renders the appeal letter and reports denials by payer and root cause."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-medical-billing-rcm"
+seriesOrder: 3
+modules:
+  - name: "US Medical Billing and RCM"
+    technical: "wt_medical_billing"
+    version: "20.0"
+    note: "USD 1,499, Odoo 20 Community (20.0.2.0.1) and Odoo 19 Community (19.0.2.0.0)"
+related: ["odoo-medical-billing-rcm", "odoo-835-era-remittance-posting", "odoo-medical-billing-worklists-client-invoicing"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Where does the appeal deadline come from?"
+    a: "From the payer. Each payer has an appeal days figure, and the deadline is the denial date plus that many days. Appeal Deadlines lists denials whose window closes within fourteen days or has closed."
+  - q: "Does the appeal letter show the patient's details?"
+    a: "The PDF does, because the payer needs the patient's name, date of birth and member id to find the claim. The chatter message that says a letter was made names only the template and the denial reference, and the letter is logged as an export in the PHI access log."
+  - q: "Do the suggested actions quote the official CARC wording?"
+    a: "No. The 24 starter rules are instructions written in the module's own words, keyed on the reason code. The licensed code descriptions are not shipped."
+  - q: "Can I write my own letters?"
+    a: "Yes. Letter templates are rich text with placeholders such as the claim number, reason code, practice and denial date. Six ship: general appeal, medical necessity, timely filing, authorisation, bundling and modifiers, and not a duplicate."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To work a medical claim denial in Odoo, open it from **Operations, Denials**, press **Work This**, read the **What To Do** block, press **Schedule Suggested Step** to put the instructions on your activities, and press **Appeal Letter** to attach the letter as a PDF. Then mark the denial **Appealed**, and **Overturned**, **Upheld** or **Written Off** when the payer answers. This chapter of the [medical billing guide](/odoo-guides/odoo-medical-billing-rcm/) covers each screen.
+
+## Where denials come from
+
+Denials are raised when an [835 is posted](/odoo-guides/odoo-835-era-remittance-posting/): one per refused claim, and one per service line that paid nothing inside a paid claim, per reason code. Each carries the claim and line, practice, payer, CARC, remark codes, denied amount, denial date and the remittance it came from. A later payment on the same claim is recorded as recovered, and closes the denial once it covers the denied amount.
+
+## The denial and its stages
+
+| Button | Moves it to |
+|---|---|
+| **Work This** | Being worked, owned by you if nobody owns it |
+| **Appeal** | Appealed |
+| **Corrected and Resubmitted** | Corrected and resubmitted |
+| **Overturned** / **Upheld** | The payer's answer |
+| **Write Off** | Written off, with the date; it does not go back into the worklist |
+| **Reopen** | Back to being worked |
+| **Assign To Me** | Same stage, you as owner |
+
+The **Why** block holds the CARC, remark codes, a category, a root cause (registration and eligibility, authorisation and referral, coding, documentation, billing and submission, timely filing, payer processing error, contractual or non-covered, duplicate, other) and whether it was preventable. **Chasing It** shows owner, denial date, appeal deadline and days left.
+
+<Shot src="/odoo-guides/odoo-medical-denial-management-appeals/denial-form.webp" alt="Denial form for a fictional claim showing the stage buttons, what was denied, the reason code and remark, category and root cause, owner and appeal deadline, and the What To Do block with a suggested action and instructions" width={1440} height={900} caption="A denial: what was refused, why, who owns it and what to do next." />
+
+## The board and the deadlines
+
+**Denials, Denial Board** shows open denials as cards by stage (New, Being worked, Appealed, Corrected and resubmitted), each with its appeal window. **Appeal Deadlines** lists denials whose payer window closes within fourteen days or has already closed. The denial list filters include Still Open, Mine, Nobody Owns It, Appeal Window Closed, Appeal Window Closes Within 15 Days, Preventable and Line Level.
+
+<Shot src="/odoo-guides/odoo-medical-denial-management-appeals/denial-board.webp" alt="Denial board kanban with columns New, Being worked, Appealed and Corrected and resubmitted, each card showing claim, payer, reason code, denied amount and appeal deadline" width={1440} height={900} caption="Denial Board: open denials by stage." />
+
+## What To Do: suggested actions
+
+Every denial picks the best matching rule from **Configuration, Operations, Denial Actions**. A rule names a reason code and optionally a remark code, a payer or a category; the most specific match wins, so a payer's own rule beats the general one. A rule carries an action type (appeal with documentation, correct and resubmit, verify eligibility, obtain the authorisation, request records, call the payer, bill the patient, write off, close as a duplicate, other), a priority, whether appeal is the usual outcome, step by step instructions and a letter template. 24 starter rules ship for common codes such as 1, 2, 3, 16, 18, 22, 27, 29, 45, 50, 96, 97, 197 and 204.
+
+**Schedule Suggested Step** fills the denial's category from the rule when it has none and creates a to do activity with the instructions for the owner.
+
+<Shot src="/odoo-guides/odoo-medical-denial-management-appeals/denial-actions.webp" alt="Denial actions list with reason code, remark code, payer, category, action type, priority and letter template for the shipped starter rules" width={1440} height={900} caption="Denial Actions: what to do for each reason code, as records." />
+
+## The appeal letter
+
+**Appeal Letter** renders the template for the denial (the suggested rule's template, else one set for the reason code, else one for the category, else the default) as a PDF with your letterhead from Settings and attaches it. The **Letters** button lists the ones made. Templates live under **Configuration, Operations, Appeal Letter Templates** as rich text with placeholders that read the denial, such as the claim number, reason code, practice and denial date.
+
+<Shot src="/odoo-guides/odoo-medical-denial-management-appeals/appeal-letter.webp" alt="Rendered appeal letter on a fictional billing company letterhead with the claim reference block, the reason code and the request for reconsideration" width={1440} height={900} caption="An appeal letter rendered from a denial." />
+
+## Reporting on denials
+
+**Reporting, Root Cause Analysis** is a pivot and graph of denials by root cause, category, payer, practice, reason code and month. **Denial Trend** opens grouped by payer. Use them to tell a client that one front desk habit costs a fixed amount every month, rather than working the same queue again.
+
+<Shot src="/odoo-guides/odoo-medical-denial-management-appeals/root-cause.webp" alt="Root cause analysis pivot of denied amount by root cause and payer for three fictional practices" width={1440} height={900} caption="Root Cause Analysis: denied money by cause and payer." />
+
+Denial categories (Configuration, Operations) group reason codes under a root cause with a preventable flag. Supervisors can also build a denial worklist that hands denials out to billers; see [worklists and client invoicing](/odoo-guides/odoo-medical-billing-worklists-client-invoicing/).

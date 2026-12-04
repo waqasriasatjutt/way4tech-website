@@ -1,0 +1,127 @@
+---
+title: "Odoo backups on your own PC or NAS: pair the Windows agent and see every verified copy in Odoo"
+metaTitle: "Odoo Backup to Your Own PC or NAS"
+description: "Keep a checked copy of every Odoo backup in your office: pair the free Windows agent with Odoo 20, choose a NAS or USB drive and track each verified copy."
+targetQuery: "odoo backup to local pc nas"
+category: "Operations"
+summary: "How the Local Backup Agent Link add-on lets the free WT Local Backup Agent download each finished Cloud Backup Pro backup to a PC, USB drive or NAS, check it, and report every verified copy back to Odoo."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-automatic-database-backup"
+seriesOrder: 1
+modules:
+  - name: "Local Backup Agent Link"
+    technical: "wt_backup_agent_link"
+    version: "20.0"
+    note: "USD 49 add-on, Odoo 20 (also sold for 19), needs Automatic Database Backup"
+  - name: "Automatic Database Backup (Cloud Backup Pro)"
+    technical: "wt_db_backup_cloud"
+    version: "20.0"
+    note: "USD 30, makes the backups the agent copies"
+related: ["odoo-automatic-database-backup"]
+linkFrom: ["/backup/"]
+sources: []
+faqs:
+  - q: "Does the agent need the Odoo master password?"
+    a: "Not with the Link module. It pairs with a one-time code and only ever downloads finished backups of its own database. The master password is needed only in the agent's second mode, for a self-hosted Odoo without the module."
+  - q: "What does verified mean?"
+    a: "The agent checks that the file's SHA-256 equals the one Odoo recorded for the backup, that every file in the zip reads back, that the manifest names the right database and that the dump starts with a valid pg_dump header. Only then does it move the file into place and report it to Odoo as verified."
+  - q: "Can the agent copy backups that are stored on S3 or Google Drive?"
+    a: "Yes. A backup on a local destination is served in place. One on S3, SFTP, Drive, Dropbox or OneDrive is first fetched back to the Odoo server by a job that runs every 15 minutes, checked against its SHA-256 and kept for 24 hours for the agent to download."
+  - q: "What happens if a PC stops copying?"
+    a: "Odoo marks the agent as No copy for 48 h, and on the PC the tray icon turns red after 48 hours without a good copy. The agent retries a failed attempt after 15 minutes, 1 hour and 3 hours."
+  - q: "Can I take the agent's access away?"
+    a: "Yes. Revoke on the agent in Odoo stops it at once. Odoo keeps only a hash of the agent's token, so nothing on the server can be used to log in as the agent."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+A backup in a cloud bucket rented through your hosting partner is still a backup you cannot reach if that account is closed or locked. This chapter of the [automatic Odoo backup guide](/odoo-guides/odoo-automatic-database-backup/) covers the **Local Backup Agent Link** add-on (USD 49), which lets the free [WT Local Backup Agent](/backup/) for Windows pull every finished backup into the office, check it, and report it back so Odoo shows which copies exist outside the server. It needs the Automatic Database Backup module, which makes the backups.
+
+## How the pieces fit
+
+| Where | What it does |
+|---|---|
+| Odoo, Cloud Backup Pro | Makes the backups on a schedule and records each one's SHA-256 |
+| Odoo, Local Backup Agent Link | Pairs the agent, decides which backups it may see, serves the files and records each copy |
+| The PC or server in the office | Runs WT Local Backup Agent as a Windows service, downloads, checks, keeps old copies, raises the alarm |
+
+The add-on puts three menus in the Cloud Backup app: **Local Backup Setup**, **Backup Agents** and **Agent Copies**. Like the rest of the app they are for administrators only.
+
+## Step 1: open the setup checklist
+
+**Cloud Backup, Local Backup Setup** opens the newest agent of your company that is not yet revoked, or creates one called "Office PC" with a pairing code ready. The form leads with a four-step checklist that ticks itself off:
+
+1. **Install the agent** on the PC or server that keeps the copy, with a link to the download.
+2. **Pair that PC**.
+3. **Backups to copy**: how many finished backups of this database the agent can see. If none, Cloud Backup Pro has not finished a backup yet, or none is on the destinations you allowed.
+4. **First verified copy**.
+
+**Check again** refreshes it. Give the agent a name that says where the copy lives, such as "Office NAS".
+
+<Shot src="/odoo-guides/odoo-backup-local-pc-nas/agent-pending.webp" alt="Backup agent form in Odoo 20 waiting for pairing, with a setup checklist of four steps, an Open WT Local Backup Agent button, a copyable invite link and a pairing code valid for 24 hours" width={1440} height={900} caption="A new agent waiting for its PC, with the invite link and the pairing code." />
+
+Under **Access**, **Allowed destinations** limits the agent to backups stored on chosen destinations; empty means every destination. The agent only ever sees successful, unpruned backups of this one database.
+
+## Step 2: install the agent and pair it
+
+Download the installer from [the agent's page](/backup/) and run it as an administrator on the PC that will keep the copies. It installs a Windows service and a tray icon, then opens its setup wizard.
+
+<Shot src="/windows-apps/backup/agent-setup-odoo.webp" alt="WT Local Backup Agent setup wizard, step 1 Your Odoo, with an invite link pasted, the database found, full backup through the companion module chosen and the pairing code filled in" width={869} height={528} caption="The agent's wizard: the invite link fills in the address, the database and the code." />
+
+In Odoo, the agent is now **Waiting for the agent**. Pair it in any of three ways:
+
+- Press **Open WT Local Backup Agent** on the PC itself; the browser hands the invite link to the agent.
+- Copy the **invite link** while the agent's wizard is open; it picks the link up from the clipboard.
+- Type the Odoo address, the database and the **pairing code** (BKP-XXXX-XXXX) into the agent.
+
+A code works once and for 24 hours. **New pairing code** issues another one and stops any earlier token of that agent. After 20 failed pairing attempts from one address in 15 minutes, further attempts from it are refused for the rest of the window.
+
+The wizard then asks where to keep the copies (local disks, USB drives or a NAS share entered as `\\server\share`, never a mapped drive letter, because the service cannot see those), and when and how many: every day at 02:30, keeping 7 daily, 4 weekly and 12 monthly copies by default.
+
+<Shot src="/windows-apps/backup/agent-setup-destination.webp" alt="Agent setup wizard step choosing where to keep the copies, listing local disks with free space, USB drives and NAS shares, with a Check button" width={726} height={599} caption="Choosing the disk, USB drive or NAS share for the copies." />
+
+## Step 3: what happens each night
+
+The agent asks Odoo for the newest backups. For a backup on a **local destination** Odoo streams the file straight from disk. For one on S3, SFTP, Google Drive, Dropbox or OneDrive, the agent asks Odoo to prepare it: the job **Local Backup Agent: stage remote backups, clean the cache** runs every 15 minutes, fetches up to three such backups back into the server's data folder, checks each against its SHA-256 and keeps it for 24 hours.
+
+Downloads can resume where they stopped. The agent writes into a hidden folder first, runs its checks, and only then moves the file into place and reports to Odoo:
+
+| Check | Meaning |
+|---|---|
+| SHA-256 matches the one Odoo recorded | The file is the one Odoo made, byte for byte |
+| Every file in the zip reads back | No damaged parts |
+| The manifest names the right database | Not a copy of something else |
+| The dump starts with a valid pg_dump header | The database part is a real dump |
+
+When the server encrypts backups (`.zip.aes`) the agent checks the SHA-256 only, unless you give it the server passphrase, in which case it decrypts to a temporary file and runs every check. It can also encrypt its own copies at rest.
+
+<Shot src="/windows-apps/backup/agent-status.webp" alt="WT Local Backup Agent status window listing one source in state OK with the last good backup time, size, duration and the message copied and verified" width={982} height={499} caption="The agent's status window after a verified copy." />
+
+## Step 4: see the copies in Odoo
+
+Back on the agent in Odoo, the checklist is complete and the form shows the PC's host name, Windows version and agent version, when it was paired and last seen, and the last copy with its status and message. **Health** reads **Up to date**, **No copy for 48 h** or **No copy yet**. The **Copies** button lists everything this agent has reported.
+
+<Shot src="/odoo-guides/odoo-backup-local-pc-nas/agent-paired.webp" alt="Paired backup agent in Odoo with all four checklist steps done, host name, operating system and agent version, last verified copy and health Up to date" width={1440} height={900} caption="A paired agent with its first verified copy." />
+
+**Agent Copies** lists every report from every agent: the agent, the backup run, the database, Verified or Failed, the SHA-256, the size and the file name on the PC. Each backup run also gets a **Local agent copies** tab, and the run list an **Agent copies** column, so you can see which nights exist outside the server.
+
+<Shot src="/odoo-guides/odoo-backup-local-pc-nas/agent-copies.webp" alt="Agent Copies list in Odoo with three verified copies made by the Office NAS agent, each with its backup run, database, SHA-256, size and file name" width={1440} height={900} caption="Agent Copies: every backup that reached the office, and what the agent found." />
+
+**Backup Agents** lists all agents with their state, setup progress and health. **Revoke** cuts an agent off at once; Odoo keeps only a hash of its token. An agent that unpairs itself goes back to Not paired.
+
+<Callout title="Restoring stays a deliberate step">
+Neither the agent nor Odoo restores a database by itself. The agent's Restore helper lists the copies, re-checks one on demand and decrypts an encrypted copy. The restore is then done on the server, by the same `pg_restore` and filestore steps the [Restore wizard in the main guide](/odoo-guides/odoo-automatic-database-backup/) prints.
+</Callout>
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| Checklist step 3 says no backups | Run a schedule in Cloud Backup Pro, or add the destination to Allowed destinations |
+| The agent says "This agent token is not known" or "revoked" | Generate a new pairing code and pair again |
+| The agent says the pairing code expired | Codes last 24 hours: press New pairing code |
+| A backup on S3 or Drive never downloads | The staging job runs every 15 minutes and fetches three at a time; check the job is active and that the server has room in its data folder |
+| Health shows No copy for 48 h | Check the PC is on, the service is running and the NAS share is reachable; the tray icon and the agent's log say which |
+
+The printable guide for the whole backup series is linked from the [main page](/odoo-guides/odoo-automatic-database-backup/).

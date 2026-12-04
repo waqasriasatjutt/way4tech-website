@@ -1,0 +1,113 @@
+---
+title: "Lab reception in Odoo: register patients, book test requests and take payment"
+metaTitle: "Odoo Lab Reception: Patients and Test Requests"
+description: "Register lab patients, book tests and panels with priority and discount, take payment and print the patient receipt at the front desk in Odoo 20."
+targetQuery: "odoo lab test request patient registration"
+category: "Industry"
+summary: "How the front desk of a diagnostic lab finds or registers a patient, books tests and panels as a lab request, sets the priority and a discount, takes full or part payment and prints the patient receipt with Laboratory Management on Odoo 20."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-laboratory-management-lims"
+seriesOrder: 1
+modules:
+  - name: "Laboratory Management (LIMS)"
+    technical: "wt_lims"
+    version: "20.0"
+    note: "USD 399, Odoo 20 Community (20.0.1.1.1)"
+related: ["odoo-lab-sample-collection-barcode-labels", "odoo-lab-billing-cash-commission", "odoo-laboratory-management-lims"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "What if the patient does not know their date of birth?"
+    a: "Type the age in the Age in Years box instead. The date of birth is set to today minus that many years, so the right adult or child reference range still applies."
+  - q: "Can I find a patient by phone number or tube barcode?"
+    a: "Yes. The patient search looks at name, Patient ID, phone and email together, and the Barcode / Accession search finds the patient or request a tube belongs to. A barcode scanner types into the search box."
+  - q: "What does STAT do?"
+    a: "STAT sets the report due time to at most two hours, shows a red banner on the request until it is signed, and colours its tubes red in the collection list. Urgent halves the routine turnaround, never below one hour."
+  - q: "Can a patient pay part now and the rest later?"
+    a: "Yes. Type the part in the payment window. The request shows Partially Paid with the balance due, and Take Payment stays on the request until the rest is paid."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To book lab tests in Odoo, open the patient (or register them), click New Lab Request, add the tests and panels, choose the priority, and click Confirm. Then click Take Payment and Print Receipt. This chapter of the [Laboratory Management guide](/odoo-guides/odoo-laboratory-management-lims/) walks the front desk through each step on Odoo 20.
+
+## Before you start
+
+- You need the **Receptionist** role or higher. Reception opens from **Laboratory, Reception**: Lab Requests, Patients, Referring Doctors, Sample Collection, Home Collections, Day-End Cash Summary and Print Price List.
+- The tests, prices and panels come from the catalogue the lab manager keeps under Configuration.
+
+<Shot src="/odoo-guides/odoo-lab-patient-registration-test-requests/reception-menu.webp" alt="Reception menu of the Laboratory app in Odoo with Lab Requests, Patients, Referring Doctors, Sample Collection, Home Collections, Day-End Cash Summary and Print Price List" width={1440} height={900} caption="Everything the front desk needs is under Reception." />
+
+## Step 1: find the patient, or register them
+
+Always search first, so one patient does not end up with two records. Go to **Reception, Patients** and type part of the name, the Patient ID (such as PT-00001), the phone number or the email. The **Barcode / Accession** search finds the patient a tube belongs to. Open the patient and check the date of birth and phone with them. The **Visits** button and the **Visit History** tab list every earlier request.
+
+To register a new patient, click **New** and fill in:
+
+- **Patient name** and **Gender** (Male, Female or Other). Gender picks the reference range.
+- **Date of Birth**. The age shows at once, in years, or in months and days for babies. If the patient only knows their age, type it in **or Age (years)** and the date of birth is set to today minus that many years.
+- **Phone** (used for WhatsApp), **Email** (for emailed reports and online access), and the **Address** and **City** (used for home collection).
+- The **Referring Doctor**, and optionally blood group, national ID or passport, and notes on allergies or special handling.
+
+Saving gives the **Patient ID**. With no date of birth at all, the patient is treated as an adult.
+
+<Shot src="/odoo-guides/odoo-lab-patient-registration-test-requests/patient-new.webp" alt="New lab patient form in Odoo with name, gender, date of birth or age in years, phone used for WhatsApp, email for emailed reports, address for home collection and referring doctor" width={1440} height={900} caption="A new patient. Age in years can stand in for an unknown date of birth." />
+
+## Step 2: book the tests
+
+1. On the patient click **New Lab Request**. The request opens with the patient, age, gender and usual doctor filled in. (Or **Reception, Lab Requests, New** and pick the patient; the patient box searches name, Patient ID and phone.)
+2. Check the **Referring Doctor**; empty means self or walk-in. The **Referral Source** fills from the doctor.
+3. Choose the **Priority**: Routine, Urgent or STAT.
+4. In the **Tests** tab click **Add a line**, keep **Line Type** on Test and type a test name or code. The price fills in. For a panel, change Line Type to Panel and pick the panel.
+5. Type clinical details such as fasting or medicines in the **Comments** tab, under **Clinical Notes**.
+6. Tick **Home Collection** if the sample will be taken at the patient's address. See [home collection](/odoo-guides/odoo-lab-sample-collection-barcode-labels/).
+7. Check the total and click **Confirm**.
+
+Confirming numbers the request (LAB/2026/00032), works out when the report is due, makes one **sample** per type of tube with its own accession number, and makes an empty result line for every parameter. The status becomes **Sample Pending**, and the patient and tests can no longer be changed.
+
+<Shot src="/odoo-guides/odoo-lab-patient-registration-test-requests/request-lines.webp" alt="Draft lab request in Odoo with three tests and a thyroid panel, each line with department and price, gross, discount and total" width={1440} height={1000} caption="Three tests and a panel. The total is at the bottom." />
+
+## Step 3: priority and discount
+
+| Priority | Report due | On screen |
+|---|---|---|
+| Routine | Booking time plus the longest turnaround of the tests ordered | Grey badge |
+| Urgent | Half the routine time, never under 1 hour | Amber badge, and an Urgent banner on the request |
+| STAT | At most 2 hours | Red badge, a red banner "STAT request: collect, run and report before routine work", bold in the request list and red in the collection lists |
+
+A **Discount %** applies to every line. When you type one, **Discount Reason** becomes required (staff, senior citizen, doctor's request). Both are fixed once the request is invoiced.
+
+<Shot src="/odoo-guides/odoo-lab-patient-registration-test-requests/request-stat.webp" alt="STAT lab request in Odoo with a red banner telling the lab to collect, run and report before routine work" width={1440} height={1000} caption="A STAT request carries a red banner until it is signed." />
+
+## Step 4: take payment and print the receipt
+
+1. On the confirmed request click **Take Payment**. If there is no invoice yet, one is made and posted, then the standard payment window opens for every open invoice of the request.
+2. Choose the journal (Cash or Bank) and check the **Amount**. For a part payment, type what was paid.
+3. Click **Create Payment**. The request shows **Paid**, **Partially Paid** or **In Payment**, with **Paid** and **Balance Due** under the total.
+4. Click **Print Receipt**. The patient receipt lists the tests and prices, gross, discount and reason, total, paid and balance due, the home collection address if any, and when the report is due.
+
+| Situation | What to do |
+|---|---|
+| Pays later, or on account | Click **Create Invoice** instead. The invoice is posted and stays Not Paid; use Take Payment later |
+| Paid part now | Type the part in the payment window; click Take Payment again for the rest |
+| Refund | Reverse the invoice in Invoicing. The credit note joins the request, which shows **Credited** when fully credited |
+| Find who still owes | Lab Requests, filter **Unpaid** |
+
+<Shot src="/odoo-guides/odoo-lab-patient-registration-test-requests/request-paid.webp" alt="Confirmed lab request in Odoo showing paid status, amount paid and balance due, with Print Labels, Print Receipt and Mark Collected buttons" width={1440} height={1000} caption="Paid. Print Receipt hands the patient their receipt." />
+
+The payment status is worked out from every posted invoice and credit note of the request, so a second invoice or a reversal is counted. The money side, including the day-end cash summary, is covered in [lab billing and cash](/odoo-guides/odoo-lab-billing-cash-commission/).
+
+## Correcting a request
+
+| Mistake | Fix |
+|---|---|
+| Wrong test while Draft | Delete the line and add the right one |
+| Wrong test after Confirm, no results yet | **Cancel**, then **Reset to Draft** (samples and empty results are removed), correct and confirm again. Check the invoice with the manager |
+| Patient left | **Cancel**. The request stays in the list, greyed |
+| Wrong patient details | Correct the patient. Reports printed afterwards show the change |
+| Booked by mistake | Only draft or cancelled requests can be deleted |
+
+<Callout title="Limits">
+A request with a signed report cannot be cancelled. If the report is wrong, the pathologist amends it, as covered in [verification and the lab report](/odoo-guides/odoo-lab-report-verification-qr/). The receipt can only be printed once the request is confirmed.
+</Callout>

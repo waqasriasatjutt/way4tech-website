@@ -1,0 +1,101 @@
+---
+title: "Lab result entry in Odoo: reference ranges by age and gender, flags, critical values and analyser import"
+metaTitle: "Odoo Lab Results: Ranges, Flags, Analyser CSV"
+description: "Enter lab results with automatic low, high and critical flags, ranges by age and gender, the patient's trend, and import analyser CSV files in Odoo 20."
+targetQuery: "odoo lab result entry reference range"
+category: "Industry"
+summary: "How technicians enter lab results on the worksheet or the request with Laboratory Management on Odoo 20: reference ranges chosen by age and gender, L, H, LL and HH flags, critical value alerts, the previous result and trend, analyser CSV import, and how the lab manager keeps the test catalogue."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-laboratory-management-lims"
+seriesOrder: 3
+modules:
+  - name: "Laboratory Management (LIMS)"
+    technical: "wt_lims"
+    version: "20.0"
+    note: "USD 399, Odoo 20 Community (20.0.1.1.1)"
+related: ["odoo-lab-sample-collection-barcode-labels", "odoo-lab-report-verification-qr", "odoo-hospital-lab-radiology"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "How does Odoo pick the reference range for a patient?"
+    a: "Each parameter has ranges with a gender (any, male or female) and an age band in days, months or years. The range that matches the patient's gender and age on the request date is used and printed."
+  - q: "What happens when a critical value is entered?"
+    a: "The line shows LL or HH in red, a note is written on the request asking the lab to notify the doctor, the request gets a Critical ribbon, and the pathologist gets a to-do, once per value."
+  - q: "Can the analyser send results without a file?"
+    a: "No. There is no HL7 or serial interface in this version. The analyser's CSV export is imported, with a code mapping and an optional unit factor per analyser."
+  - q: "What does the Trend column show?"
+    a: "The change against this patient's last verified result for the same parameter, as an up or down arrow and a percentage. The History column lists up to three earlier verified results with their dates."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Once the tubes are in the lab, the technician types the results on the request or on the department worksheet. Laboratory Management picks the patient's reference range, sets the flag as each value is saved, compares it with the patient's last verified result and alerts the pathologist to critical values. This chapter of the [Laboratory Management guide](/odoo-guides/odoo-laboratory-management-lims/) covers result entry, the analyser import and the test catalogue on Odoo 20.
+
+## The worklist
+
+**Lab Work, Result Worksheet** lists result lines grouped by department, opening on **Ready for Entry**: lines of open requests whose tube is collected or received. Each line shows the request, accession, patient and age, priority, test, parameter, the result box, flag, unit, the range and the trend. Other filters: **Pending Results** (no value yet), **Sample Not Collected**, **Awaiting Verification**, **Today**, **STAT / Urgent**, **Abnormal** and **Critical**. Search by barcode or accession, or by patient name, ID or phone.
+
+<Shot src="/odoo-guides/odoo-lab-result-entry-reference-ranges/worksheet.webp" alt="Result Worksheet in the Odoo Laboratory app grouped by department with Haematology open, showing patient age, parameter, result, flag, unit, reference range and trend" width={1440} height={1000} caption="The Result Worksheet, one department at a time." />
+
+## Enter results on the request
+
+1. Open the request and the **Results** tab.
+2. Type each value in **Result** and press Tab or Enter. As each line is saved its **Flag** and **Reference Range** appear and the line turns amber (L, H, *) or red (LL, HH).
+3. Add a **Comment** for the report if needed.
+4. Save. Results are kept even before you submit.
+
+| You can type | Example | Notes |
+|---|---|---|
+| A number | 11.2 or 11,2 | A comma works as the decimal point |
+| A number with &lt; or &gt; | &lt;0.5, &gt;500 | Flagged as just below or above |
+| One of the choices | Non-Reactive, O, Positive | For selection and positive / negative parameters; anything else is refused |
+| Free text | No organism isolated | Only on free-text parameters |
+
+<Shot src="/odoo-guides/odoo-lab-result-entry-reference-ranges/results-trend.webp" alt="Results tab of a lab request in Odoo with values, L and H flags, units, reference ranges for the patient and a trend column with up and down percentages against the previous result" width={1440} height={1100} caption="Flags as you type, and the trend against the patient's last result." />
+
+## What the flags mean
+
+| Flag | Means | What to do |
+|---|---|---|
+| Normal | Inside the patient's range | Nothing |
+| L / H | Below or above the range | Check it fits; rerun if unexpected |
+| * | Abnormal answer on a non-numeric test (Reactive, Positive) | Follow your confirmation rule |
+| LL / HH | Beyond the critical limit | Rerun, tell the pathologist, comment |
+
+When a critical value is saved, the request's history gets a note ("Critical value: Haemoglobin = 6.2 g/dL (Critical Low). Notify the requesting doctor."), the request gets a **Critical** ribbon, and the request's pathologist (or the default pathologist from the settings) gets a to-do, once per value. **Lab Work, Critical Results** lists every critical line.
+
+## Previous result, trend and history
+
+The **Previous** column shows the patient's last verified result for the same parameter. **Trend** shows the change as an up or down arrow with the percentage, or = when unchanged. **History** (an optional column) lists up to three earlier verified results with their dates, newest first. A big jump is a reason to look for a mix-up or a bad sample before submitting.
+
+## Import results from an analyser file
+
+There is no direct analyser link. The analyser exports a CSV of three columns: accession number, code and value, one row per value. A first row of titles is skipped if its first cell is Accession, Sample, Sample ID, Barcode or SID; commas, semicolons or tabs can separate the columns.
+
+1. **Lab Work, Import Analyser Results**.
+2. Choose the **Analyser**; the delimiter fills in.
+3. Upload the CSV file. Leave **Overwrite Entered Values** off unless you are reloading a corrected file.
+4. Click **Import**. The window counts values imported, skipped and not matched, with a line per problem.
+
+The code is matched, in order, through the analyser's code mapping (Configuration, Analysers), then the parameter code, then the parameter name. A mapping can carry a factor, so 0.1 turns g/L into g/dL.
+
+<Callout title="Limits">
+Results stay locked until their tube is collected or received, so an import into a tube that is not in the lab is refused. Rows for requests already submitted, signed or cancelled are reported as not open for entry.
+</Callout>
+
+## Submit for verification
+
+When every line has a value, click **Submit for Verification**. Missing values are listed, and a tube never collected is named. The request becomes **To Verify** and is locked for the technician. If a mistake turns up later, the pathologist uses Send Back. See [verification and the lab report](/odoo-guides/odoo-lab-report-verification-qr/).
+
+## The test catalogue (lab manager)
+
+Under **Configuration** the lab manager keeps:
+
+- **Tests**: code, department, sample type, price, turnaround hours, the method printed on the report, and an interpretation note.
+- **Parameters** per test: unit, decimal places and result type (Numeric, Free Text, Selection or Positive / Negative), with the allowed choices and the normal answer.
+- **Reference ranges** per parameter: gender (any, male or female), an age band in days, months or years, low and high, critical low and high, and an optional text to print instead of the numbers. A zero means no limit.
+- **Panels**: a group of tests at one price, showing the sum of the test prices and the saving.
+- **Departments**, **Sample Types** with container and tube colour, **Referral Sources** and **Analysers**.
+
+Twenty-seven tests, 83 parameters and six panels ship ready to edit. Updates of the module never overwrite them.

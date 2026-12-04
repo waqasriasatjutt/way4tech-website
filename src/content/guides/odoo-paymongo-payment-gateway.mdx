@@ -1,0 +1,122 @@
+---
+title: "PayMongo in Odoo 20: GCash, Maya, GrabPay, QR Ph and card payments in pesos, with webhooks and refunds"
+metaTitle: "PayMongo Payment Gateway for Odoo 20"
+description: "Take GCash, Maya, GrabPay, QR Ph, cards and online banking through PayMongo in Odoo 20: keys, Register Webhook, checkout, pending checks and refunds."
+targetQuery: "odoo paymongo integration"
+category: "Integration"
+region: "Philippines"
+summary: "The PayMongo provider for Odoo 20 step by step: test and live keys, one-click webhook registration, the twelve methods, how each payment is confirmed, the 15 minute check and full or partial refunds."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-paymongo-payment-gateway"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-paymongo-payment-gateway.pdf"
+  pages: 9
+modules:
+  - name: "PayMongo Payment Provider"
+    technical: "wt_payment_paymongo"
+    version: "20.0"
+    note: "USD 69, runs on Odoo 20 Community, depends only on Odoo's payment module, PHP only"
+related: ["odoo-interswitch-payment-gateway", "odoo-vipps-mobilepay-payment", "odoo-ninja-van-integration"]
+linkFrom: ["/modules/ecommerce/"]
+sources:
+  - label: "PayMongo developer documentation"
+    url: "https://developers.paymongo.com/"
+faqs:
+  - q: "Can Odoo take GCash payments?"
+    a: "Odoo 20 ships no PayMongo provider. With our PayMongo module, GCash, Maya, GrabPay, QR Ph and cards show as separate choices at website checkout, on portal invoices and orders, and on payment links."
+  - q: "Do I need to create the PayMongo webhook by hand?"
+    a: "No. Register Webhook on the provider form lists your account's webhooks, reuses or re-enables the one pointing at this database or creates it, and stores its id and secret."
+  - q: "Can I refund a GCash or card payment from Odoo?"
+    a: "Yes, in full or in part, with the standard Refund button on the customer payment. The refund stays pending until PayMongo reports it succeeded. UnionBank online banking payments cannot be refunded through the API."
+  - q: "What happens if I paste a live key on a test provider?"
+    a: "Odoo refuses it: a provider in test mode needs an sk_test_ key and a live provider an sk_live_ key."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Most online buyers in the Philippines pay from an e-wallet, not a card. Odoo 20 has no provider for PayMongo, the gateway that gives a merchant GCash, Maya, GrabPay, QR Ph and cards in one account. Our **PayMongo Payment Provider** (`wt_payment_paymongo`, USD 69, Odoo 20 Community and Enterprise) adds it on Odoo's standard payment framework, so it works at website checkout, on portal invoices and quotations, and on payment links. The screenshots come from Sampaguita Home and Kitchen, an invented shop in Makati on an Odoo 20 test database, in test mode with dummy keys.
+
+## Step 1: keys
+
+Open **Invoicing (or Website), Configuration, Payment Providers, PayMongo, Configuration**.
+
+| Field | Where it comes from |
+|---|---|
+| Secret Key (`sk_test_` or `sk_live_`) | PayMongo dashboard, Developers, API keys. A live key is refused on a test provider and a test key on a live one |
+| Public Key (`pk_...`) | Same page. Reference only |
+| Webhook Secret (`whsk_...`) | Filled by Register Webhook, or copied when you create the webhook yourself |
+| Webhook URL | Shown read-only: `/payment/paymongo/webhook` on your domain |
+| Webhook | The id of the registered webhook, with the **Register Webhook** button |
+| Send PayMongo Receipt | Asks PayMongo to e-mail its own receipt to the customer |
+| Expire Unpaid After (hours) | Default 24. Unpaid checkout sessions are expired at PayMongo and the transaction cancelled |
+
+<Shot src="/odoo-guides/odoo-paymongo-payment-gateway/credentials.webp" alt="PayMongo provider Configuration tab in Odoo 20 in test mode with a masked secret key, a dummy pk_test public key, masked webhook secret, the webhook URL, a registered webhook id with a Register Webhook link, Send PayMongo Receipt on and 24 hours expiry" width={1440} height={760} caption="Dummy test keys and a webhook registered from Odoo." />
+
+## Step 2: register the webhook
+
+Press **Register Webhook**. Odoo lists the webhooks on your PayMongo account, reuses (and re-enables) one that already points at this database, or creates it, then stores its id and secret. Webhooks let PayMongo tell Odoo about a payment even when the customer never comes back to the shop.
+
+## Step 3: choose the methods
+
+Each PayMongo method is an Odoo payment method. Switch on only those your PayMongo account is enabled for.
+
+| Method | On after install | Refund from Odoo |
+|---|---|---|
+| Card (Visa, Mastercard) | Yes | Full and partial |
+| GCash | Yes | Full and partial |
+| Maya | Yes | Full and partial |
+| GrabPay | Yes | Full and partial |
+| QR Ph | Yes | Full and partial |
+| ShopeePay, BillEase | No | Full and partial |
+| BPI, BDO, Landbank, Metrobank online banking | No | Full and partial |
+| UnionBank online banking | No | Not through the API |
+
+The core codes (card, GCash, Maya, GrabPay, ShopeePay, BillEase) are reused, so a method shows once even if another provider offers it too. PayMongo accepts Philippine pesos only.
+
+<Shot src="/odoo-guides/odoo-paymongo-payment-gateway/methods.webp" alt="PayMongo provider Payment Methods tab in Odoo 20 with Card, GCash, Maya, GrabPay and QR Ph switched on and ShopeePay, BillEase and five online banking methods switched off" width={1440} height={900} caption="Five methods on after install, seven to switch on when your account has them." />
+
+## How a payment works
+
+1. The customer picks a method, for example GCash, and presses Pay now.
+2. Odoo creates a PayMongo checkout session with the amount in centavos and only the chosen method, so a GCash choice opens GCash directly.
+3. The browser goes to the PayMongo checkout page.
+4. The customer comes back to a success or cancel URL carrying an Odoo access token. Odoo never reads the result from the URL: it asks PayMongo for the session, then checks the amount and currency before confirming. On cancel, an unpaid session is expired at PayMongo and the transaction cancelled.
+
+<Shot src="/odoo-guides/odoo-paymongo-payment-gateway/checkout.webp" alt="Odoo 20 website checkout in pesos with Card, GCash selected, Maya, GrabPay and QR Ph, each noting a redirect to the PayMongo secure checkout" width={1440} height={960} caption="Each enabled PayMongo method is its own choice at checkout." />
+
+A failed attempt leaves the session open, so the customer can try again on the same page and the transaction stays pending. A success that arrives after a cancel still confirms, because the customer was charged.
+
+<Shot src="/odoo-guides/odoo-paymongo-payment-gateway/paid.webp" alt="Confirmed PayMongo payment transaction in Odoo 20 paid by GCash, with the checkout session id as provider reference and the PayMongo payment id" width={1440} height={640} caption="A confirmed GCash payment with the PayMongo session and payment ids." />
+
+## Webhooks, the scheduled check and the status button
+
+- **Webhooks** arrive at `/payment/paymongo/webhook`. The `Paymongo-Signature` header is checked with the webhook secret, using the test or live signature that matches the provider mode; the event's mode must match and its time must be within 10 minutes, or Odoo answers 403. Payment events are confirmed with the session API. Refund events update the matching Odoo refunds. A replayed event that changes nothing is not recorded again.
+- **Scheduled action** "PayMongo: Check Pending Payments and Refunds", every 15 minutes: checks open payments older than 2 minutes and pending refunds, and expires sessions still unpaid after the expiry hours.
+- **Check PayMongo Status** on a draft, pending or errored transaction does the same for one payment.
+
+<Shot src="/odoo-guides/odoo-paymongo-payment-gateway/transactions.webp" alt="Payment Transactions list in Odoo 20 with PayMongo payments by GCash, Maya, QR Ph, GrabPay and card in confirmed, pending and canceled states, and a confirmed Maya refund" width={1440} height={520} caption="PayMongo transactions: confirmed, pending, cancelled and a refund." />
+
+## Refunds
+
+On the customer payment press **Refund**, enter the full or partial amount and confirm. Odoo sends it to PayMongo and the refund transaction stays **Pending** until PayMongo reports it succeeded, by webhook or by the scheduled check. A failed refund goes to Error.
+
+<Shot src="/odoo-guides/odoo-paymongo-payment-gateway/refund.webp" alt="Reconciled customer payment paid through PayMongo in Odoo 20 with the Refund dialog open for a partial refund of 450 pesos out of 2,140" width={1440} height={760} caption="A partial refund from the customer payment." />
+
+<Callout title="PayMongo's own refund rules still apply">
+The module sends what you enter. Rules on PayMongo's side, such as a partial Maya refund only being accepted from the day after the payment, are not checked in Odoo; a refund PayMongo rejects shows as an error on the refund transaction.
+</Callout>
+
+## Troubleshooting
+
+| What you see | Why, and what to do |
+|---|---|
+| "The secret key is a test key" on save | Live is ticked with an sk_test_ key, or the other way round |
+| Webhooks rejected with 403 | Webhook secret out of date (press Register Webhook again), a test event sent to a live provider, or the server clock is more than 10 minutes off |
+| GCash missing at checkout | The method is off, the order is not in PHP, or the provider is unpublished |
+| Refund stays pending | PayMongo has not finished it yet. The 15 minute check updates it |
+
+## Where to go from here
+
+The full printable guide covers every field, the payment and refund flows, the URLs, the scheduled action and the troubleshooting table. Shipping across Southeast Asia? See the [Ninja Van guide](/odoo-guides/odoo-ninja-van-integration/). If you want PayMongo set up and tested on your Odoo, [get in touch](/contact/).

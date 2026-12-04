@@ -1,0 +1,98 @@
+---
+title: "Missed call follow-up in Odoo: call back activities, the calls dashboard and call analysis"
+metaTitle: "Missed Call Follow-Up in Odoo"
+description: "Every missed call in Odoo gets a call back activity that closes itself when the caller is reached. Plus the calls dashboard and per-user missed rates."
+targetQuery: "odoo missed calls call back"
+category: "Integration"
+summary: "How WT Caller ID turns each missed incoming call into a Call back activity for the right person, closes it when the number is reached, and shows missed rates and talk time per user on a dashboard and in analysis views."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-caller-id-call-logging"
+seriesOrder: 2
+modules:
+  - name: "WT Caller ID & Call Logger"
+    technical: "wt_caller_id"
+    version: "20.0"
+    note: "USD 99, Odoo 20 (also on 19), Community or Enterprise; the Windows agent is a free download"
+related: ["odoo-caller-id-call-logging", "odoo-asterisk-freepbx-caller-id-setup", "odoo-sales-crm-dashboard"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Who gets the call back for a missed call?"
+    a: "The user of the extension the call rang. If no extension was involved, the person set under Missed calls go to in the Caller ID settings. If that is empty, the user of the PC that reported the call, and as a last resort the administrator."
+  - q: "Does the call back close by itself?"
+    a: "Yes. When a later call with the same number is answered, incoming or outgoing, every older missed call from that number is marked as called back and its activity is closed with a note saying when. Pressing Mark as called back does the same by hand."
+  - q: "Is a call answered on another phone still counted as missed?"
+    a: "No. If the same call is answered anywhere, it is logged as answered and any call back activity already made for it is closed with the note Answered on another phone."
+  - q: "Can I see the missed rate per person?"
+    a: "Yes. The dashboard has a table per user with calls, answered, missed, missed rate and average talk time for the last 7, 30 or 90 days, and Calls, Analysis has the same in a pivot you can regroup."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+A missed call is usually a customer who rang once and then rang someone else. This chapter of the [caller ID guide](/odoo-guides/odoo-caller-id-call-logging/) covers what WT Caller ID does with one: who is asked to call back, how the reminder closes itself, and where a manager sees which desks miss the most calls. The figures come from a test database with an invented office and numbers from the ranges set aside for drama.
+
+## When a call counts as missed
+
+A call is **Missed** when it ended without anyone answering, or when the PBX's billing record says it was not answered. A call answered on any phone is **Answered**, even if other phones rang too. Landline calls through a modem are the exception: the modem cannot tell, so they end as **Not known (landline)** and do not get a call back.
+
+## The call back activity
+
+Every missed **incoming** call with a number gets a **Call back** activity of the Call type, due today, with the caller's name or number and the time it rang. It goes to the first of these that is an active internal user:
+
+1. the user of the extension that rang;
+2. the person in **Missed calls go to** (Caller ID settings);
+3. the user of the PC that reported the call;
+4. otherwise the administrator.
+
+The activity shows in that person's activity menu and on the call, like any Odoo activity.
+
+<Shot src="/odoo-guides/odoo-missed-call-follow-up/missed-call-form.webp" alt="A missed incoming call from a furniture company on extension 101 with no answer time, 22 seconds of ringing, a Mark as called back button, and a planned Call back activity for the sales user in the chatter" width={1440} height={900} caption="A missed call: the call back activity is waiting for the user on extension 101." />
+
+It closes by itself in two cases:
+
+- **The caller is reached.** When a later call with the same number is answered, in or out, every older missed call from that number is ticked **Called back** and its activity is marked done with the date of the call that reached them.
+- **The same call was answered elsewhere.** The activity closes with the note "Answered on another phone."
+
+Otherwise press **Mark as called back** on the call, or tick the **Called back** toggle in the list. The button also closes the activity and notes who marked it.
+
+<Callout title="The time in the activity note is server time">
+In the version reviewed the activity note writes the time of the call as the server stores it (UTC), not in the user's time zone. The call itself shows the right local time; read the time from the call rather than the note.
+</Callout>
+
+## The Missed calls list
+
+**Caller ID, Calls, Missed calls** opens the log filtered to **Not called back**: missed incoming calls nobody has dealt with, newest first, each with its activity. Clear the filter and use **Missed** to see all missed calls, including the ones already called back, which show greyed.
+
+<Shot src="/odoo-guides/odoo-missed-call-follow-up/missed-calls.webp" alt="Missed calls list in Odoo filtered to not called back, showing five missed incoming calls with time, contact or bare number, extension, user, a called back toggle and a Call back activity on each" width={1440} height={900} caption="Missed calls: five callers still waiting, each with an owner." />
+
+## The calls dashboard
+
+**Caller ID, Dashboard** shows the last 7, 30 or 90 days for the companies you have selected:
+
+| Tile or panel | What it shows |
+|---|---|
+| Calls today | Today's calls and how many were missed |
+| Calls, last N days | All calls in the period and how many were answered |
+| Missed rate | Missed calls as a share of all calls in the period |
+| Average talk time | Over answered calls |
+| Waiting for a call back | Missed incoming calls not called back (any date), with a link to the list |
+| Calls per day | A bar per day, missed in red |
+| Waiting for a call back list | The eight newest, each opening the call |
+| Calls per user | Calls, answered, missed, missed rate and average talk per user |
+
+<Shot src="/odoo-guides/odoo-caller-id-call-logging/dashboard.webp" alt="Calls dashboard in Odoo with tiles for calls today, the last 30 days, missed rate, average talk time and calls waiting for a call back, a calls per day bar chart, the list of callers waiting and a calls per user table" width={1440} height={900} caption="The dashboard: a per-user table makes the busiest and the most missed desks plain." />
+
+## Call analysis
+
+**Caller ID, Calls, Analysis** opens the call log as a stacked bar chart of calls per day by status, and as a pivot of users against status with the missed rate and the talk time in seconds. Every filter and grouping of the call log works here too: by contact, source, day, incoming or outgoing.
+
+<Shot src="/odoo-guides/odoo-missed-call-follow-up/analysis-graph.webp" alt="Call analysis bar chart in Odoo with calls per day stacked by answered and missed over two weeks" width={1440} height={900} caption="Calls per day, answered against missed." />
+
+<Shot src="/odoo-guides/odoo-missed-call-follow-up/analysis-pivot.webp" alt="Call analysis pivot in Odoo with users in rows, answered and missed in columns, and the missed rate and talk time in seconds as measures" width={1440} height={900} caption="The pivot: missed rate and talk time per user." />
+
+<Callout title="Reading the missed rate">
+The missed rate counts every call in the period, outgoing ones included, and a missed call counts against the user the call was logged under: the extension that rang, or the user of the PC that reported it. Use it to compare desks over a month rather than to judge single days.
+</Callout>
+
+For the phone side, see [connecting Asterisk, FreePBX, MicroSIP, Zoiper or a landline](/odoo-guides/odoo-asterisk-freepbx-caller-id-setup/).

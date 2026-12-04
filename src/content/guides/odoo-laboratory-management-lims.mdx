@@ -1,0 +1,109 @@
+---
+title: "Laboratory management (LIMS) in Odoo: patients, samples, results, signed reports and billing"
+metaTitle: "Odoo LIMS: Laboratory Management on Odoo 20"
+description: "Run a pathology or diagnostic lab on Odoo 20 Community: test requests, barcode samples, flagged results, pathologist sign-off, QR reports and billing."
+targetQuery: "odoo lims laboratory management"
+category: "Industry"
+summary: "What a pathology or diagnostic lab needs from its software, what standard Odoo does not do, and how Laboratory Management runs reception, samples, results, verification, reports and the lab's money on Odoo 20 Community."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-laboratory-management-lims"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-laboratory-management-lims.pdf"
+  pages: 92
+modules:
+  - name: "Laboratory Management (LIMS)"
+    technical: "wt_lims"
+    version: "20.0"
+    note: "USD 399, Odoo 20 Community (20.0.1.1.1); needs Contacts, Invoicing, Product, Discuss and Portal"
+related: ["odoo-clinic-management", "odoo-hospital-lab-radiology", "odoo-label-printing"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does Odoo have a laboratory or LIMS app?"
+    a: "Not as standard. Odoo has contacts, products and invoicing, but no patient ID, no test catalogue with reference ranges, no sample barcodes, no result flags and no pathologist sign-off. Laboratory Management adds all of these as one app."
+  - q: "Does it need the hospital module or Odoo Enterprise?"
+    a: "No. It is a standalone app for Odoo 20 Community. It needs only Contacts, Invoicing, Product, Discuss and Portal, which are all part of Community."
+  - q: "Can our analysers send results straight into Odoo?"
+    a: "Not directly. There is no HL7 or serial link in this version. The analyser exports a CSV file of accession number, code and value, and Lab Work, Import Analyser Results reads it, with a code mapping per analyser."
+  - q: "Can we change the reference ranges and prices?"
+    a: "Yes. Twenty-seven common tests, their parameters, ranges by age and gender, critical limits and panels are installed once and never overwritten by an update, so your edits stay."
+  - q: "Does the QR code on a report show the results?"
+    a: "No. It opens a public page that confirms the report number, the patient's first name and surname initial, the dates, the version and who verified it. The results stay private."
+  - q: "Can patients get their reports without coming back?"
+    a: "Yes, three ways: an email with the PDF, a WhatsApp message holding a link to the report (a plain wa.me link, no WhatsApp API account), and the My Lab Reports page for patients who have a portal login."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+A small lab usually runs on a register at the front desk, a label printer, the analyser printouts and a word processor template for the report. The receptionist types the patient three times, the technician copies numbers off a printout, and nobody can say at a glance which reports are late or which patients still owe money. Laboratory Management puts the request, the tubes, the results, the signed report and the invoice on one record in Odoo 20. This guide covers what a lab needs, where standard Odoo stops, and how the module runs each part of the day.
+
+## What a diagnostic lab needs
+
+1. **A patient record** with a lab number, gender and date of birth, because the normal range for haemoglobin is different for a newborn, a child, a man and a woman.
+2. **A test catalogue** with prices, sample types, units, reference ranges by age and gender, and critical limits.
+3. **One barcode per tube**, so the sample on the bench can always be traced to the patient.
+4. **Result entry that flags as you type**: low, high, critical, and a comparison with the patient's last result.
+5. **A second pair of eyes.** A technician enters, a pathologist checks and signs, and a signed report cannot be changed quietly.
+6. **A report patients and doctors trust**, with the lab letterhead, the signature and a way to check it is genuine.
+7. **The money**: payment at the desk, receipts, unpaid balances, the day's cash and what each referring doctor is owed.
+
+## What standard Odoo does and does not do
+
+Odoo 20 Community gives a lab contacts, products, invoices, payments and a customer portal. It has no patient ID, no test with parameters and reference ranges, no sample or accession number, no result flags, no verification step and no lab report. A lab that tries to run on standard Odoo keeps the clinical work in another system and only the invoices in Odoo. The module fills that gap and reuses what Odoo already does well: invoices and payments are standard Odoo invoices, emails go through Odoo's mail, and online access uses the standard portal.
+
+## The module
+
+| Module | Technical name | Price | Needs |
+|---|---|---|---|
+| Laboratory Management (LIMS) | `wt_lims` | USD 399 | Odoo 20 Community with Contacts, Invoicing, Product, Discuss and Portal |
+
+It adds a **Laboratory** app with five menus: Dashboard, Reception, Lab Work, Reporting and Configuration. Four roles stack on each other: a **Receptionist** registers patients, books and bills requests and hands out reports; a **Technician** also receives samples and enters results; a **Pathologist** also verifies, sends back and amends reports; a **Lab Manager** also sets up tests, prices and ranges and sees the Reporting menu. Patients, requests, samples and results are kept per company.
+
+<Shot src="/odoo-guides/odoo-laboratory-management-lims/dashboard.webp" alt="Laboratory dashboard in Odoo 20 with cards for requests today, samples pending collection, in progress, pending verification, critical results, TAT breaches, reports ready, rejected samples and unpaid requests, money billed and collected today and this month, and a row of numbered steps for the day" width={1440} height={1000} caption="The lab dashboard: today's work, late work and the money billed and collected." />
+
+### What ships ready to use
+
+Twenty-seven common tests with 83 parameters are installed with the module: blood count, liver and kidney function, lipid profile, thyroid, HbA1c, electrolytes, serology, urine routine and more, each with reference ranges by age and gender and critical limits. Panels (Thyroid Profile, Fever Panel, Hepatitis Screen, Diabetes Care Panel, Pre-Operative Profile and Full Body Checkup) are ready too. Departments, sample types with their tube colours, and the four roles come with it. Installed with demo data, the module also loads a working lab: three referring doctors, twelve patients from a newborn to adults, and about thirty requests in every stage, with demo users `lab.reception`, `lab.technician` and `lab.pathologist`.
+
+## A request from desk to report
+
+| Status | What happened | Who moves it on |
+|---|---|---|
+| Draft | Patient, doctor, tests and priority chosen | Reception clicks Confirm |
+| Sample Pending | Request numbered, due time set, one sample per tube type with its accession number, empty result lines made | Reception or the collector marks samples collected |
+| Collected | Tubes drawn | Technician receives them at the lab |
+| In Progress | Tubes in the lab, results being entered | Technician submits for verification |
+| To Verify | Results locked for the technician | Pathologist verifies and signs, or sends back |
+| Report Ready | Signed, report available | Reception prints, emails or sends by WhatsApp |
+| Delivered | Report handed over | |
+
+<Shot src="/odoo-guides/odoo-laboratory-management-lims/request-results.webp" alt="Lab request in Odoo with the Results tab open showing each parameter with the result, flag, unit, reference range for the patient's age and gender, the previous result and the trend" width={1440} height={1100} caption="Results on a request: flags, the patient's own range and the trend against the last result." />
+
+## The chapters of this guide
+
+1. [Patient registration, test requests and payment](/odoo-guides/odoo-lab-patient-registration-test-requests/): finding or registering a patient, booking tests and panels, priority, discounts, taking payment and the patient receipt.
+2. [Sample collection, barcode labels and home collection](/odoo-guides/odoo-lab-sample-collection-barcode-labels/): labels, marking tubes collected, receiving them at the lab, rejecting and recollecting, and home visits.
+3. [Result entry, reference ranges and analyser import](/odoo-guides/odoo-lab-result-entry-reference-ranges/): the worksheet, flags, critical values, previous result and trend, the analyser CSV import, and the test catalogue.
+4. [Pathologist verification and the lab report](/odoo-guides/odoo-lab-report-verification-qr/): verify and sign, send back, amend, the PDF report, the QR check page, email, WhatsApp and the patient portal.
+5. [Lab billing, day-end cash and doctor commission](/odoo-guides/odoo-lab-billing-cash-commission/): payment status, unpaid requests, the day-end cash summary, commission statements, the price list, the dashboard and the analysis reports.
+
+The full guide, with the first-time setup, a checklist per role and a troubleshooting chapter, is the PDF linked at the top of this page.
+
+## Setting up the lab, in order
+
+1. Install Laboratory Management on Odoo 20 Community. A chart of accounts must exist before the first invoice.
+2. Fill in the company: name, address, phone and logo print on every report. Under **Laboratory, Configuration, Settings**, set the lab name printed on the report, the report footer, whether the QR code prints, the default pathologist, and the **Public Address for Patients** that report links and the QR code use.
+3. Create the users and give each one a lab role on the user form. For each pathologist, add the signature image and the qualification line that print under the results.
+4. Check the test list, prices, reference ranges and panels under **Configuration**. Change what differs in your lab before the first request.
+5. Add referring doctors and referral sources, with a commission rate where you pay one.
+6. If you import analyser results, add each analyser and map its codes to your parameters.
+
+<Callout title="Report links and the QR code">
+The QR code and the report links use the Public Address for Patients when it is set, otherwise Odoo's web.base.url. Odoo changes web.base.url to whatever address an administrator last logged in from, so a lab whose admin logs in over a local address such as 192.168.x.x should fill in the public address, or the links will not open outside the lab.
+</Callout>
+
+## Where to go next
+
+If you run a clinic or hospital as well as a lab, the [clinic and hospital management guide](/odoo-guides/odoo-clinic-management/) covers the patient, OPD and ward side, and the [hospital laboratory and radiology chapter](/odoo-guides/odoo-hospital-lab-radiology/) covers the lab inside the hospital suite. For more label sizes and printers, see [label printing in Odoo](/odoo-guides/odoo-label-printing/).

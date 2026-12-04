@@ -1,0 +1,110 @@
+---
+title: "837P claims in Odoo: encounters, the claim scrubber and submission batches"
+metaTitle: "837P Claims and Claim Scrubber in Odoo"
+description: "Turn encounters into claims in Odoo, scrub them with payer rules you edit, batch them into a 837P 5010 file per clearinghouse and send corrected claims."
+targetQuery: "odoo 837p claim submission"
+category: "Industry"
+summary: "How a billing company keys an encounter, builds the claim, runs the scrubber, writes the 837P file per clearinghouse and handles a corrected claim, with US Medical Billing and RCM on Odoo 19 or 20."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-medical-billing-rcm"
+seriesOrder: 1
+modules:
+  - name: "US Medical Billing and RCM"
+    technical: "wt_medical_billing"
+    version: "20.0"
+    note: "USD 1,499, Odoo 20 Community (20.0.2.0.1) and Odoo 19 Community (19.0.2.0.0)"
+related: ["odoo-medical-billing-rcm", "odoo-835-era-remittance-posting", "odoo-medical-denial-management-appeals"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Which 837 does it write?"
+    a: "The 837 professional, version 005010X222A1. There is no 837I institutional claim in this version."
+  - q: "Can a claim with a scrub error be sent?"
+    a: "No. Only claims in the Scrubbed state can be added to a submission, and a claim only reaches Scrubbed when no blocking rule fails. Warning rules are shown but do not stop it."
+  - q: "How do I handle a payer that wants a field sent differently?"
+    a: "Add a Payer EDI Override under Configuration, Claims and EDI. It replaces one element of the 837P element map for that payer only, as a fixed value, a value read from the claim or a composite."
+  - q: "Does it upload the file to the clearinghouse?"
+    a: "No. Download the 837P from the batch and upload it to your clearinghouse, then press Mark Sent. The upload step is a hook a developer can automate for your clearinghouse."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To send a professional claim from Odoo, key the visit as an encounter, press **Create Claim**, press **Scrub** until no blocking finding is left, add the claim to a submission batch for the practice and press **Generate 837P**. Upload the file to your clearinghouse and press **Mark Sent**. This chapter of the [medical billing guide](/odoo-guides/odoo-medical-billing-rcm/) walks each step with the US Medical Billing and RCM module.
+
+## Before you start
+
+- The practice is set up with its clearinghouse, providers and payers, as in the [hub guide](/odoo-guides/odoo-medical-billing-rcm/).
+- Your procedure codes are loaded with Import Codes. CPT is not shipped.
+- The clearinghouse is on **Test** while you run the clearinghouse's own test batches, then switched to **Production**.
+
+## Step 1: key the encounter
+
+**Operations, Charges, Encounters, New.** An encounter is the superbill: practice, patient, patient account, date of service, place of service, rendering and referring provider and the prior authorisation number. The list opens on **No Claim Yet**.
+
+- **Diagnoses** tab: up to twelve ICD-10-CM codes. The pointer number follows the row order and is rewritten when you drag rows. The same code twice is refused.
+- **Service Lines** tab: procedure, up to four modifiers, the diagnoses the line points at (four at most), units and unit charge. The unit charge keeps four decimals so a per unit rate is not rounded.
+- A date of service in the future is refused on save.
+
+<Shot src="/odoo-guides/odoo-837p-claim-scrubber/encounter-form.webp" alt="Encounter form for a fictional patient with practice, date of service, place of service and rendering provider, and a service lines tab listing procedure codes, modifiers, diagnosis pointers, units and charges" width={1440} height={900} caption="An encounter: the visit, the diagnoses and the service lines." />
+
+**Mark Ready** and **Create Claim** both check the encounter first and list every problem in one message: no diagnosis, no service line, a category header code that is not billable, a line that points at no diagnosis, or a line with no charge. **Create Claim** builds the claim, sets the encounter to Billed and opens the claim. A second claim from the same encounter is refused; a correction is made from the claim. **Back to Draft** and **Cancel** are refused once a claim exists.
+
+## Step 2: scrub the claim
+
+The claim copies the practice, patient, policy, payer, providers, diagnoses and lines. Press **Scrub**. Every active rule that applies to the claim runs and all failures are listed at once on the **Scrub Findings** tab. A blocking finding shows a red banner and a **Blocking** count; warnings show a **Warnings** count. With no blocking finding the claim moves to **Scrubbed**; a blocking finding leaves it in Draft.
+
+<Shot src="/odoo-guides/odoo-837p-claim-scrubber/claim-form.webp" alt="Claim form with the status bar from Draft through Scrubbed, Submitted, Accepted, Adjudicated and Paid, service lines with charges, and the billed, paid, written off, patient responsibility and balance totals" width={1440} height={900} caption="A claim: lines, totals and the state it is in." />
+
+The 21 claim rules that ship cover the table below. Five compliance rules from the [coding audit library](/odoo-guides/odoo-medical-coding-compliance-audit/) also run on every scrub as warnings: the same service twice, units above ten, a diagnosis left at the category heading, provider licence or taxonomy, and a filing deadline within thirty days.
+
+| Area | Checks |
+|---|---|
+| Provider | Rendering NPI missing, NPI fails its check digit, practice group NPI missing |
+| Coverage | No policy, member id missing, policy not active on the date of service, patient is not the subscriber, payer has no electronic payer id |
+| Patient | Date of birth missing or after the date of service, sex missing, address incomplete |
+| Coding | No charge, a line pointing at no diagnosis, no procedure code, no place of service, a female or male only procedure for the other sex, a statutorily excluded modifier |
+| Dates and duplicates | Date of service in the future, the same service already billed for this patient |
+
+Rules are records under **Configuration, Claims and EDI, Scrub Rules**. Each has a category, a check (one of the built in checks, or a field check on the claim or each line with an operator and value), an optional payer or practice, a severity (**Block submission** or **Warn only**) and the message the biller sees. **Operations, Charges, Scrub Findings** lists every open finding across claims, by rule or practice.
+
+<Shot src="/odoo-guides/odoo-837p-claim-scrubber/scrub-rules.webp" alt="Scrub rules list with rule name, category, check type, target, payer, severity badge and number of open findings" width={1440} height={900} caption="Scrub rules are records: add one when a payer starts rejecting something." />
+
+## Step 3: batch and generate the 837P
+
+**Operations, Submissions, Batches, New.** Pick the practice and the clearinghouse, then add claims on the **Claims** tab. Only claims of that practice in the Scrubbed state can be picked. Press **Generate 837P**.
+
+- The batch is split by payer, each with its own transaction set, so a payer override applies only to its own claims.
+- The interchange control number comes from a sequence per clearinghouse, so two people generating at once never get the same number.
+- The **Envelope** tab shows the interchange and group control numbers, the transaction count and the file. **Download 837P** saves it.
+- A batch generated while the clearinghouse is on Test shows a warning that nothing in it will be paid.
+
+Upload the file to your clearinghouse and press **Mark Sent**. Each claim moves to **Submitted** and its AR days start counting from the sent date. **Reset to Draft** and **Cancel** are open until the batch is sent. **Submitted Claims** lists every claim line in every batch.
+
+<Shot src="/odoo-guides/odoo-837p-claim-scrubber/submission-form.webp" alt="Submission batch form for a fictional practice showing clearinghouse, usage indicator, claim count, billed total, sent date and the claims tab with each claim and payer" width={1440} height={900} caption="A submission batch, generated and sent." />
+
+<Callout title="Acceptance is not recorded from the screen">
+The claim status bar shows Accepted, and batches and claims have acknowledgement fields for TA1, 999 and 277CA. There is no import for those files and no button that sets them, so in practice a claim goes from Submitted to Adjudicated, Paid or Denied when its 835 is posted. Track clearinghouse rejections in the clearinghouse portal.
+</Callout>
+
+## The 837P element map and payer overrides
+
+**Configuration, Claims and EDI, 837P Element Map** lists every loop, segment and element position the file is built from. Each element is a **Fixed value** (usually a qualifier), a **Value from the claim** (a path such as patient.member_id) or **Several components**, with a default when the claim has nothing there. **Payer EDI Overrides** replaces one element for one payer, such as a different qualifier or a five digit ZIP, without touching anyone else's claims.
+
+<Shot src="/odoo-guides/odoo-837p-claim-scrubber/edi-map.webp" alt="837P element map list showing loop, segment, element position, source type and value for the billing provider and subscriber loops" width={1440} height={900} caption="The 837P map as records, one per element." />
+
+The clearinghouse record holds the ISA sender and receiver qualifiers and ids, submitter and receiver names and codes, the GS codes, the element, composite and repetition separators and the segment terminator, and the usage indicator.
+
+## Step 4: corrections, voids and closing
+
+| Button | When | What it does |
+|---|---|---|
+| **Corrected Claim** | The payer already holds the claim | Creates a replacement claim with frequency code 7 that points back at the original |
+| **Reset to Draft** | Any state but Draft and Void | Before submission anyone can; after submission only a manager, since a correction is normally a replacement |
+| **Void** | Draft, Scrubbed or Rejected (supervisor) | Kills a claim that never went out and archives it |
+| **Close** | Any open claim | Stops it being worked, with a close reason the AR report can group on |
+| **Appeal** | Denied, Rejected or Adjudicated | Marks the claim as appealed |
+
+The **Submission** tab of a claim shows the payer sequence, filing code, group number, frequency code, the payer's own claim number and the dates; the **Follow-up** tab holds the close reason and any replacement claims. The claim list filters include Ready to Send, Blocked by Scrub, Open AR, Filing Deadline Missed, Filing Due in 30 Days and Over 90 Days.
+
+Next, the money that comes back: [835 remittance posting](/odoo-guides/odoo-835-era-remittance-posting/).

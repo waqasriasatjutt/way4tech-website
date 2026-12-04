@@ -1,0 +1,98 @@
+---
+/*
+ * Every Way4Tech module with its user guide, printable PDF and live demo, on
+ * one page, grouped like /products/. Built from the module catalogue and the
+ * guides' frontmatter (src/lib/moduleGuides.ts), so it never needs editing:
+ * a module gets a row the moment a live guide lists it under `modules`.
+ */
+import Base from '~/layouts/Base.astro';
+import { breadcrumb } from '~/utils/schema';
+import { SITE } from '~/data/site';
+import { MODULE_CATALOG } from '~/data/modules-catalog';
+import { moduleGuides } from '~/lib/moduleGuides';
+
+const ALIAS: Record<string, string> = {
+  'wt-whatsapp-otp-odoo': 'wt-whatsapp-otp',
+  'wt-barcode-scanner-offline': 'odoo-barcode-scanner',
+};
+
+const map = await moduleGuides();
+const rows = Object.entries(MODULE_CATALOG)
+  .map(([key, m]) => ({ key: ALIAS[key] ?? key, m, g: map.get(m.technical) }))
+  .filter(r => r.g)
+  .sort((a, b) => a.m.name.localeCompare(b.m.name));
+
+const suites = [...new Set(rows.map(r => r.m.suite))].sort((a, b) => a.localeCompare(b));
+const groups = suites.map(s => ({ suite: s, items: rows.filter(r => r.m.suite === s) }));
+const pdfCount = rows.filter(r => r.g?.pdf).length;
+
+const url = new URL('/odoo-guides/user-guides/', SITE.url).toString();
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'User guides for every Way4Tech Odoo module',
+  url,
+  publisher: { '@id': new URL('/#organization', SITE.url).toString() },
+};
+const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+---
+<Base
+  title="User Guides for Every Way4Tech Odoo Module"
+  description="Find the step-by-step user guide, the printable PDF and the live demo for each Way4Tech Odoo module, grouped by suite."
+  canonical={url}
+  structuredData={[schema, breadcrumb([{ name: 'Odoo guides', path: '/odoo-guides/' }, { name: 'Module user guides', path: '/odoo-guides/user-guides/' }])].flat()}
+>
+  <section class="bg-ink-900 text-white">
+    <div class="container-site py-16 sm:py-20">
+      <nav class="text-sm text-ink-400" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-white">Home</a> / <a href="/odoo-guides/" class="hover:text-white">Odoo guides</a> / <span class="text-white">Module user guides</span>
+      </nav>
+      <div class="mt-6 max-w-3xl">
+        <div class="eyebrow text-brand-300">Module user guides</div>
+        <h1 class="h1 mt-4">A user guide for every module.</h1>
+        <p class="lede mt-6 text-ink-300">
+          {rows.length} modules, each with a step-by-step guide written from the module itself, {pdfCount} with a
+          printable PDF, and most with a live demo you can log in to. Find the module, then read the guide,
+          download the PDF or open the demo.
+        </p>
+      </div>
+      <div class="mt-8 flex flex-wrap gap-2">
+        {groups.map(g => <a href={`#${id(g.suite)}`} class="chip !bg-white/10 !text-white hover:!bg-white/20">{g.suite} ({g.items.length})</a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site space-y-14">
+      {groups.map(g => (
+        <div id={id(g.suite)} class="scroll-mt-24">
+          <h2 class="h3">{g.suite}</h2>
+          <div class="mt-5 overflow-x-auto rounded-2xl border border-ink-200">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-ink-50 text-xs uppercase tracking-wider text-ink-500">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Module</th>
+                  <th class="px-4 py-3 font-semibold">Odoo</th>
+                  <th class="px-4 py-3 font-semibold">Guide</th>
+                  <th class="px-4 py-3 font-semibold">PDF</th>
+                  <th class="px-4 py-3 font-semibold">Demo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-ink-100">
+                {g.items.map(r => (
+                  <tr>
+                    <td class="px-4 py-3"><a href={`/products/${r.key}/`} class="font-medium text-ink-900 hover:text-brand-700">{r.m.name}</a></td>
+                    <td class="px-4 py-3 whitespace-nowrap text-ink-600">{r.m.versions.map(v => v.replace('.0', '')).join(', ')}</td>
+                    <td class="px-4 py-3"><a href={`/odoo-guides/${r.g!.guide.slug}/`} class="text-brand-700 hover:underline">Read the guide</a></td>
+                    <td class="px-4 py-3 whitespace-nowrap">{r.g!.pdf ? <a href={r.g!.pdf.url} class="text-brand-700 hover:underline" download>PDF, {r.g!.pdf.pages} pages</a> : <span class="text-ink-400">-</span>}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">{r.g!.demo ? <a href={r.g!.demo.url} target="_blank" rel="noopener" class="text-brand-700 hover:underline">Open demo</a> : <span class="text-ink-400">-</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

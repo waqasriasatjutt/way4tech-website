@@ -1,0 +1,95 @@
+---
+title: "Lab report verification in Odoo: pathologist sign-off, amendments, QR check and sending reports"
+metaTitle: "Odoo Lab Reports: Sign-Off, QR, Email, WhatsApp"
+description: "Verify, sign and amend lab reports, print the PDF with a QR check, and send it by email, WhatsApp link or patient portal in Odoo 20."
+targetQuery: "odoo lab report pathologist verification"
+category: "Industry"
+summary: "How a pathologist reviews, signs, sends back and amends lab results with Laboratory Management on Odoo 20, what the PDF report and its QR check page show, and the three ways a patient gets the report: email, a WhatsApp link and the My Lab Reports portal."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-laboratory-management-lims"
+seriesOrder: 4
+modules:
+  - name: "Laboratory Management (LIMS)"
+    technical: "wt_lims"
+    version: "20.0"
+    note: "USD 399, Odoo 20 Community (20.0.1.1.1)"
+related: ["odoo-lab-result-entry-reference-ranges", "odoo-lab-billing-cash-commission", "odoo-laboratory-management-lims"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Who can sign a lab report?"
+    a: "Users with the Pathologist or Lab Manager role. Their name, qualification and signature image, set on the user form, print in the signature block."
+  - q: "Can a signed report be changed?"
+    a: "Only by amending it. Amend Report saves the current results as a version with the reason, sends the request back to To Verify as the next version, and the new report prints as AMENDED."
+  - q: "Does sending by WhatsApp need a WhatsApp Business API account?"
+    a: "No. Send by WhatsApp opens a wa.me link with the patient's number and a ready message holding the link to their report. Someone at the desk presses send in WhatsApp."
+  - q: "Why does the QR code not open on a patient's phone?"
+    a: "The QR code and report links use the Public Address for Patients setting, or web.base.url when it is empty. If that is a local address such as 192.168.x.x, phones outside the lab cannot reach it."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Nothing leaves the lab until a pathologist has signed it. In Laboratory Management the pathologist opens the request, checks the results, adds comments and clicks Verify and Sign; the report can then be printed, emailed, sent as a WhatsApp link or downloaded by the patient, and anyone can check it with its QR code. This chapter of the [Laboratory Management guide](/odoo-guides/odoo-laboratory-management-lims/) covers sign-off, amendments and delivery on Odoo 20.
+
+## Verify and sign
+
+1. Open the queue: the dashboard card **Pending Verification**, or Lab Requests filtered on **Awaiting Verification**. Critical value to-dos are under the clock icon.
+2. Open the request, read the **Clinical Notes**, and check each result against its range, flag and trend.
+3. Type your interpretation in **Pathologist Comments** (Comments tab). It prints under the results.
+4. Click **Verify and Sign**.
+
+Verifying records who and when, works out the turnaround in hours, closes the open critical to-dos, and makes the report available. Results can then only be changed by amending.
+
+If a value looks wrong, click **Send Back** instead. The request returns to In Progress for the technician; write why in a log note.
+
+## Critical values
+
+Rerun and confirm, phone the referring doctor or the ward, and write who you told and when in a log note on the request. Then mark the to-do done, or sign the request, which clears it. The system does not phone or message the doctor.
+
+## Amend a signed report
+
+1. Open the request (Report Ready or Delivered) and click **Amend Report**.
+2. Type the reason and confirm. The current results are saved as a version; the request goes back to **To Verify** as the next version with an **Amended** ribbon.
+3. Send it back to the technician, or correct it yourself, then verify and sign again.
+4. Deliver the new report and tell the doctor and patient it replaces the old one.
+
+Every old version, with its results and reason, stays under **Lab Work, Amended Reports**. The new PDF says AMENDED REPORT with the version number.
+
+<Callout title="Side effects of an amendment">
+An amended request keeps its original due time, so while it waits for verification again it counts as a TAT breach, and its turnaround is worked out again from the first booking.
+</Callout>
+
+## The printed report
+
+Click **Print Report** on a signed request. The report is not available before verification.
+
+| Part | Comes from |
+|---|---|
+| Header with logo, name and address | The company record |
+| Title | The Lab Name on Report setting |
+| Patient box | Patient, ID, age and gender on the request date, phone, doctor, registered, collected and reported times, accession numbers |
+| QR code | The check page for this report; off if the Verification QR Code setting is off |
+| Results by department | Result, flag, unit and range, red for critical and orange for other flags, technician comments, the test's interpretation |
+| Pathologist comments and signature | The Comments tab; name, qualification and signature of who verified |
+| Footer | The Report Footer setting |
+
+<Shot src="/odoo-guides/odoo-lab-report-verification-qr/lab-report.webp" alt="Printed lab report from Odoo with letterhead, patient box, QR code, haematology and biochemistry results with flags, units and reference ranges" width={952} height={1348} caption="The lab report: flags in colour, the patient's ranges and the QR check code." />
+
+## The QR check page
+
+The QR code opens a public page, with no login, that confirms the report: number, the patient's first name and surname initial, Patient ID, registration and verification time, who verified it, the version and the tests. It does not show results. A made-up code shows "Report not found".
+
+## Getting the report to the patient
+
+**Mark Delivered** after handing over paper. Email and WhatsApp mark a signed request Delivered by themselves; the portal does not:
+
+- **Send by Email** opens a ready message with the report PDF attached and a link to check it. Add the doctor if they should get it. Email only leaves if Odoo's outgoing mail server is set up.
+- **Send by WhatsApp** opens WhatsApp (web or app) with the patient's phone number and a message: "Dear ..., your lab report ... from ... is ready. View or download it here:" followed by the link. A phone starting with + or 00 is used as it is; one starting with 0 gets the company country's dialling code. A note is written on the request. It is a plain wa.me link, so no WhatsApp API account is needed, and someone presses send.
+- **My Lab Reports** on the portal: grant the patient portal access from their contact (Actions, Grant portal access). After login they see every signed report, open it on screen and download the PDF. Nothing unsigned is shown.
+
+<Shot src="/odoo-guides/odoo-lab-report-verification-qr/request-verified.webp" alt="Verified lab request in Odoo with Print Report, Send by Email, Send by WhatsApp, Mark Delivered and Amend Report buttons" width={1440} height={1000} caption="A signed request: print, email, WhatsApp or amend." />
+
+<Callout title="Set the public address first">
+The report link in the WhatsApp message and the QR code use **Public Address for Patients** in Laboratory settings, or web.base.url when it is empty. Odoo rewrites web.base.url to the address an administrator last logged in from, so a lab on a local network should fill in an address that opens from outside, or links will fail on the patient's phone.
+</Callout>

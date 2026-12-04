@@ -1,0 +1,134 @@
+---
+title: "Vipps MobilePay in Odoo 20: app payments in Norway, Denmark and Finland, with capture, void and refunds"
+metaTitle: "Vipps MobilePay Payments in Odoo 20"
+description: "Take Vipps and MobilePay in Odoo 20 with the ePayment API: keys, webhook registration, automatic or manual capture, partial refunds and status checks."
+targetQuery: "odoo vipps mobilepay integration"
+category: "Integration"
+region: "Nordics"
+summary: "The Vipps MobilePay provider for Odoo 20 step by step: merchant serial number and keys, the connection test and webhook, Vipps and MobilePay at checkout, capture when you ship, voids, refunds and the status check."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-vipps-mobilepay-payment"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-vipps-mobilepay-payment.pdf"
+  pages: 10
+modules:
+  - name: "Vipps MobilePay Payment Provider"
+    technical: "wt_payment_vipps_mobilepay"
+    version: "20.0"
+    note: "USD 99, runs on Odoo 20 Community, depends only on Odoo's payment module, NOK, DKK and EUR"
+related: ["odoo-paymongo-payment-gateway", "odoo-interswitch-payment-gateway", "odoo-pakistan-payment-gateways"]
+linkFrom: ["/modules/ecommerce/"]
+sources:
+  - label: "Vipps MobilePay ePayment API"
+    url: "https://developer.vippsmobilepay.com/docs/APIs/epayment-api/"
+faqs:
+  - q: "Does Odoo support Vipps and MobilePay?"
+    a: "Odoo's own providers can offer them through a payment service provider such as Adyen or Stripe. Our module connects Odoo 20 straight to your Vipps MobilePay merchant account through the ePayment API, without a third party."
+  - q: "Can I reserve the amount at checkout and capture when I ship?"
+    a: "Yes. Tick Capture Amount Manually on the provider. Payments stay Authorized and you capture in full or in parts, or void, from the transaction in Odoo. With it unticked, Odoo captures as soon as the customer confirms."
+  - q: "Which countries and currencies does it cover?"
+    a: "Vipps for Norway in NOK, MobilePay for Denmark in DKK and Finland in EUR. SEK, USD and GBP are not offered."
+  - q: "Are refunds made in the Vipps MobilePay portal copied into Odoo?"
+    a: "No. Refund from Odoo with the Refund button so the refund is recorded on both sides. Captures made in the portal are picked up by the scheduled check."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+In Norway, Denmark and Finland a large share of online shoppers expect to pay with Vipps or MobilePay on their phone. Our **Vipps MobilePay Payment Provider** (`wt_payment_vipps_mobilepay`, USD 99, Odoo 20 Community and Enterprise) connects Odoo straight to a Vipps MobilePay merchant account through the ePayment API, the Access Token API and the Webhooks API. It works at website checkout, on portal invoices and quotations, and on payment links. The screenshots come from Fjordlys Interiør, an invented interior shop in Bergen on an Odoo 20 test database, in test mode with dummy keys.
+
+## Step 1: keys
+
+Open **Invoicing (or Website), Configuration, Payment Providers, Vipps MobilePay, Configuration**.
+
+| Field | Where it comes from |
+|---|---|
+| Merchant Serial Number | Business portal, Developer, per sales unit |
+| Client ID, Client Secret | Business portal, Developer, Show keys |
+| Subscription Key | Same place (the Ocp-Apim-Subscription-Key) |
+| Webhook URL | Shown read-only: `/payment/vipps/webhook` on your domain |
+| Webhook ID | Filled by Register Webhook |
+| Prefill Customer Phone | Sends the customer's mobile number so the landing page is filled in. Only numbers with a country code, or with a Norwegian, Danish or Finnish address, are sent |
+| Capture Amount Manually | Off: Odoo captures at once. On: payments stay Authorized until you capture |
+
+Client secret, subscription key and webhook secret are visible to Settings administrators only. With **Live** off the provider uses `apitest.vipps.no` with your test keys and the test app; ticked, `api.vipps.no`.
+
+<Shot src="/odoo-guides/odoo-vipps-mobilepay-payment/credentials.webp" alt="Vipps MobilePay provider Configuration tab in Odoo 20 in test mode with a dummy merchant serial number and client id, masked secret and subscription key, webhook URL and id, Prefill Customer Phone, Test Connection, Register Webhook Again and Remove Webhook buttons, and Capture Amount Manually ticked" width={1440} height={900} caption="Dummy test keys, a registered webhook and manual capture switched on." />
+
+## Step 2: test the keys and register the webhook
+
+- **Test Connection** asks Vipps MobilePay for an access token and tells you whether the keys are accepted, for test or production.
+- **Register Webhook** registers this database for the ePayment events and stores the secret. It needs a public `https://` address: if the database's web base URL is not https, Odoo says so. Once registered the buttons read **Register Webhook Again** and **Remove Webhook**.
+
+Access tokens are kept in memory only, renewed two minutes before they expire, and never written to the database or the logs.
+
+## Step 3: Vipps and MobilePay at checkout
+
+Two methods are created and both go through the same API:
+
+| Method | Countries | Currencies |
+|---|---|---|
+| Vipps | Norway | NOK |
+| MobilePay | Denmark, Finland | DKK, EUR |
+
+They reuse Odoo's own codes and logos, so a wallet shows once even if Adyen or Stripe also offers it.
+
+<Shot src="/odoo-guides/odoo-vipps-mobilepay-payment/checkout.webp" alt="Odoo 20 website checkout for a Bergen customer paying in Norwegian kroner with the Vipps method selected and a note that the customer will confirm the payment in the app" width={1440} height={900} caption="A Norwegian customer paying in NOK sees Vipps." />
+
+## How a payment works
+
+1. Odoo creates the payment with the amount in minor units and a unique reference built from the Odoo reference, and sends the customer to the Vipps MobilePay landing page, which opens the app on the phone.
+2. The customer confirms in the app and comes back to a return URL carrying an Odoo access token.
+3. Odoo reads the payment from Vipps MobilePay, never from the URL, and checks the amount and currency.
+4. With automatic capture, an authorised payment is captured at once and confirmed. With manual capture it stays **Authorized**.
+
+Every create, capture, cancel and refund call carries its own idempotency key, so a retry after a timeout never charges or refunds twice.
+
+## Capture when you ship, or void
+
+On an Authorized transaction, Odoo's standard **Capture Transaction** captures all of it or part of it; each partial capture is a child transaction and the payment is confirmed once the full amount is captured. **Void Transaction** cancels the reservation. **Check Vipps MobilePay Status** reads the latest state, including captures made in the business portal.
+
+<Shot src="/odoo-guides/odoo-vipps-mobilepay-payment/authorized.webp" alt="Authorized Vipps payment transaction in Odoo 20 for 18,675 kroner with Capture Transaction, Void Transaction and Check Vipps MobilePay Status buttons" width={1440} height={900} caption="An authorised payment waiting to be captured when the goods ship." />
+
+| Vipps MobilePay | Odoo |
+|---|---|
+| CREATED | Pending |
+| AUTHORIZED, manual capture | Authorized |
+| AUTHORIZED, automatic capture | Captured by Odoo, then Confirmed |
+| Full amount captured | Confirmed |
+| Part captured | Authorized, captures as child transactions |
+| ABORTED, EXPIRED, TERMINATED, or cancelled with nothing captured | Cancelled |
+| Unknown | Error |
+
+## Refunds
+
+Press **Refund** on the transaction or on the customer payment, and enter the full or partial amount. Several partial refunds on one payment are fine. The refund is a child transaction.
+
+<Shot src="/odoo-guides/odoo-vipps-mobilepay-payment/refund.webp" alt="Reconciled customer payment paid by Vipps MobilePay in Odoo 20 with the Refund dialog showing payment amount, maximum refund and refund amount in kroner" width={1440} height={900} caption="Refund from the customer payment." />
+
+<Shot src="/odoo-guides/odoo-vipps-mobilepay-payment/refund-tx.webp" alt="Confirmed Vipps refund transaction in Odoo 20 for minus 1,612.50 kroner with its Vipps MobilePay provider reference" width={1440} height={900} caption="The refund transaction, confirmed by Vipps MobilePay." />
+
+## Webhooks and the scheduled check
+
+- **Webhooks** at `/payment/vipps/webhook` are checked on the body hash and the HMAC-SHA256 signature with the webhook secret; a wrong or missing signature gets 403. Odoo then reads the payment to confirm the state.
+- **Scheduled action** "Vipps MobilePay: Check Pending Payments", every 10 minutes: polls draft and pending payments older than 2 minutes (up to 2 days) and authorised payments up to 30 days, to pick up portal captures and retry a failed automatic capture.
+
+<Shot src="/odoo-guides/odoo-vipps-mobilepay-payment/transactions.webp" alt="Payment Transactions list in Odoo 20 with Vipps and MobilePay payments in confirmed, pending, authorized and canceled states, captures and a refund, in kroner and euro" width={1440} height={900} caption="Vipps and MobilePay transactions: payments, captures, an authorisation and a refund." />
+
+<Callout title="Limits">
+No saved wallets or recurring payments, and no express checkout. Refunds made in the business portal are not copied into Odoo as refund transactions. Currencies are NOK, DKK and EUR only.
+</Callout>
+
+## Troubleshooting
+
+| What you see | Why, and what to do |
+|---|---|
+| Register Webhook refused | The database's web base URL is not a public https address |
+| Test Connection fails | Keys from the wrong environment (test keys with Live ticked) or the wrong sales unit |
+| Payment stays Authorized | Manual capture is on: capture it, or untick the option for new orders |
+| MobilePay missing for a Danish customer | Order not in DKK (or EUR for Finland), or the method is off |
+
+## Where to go from here
+
+The full printable guide covers every field, the payment, capture and refund flows, the URLs, the scheduled action and the troubleshooting table. If you want Vipps MobilePay set up and tested on your Odoo, [get in touch](/contact/).

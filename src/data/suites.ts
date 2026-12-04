@@ -148,7 +148,7 @@ export const SUITES: Suite[] = [
       { label: 'Lease renewal and rent escalation', href: '/odoo-guides/odoo-lease-renewal-rent-escalation/' },
       { label: 'Owner statements and property maintenance', href: '/odoo-guides/odoo-owner-statements-property-maintenance/' },
     ],
-    pdf: { label: 'Real estate guide (PDF, 47 pages)', href: '/downloads/guides/odoo-real-estate-management.pdf' },
+    pdf: { label: 'Real estate guide (PDF, 82 pages)', href: '/downloads/guides/odoo-real-estate-management.pdf' },
     shots: [
       shot('/suites/real-estate/portal-home.webp', 'Property portal home page with natural language search, filters and listing counts', 'The property portal home: type a search in plain words or use the filters.'),
       shot('/suites/real-estate/portal-search.webp', 'Property search results with premium, featured and verified listing badges and a filter panel', 'Search results with grid, list and map views, saved searches and listing badges.'),
@@ -262,10 +262,14 @@ export const SUITES: Suite[] = [
       { title: 'Multi-branch', body: 'Each branch has its own warehouse and hours, and the customer can switch branch at any time.' },
       { title: 'Straight into the POS', body: 'Each online order becomes a POS order in that branch, so stock and takings stay in one place.' },
       { title: 'Live order status', body: 'The customer follows the order from received to ready or out for delivery, with a confirmation email.' },
-      { title: 'Stock held while they decide', body: 'Stock sitting in open orders and in carts is held, so two customers cannot both buy the last one.' },
+      { title: 'Stock held for placed orders', body: 'Stock in placed orders is held until the sale posts, so an item already ordered is not sold twice.' },
     ],
     demos: [{ label: 'Retail storefront', url: 'https://retail-demo.way4tech.com/shop/order', note: 'Two branches, open to anyone, no login needed. Try a pickup order end to end.' }],
-    guides: [],
+    guides: [
+      { label: 'Odoo retail online ordering guide', href: '/odoo-guides/odoo-retail-online-ordering/' },
+      { label: 'Storefront and checkout', href: '/odoo-guides/odoo-retail-storefront-checkout/' },
+      { label: 'Online orders into the POS', href: '/odoo-guides/odoo-retail-online-orders-pos/' },
+    ],
     shots: [
       shot('/suites/retail/storefront.webp', 'Retail storefront with a store picker, featured products with photos and a pickup or delivery choice', 'The storefront on a desktop.'),
       shot('/suites/retail/storefront-phone.webp', 'Retail storefront on a phone with the branch, pickup choice and featured products', 'The same storefront on a phone.', 390, 844, true),
@@ -513,7 +517,7 @@ export const SUITES: Suite[] = [
       shot('/odoo-guides/odoo-hrms/hr-dashboard.webp', 'HRMS dashboard in Odoo with headcount, contracts, leave today, birthdays and new hires', 'The HR dashboard.', 1440, 900),
     ],
     related: [
-      { label: 'HRMS add-ons guide (PDF, 36 pages)', href: '/downloads/guides/odoo-hrms-add-ons.pdf' },
+      { label: 'HRMS add-ons guide (PDF, 59 pages)', href: '/downloads/guides/odoo-hrms-add-ons.pdf' },
       { label: 'Odoo HRMS overview', href: '/odoo-guides/odoo-hrms/' },
       { label: 'Run payroll on Odoo Community', href: '/odoo-guides/run-payroll-odoo-community/' },
     ],
@@ -587,7 +591,7 @@ export const SUITES: Suite[] = [
       { label: 'The order booking app for salesmen', href: '/odoo-guides/odoo-order-booking-app/' },
       { label: 'Delivery, collections and credit control', href: '/odoo-guides/odoo-delivery-cash-collection-credit/' },
     ],
-    pdf: { label: 'Distribution guide (PDF, 65 pages)', href: '/downloads/guides/odoo-distribution-management.pdf' },
+    pdf: { label: 'Distribution guide (PDF, 106 pages)', href: '/downloads/guides/odoo-distribution-management.pdf' },
     shots: [
       shot('/suites/distribution/industry-settings.webp', 'Van Sales Enterprise settings in Odoo 20 with the four industry features: returnable containers, expiry dates, shop equipment and tax receipts', 'Industry features, each off until you switch it on.', 1440, 900),
       shot('/suites/distribution/visit-plan.webp', 'Visit plan on a route in Odoo with each shop due weekly, every two or four weeks or monthly', 'The visit plan of a route.', 1440, 900),
@@ -910,7 +914,7 @@ export const SUITES: Suite[] = [
       { label: 'Timesheet grid and period locks', href: '/odoo-guides/odoo-timesheet-grid-view/' },
       { label: 'Odoo employee work tracker', href: '/odoo-guides/odoo-employee-work-tracker/' },
     ],
-    pdf: { label: 'Project management guide (PDF, 66 pages)', href: '/downloads/guides/odoo-project-management.pdf' },
+    pdf: { label: 'Project management guide (PDF, 71 pages)', href: '/downloads/guides/odoo-project-management.pdf' },
     shots: [
       shot('/odoo-guides/odoo-project-management/home.webp', 'Project Pro home in Odoo with open items, overdue count and project boards', 'Project Pro: the home page with your boards.', 1400, 875),
       shot('/odoo-guides/odoo-employee-work-tracker/my-activity.webp', 'Work Tracker My Activity page with active, idle and productive time and an hour by hour timeline', 'Work Tracker: one person\'s day.', 1440, 900),

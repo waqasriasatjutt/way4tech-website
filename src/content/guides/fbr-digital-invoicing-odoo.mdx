@@ -7,7 +7,11 @@ category: "Tax and compliance"
 region: "Pakistan"
 summary: "A practical plan for sales tax registered businesses on Odoo that must issue FBR digital invoices: the SRO timeline, the PRAL API and its sandbox scenarios, the product and customer data to fix first, and the options for connecting."
 published: 2026-10-23
-updated: 2026-10-23
+updated: 2026-12-03
+modules:
+  - name: "FBR Digital Invoicing Pakistan"
+    technical: "wt_fbr_digital_invoicing"
+    note: "Odoo 19, USD 249 on the listing. In development: the 19.0 code is marked not installable"
 related: ["fbr-pos-integration-odoo", "zatca-e-invoicing-odoo-community", "uae-e-invoicing-odoo", "odoo-payroll-pakistan"]
 linkFrom: ["/countries/pakistan/e-invoicing/", "/services/odoo-e-invoicing/", "/countries/pakistan/", "/modules/accounting/", "/services/odoo-integration/", "/blog/odoo-e-invoicing-clearance-vs-reporting/", "/blog/odoo-implementation-in-pakistan/"]
 sources:
@@ -32,6 +36,8 @@ faqs:
     a: "In the sandbox each invoice carries a scenarioId such as SN001 for standard rate goods to a registered buyer or SN019 for services. The PRAL specification lists 28 scenarios and which ones apply to each business activity, and you test those before moving to production."
   - q: "Does Odoo have FBR Digital Invoicing built in?"
     a: "No. Odoo 19 Community's Pakistan module covers the chart of accounts, taxes and tax reports. It has no FBR or PRAL connector, so you need a third-party module or a custom integration."
+  - q: "Is the Way4Tech FBR Digital Invoicing module ready to install?"
+    a: "Not yet. The 19.0 code of wt_fbr_digital_invoicing has the FBR client, the invoice mapping and the settings model, but its screens, security, invoice report and logs are not written, and the manifest marks it not installable. Contact us if you need FBR posting now."
   - q: "What happens if the FBR API is down when I validate an invoice?"
     a: "A well-built connector records the attempt, keeps the invoice in a pending state and retries, instead of blocking validation or posting twice. Do not send the customer an invoice without the FBR invoice number and QR code."
 ---
@@ -115,9 +121,49 @@ The restaurant module in the [FBR POS guide](/odoo-guides/fbr-pos-integration-od
 | PRAL's free integration | No integrator fee | Fit with Odoo's data model is your job |
 | Have a connector built for you | Mapped to your catalogue and taxes | Agree scenario coverage and support terms in writing |
 
-<Callout title="Not a product we ship today">
-We do not currently sell a ready FBR Digital Invoicing module for Odoo 19. If you want one built or reviewed, it is project work, scoped against your scenarios and catalogue.
+<Callout title="Our module is not installable yet">
+We have an Odoo 19 module in development, FBR Digital Invoicing Pakistan (`wt_fbr_digital_invoicing`, USD 249 on the listing). Its 19.0 code is marked not installable. The FBR client, the invoice mapping and the settings model are written. The screens, menus, security, invoice report, submission log and reference data are not. If you need FBR posting from Odoo now, treat it as project work, scoped against your scenarios and catalogue.
 </Callout>
+
+## How our FBR module is built, and what is still missing
+
+This section describes the code as it stands in the 19.0 branch, so you can judge how close it is. Nothing here is a screen you can open today, because the module cannot be installed until the missing files exist.
+
+### What the code already does
+
+**One settings record per company.** It holds the environment (Sandbox, the default, or Production), the PRAL security token, the seller NTN or CNIC, business name, province and address, a default sandbox scenario such as SN001, optional post and validate URL overrides, the number of attempts before a failed invoice stops retrying (default 5) and the wait for FBR's answer (default 45 seconds, allowed 5 to 300). The seller number must be 7, 9 or 13 digits. In tests use a made-up value such as 1234567-8. The token field is meant to be readable only by an FBR manager group. Posting reads it as superuser, so an accountant can post without seeing it.
+
+**Three ways to submit.** The settings choose By hand (the default), When the invoice is validated, or On a schedule. In the second mode the module submits right after the invoice is posted, and any failure is logged without stopping the validation. The scheduled method picks up posted customer invoices and credit notes that are Not sent or Queued and still under the attempt limit, 100 per company per run.
+
+**Checks before anything is sent.** The invoice must be a posted customer invoice or credit note with a date. The customer needs an NTN or CNIC and a province. At least one line must have a product, and that product needs an HS code. A credit note must point at an original invoice that already has an FBR number. Every missing item is listed in one message.
+
+**The FBR payload.** The header carries invoice type (Sale Invoice or Debit Note), date as YYYY-MM-DD, buyer NTN or CNIC, name, province, address and registration type (Unregistered when not set), the original FBR number for a credit note, and the seller details from the settings. Each product line becomes an item with the fields in the table above. HS code, FBR unit, retail price and the SRO schedule and serial come from the product. The rate and sale type come from the line's sales tax, falling back to the product's sale type. Each tax on the line is put in one bucket: sales tax, further tax, extra tax, FED, withheld at source, or ignored. The scenarioId is added only in the sandbox.
+
+**Endpoints.** Production posts to `gw.fbr.gov.pk/di_data/v1/di/postinvoicedata` and validates at `validateinvoicedata`. The sandbox uses the same paths with `_sb` on the end. The client also knows twelve reference lists: provinces, document types, item descriptions, SRO items, transaction types, units, SRO schedules, sale type to rate, HS code with unit, SRO items (v2), STATL and registration type.
+
+**Invoice status and the FBR number.** Each invoice carries an FBR Status of Not sent, Queued, Accepted by FBR, Rejected by FBR or Failed to send. It also carries the FBR invoice number, FBR's timestamp, the last message and error code, and the attempt count. An invoice counts as accepted only when FBR's status is Valid, no line has an error, and an invoice number came back. Acceptance and rejection are both posted to the invoice chatter. An accepted invoice cannot be reset or sent again.
+
+**Errors in plain words.** A timeout, a lost connection, a 429 rate limit or a 5xx error from the gateway marks the invoice Queued, for a later retry. A 401 or 403 (token or IP whitelist), any other 4xx, or a reply that is not JSON marks it Failed to send. A rejection shows the first failing line and, for thirteen common codes (0001, 0002, 0003, 0005 to 0010, 0046, 0052, 0401, 0402), a sentence saying what to fix. A reset action clears the status and attempts so the invoice can be sent again after a fix. A validate action asks FBR whether it would accept the invoice without submitting it. A connection test asks FBR for the province list, which proves the token works.
+
+### What the listing promises that the code does not do yet
+
+<Callout title="Listing versus code">
+The store description promises more than the 19.0 code contains. As of 3 December 2026:
+
+- **QR code and FBR number on the printed invoice.** There is no invoice report and no QR code generation. The FBR number is stored on the invoice but does not print.
+- **Every request and reply kept for audit.** The submission log model is referenced but not written, so nothing is stored beyond the last message on the invoice.
+- **Reference data pulled from FBR.** The client can call the lists, but there is no sync wizard and nowhere to store them.
+- **HS code, unit and sale type on the product, NTN and province on the customer, FBR rate on the tax.** The code reads these fields, but no file defines them.
+- **Failed posts retried.** The retry method exists, but there is no scheduled action record. It only looks at companies set to On a schedule, so an invoice queued in When validated mode is never retried on its own.
+- **Sandbox scenarios per invoice.** The field exists, but there is no form to set it and the scenario list is missing.
+- **Credit notes.** A code comment says credit notes are reported as positive values, but the code sends them negative. Confirm the treatment with PRAL before this goes live.
+</Callout>
+
+There are no screenshots and no printable guide for this module yet, because there are no screens to show. We will add both when the module installs.
+
+### If you need FBR posting before then
+
+Use the eight steps above as the plan. The data work does not change whichever connector you choose: HS codes and FBR units on products, NTN or CNIC and province on customers, and an FBR rate, sale type and SRO reference for each sales tax. [Ask us](/contact/) to build or review a connector against your scenarios and catalogue.
 
 ## Limitations of this guide
 

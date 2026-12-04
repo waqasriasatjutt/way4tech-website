@@ -1,0 +1,95 @@
+---
+title: "QuickBooks Desktop to Odoo: accounts, customers, open invoices and bills from the files QuickBooks exports"
+metaTitle: "QuickBooks Desktop to Odoo Migration"
+description: "Move a QuickBooks Desktop company into Odoo 20 from its IIF lists and Trial Balance, Open Invoices and Unpaid Bills reports, then check the trial balance."
+targetQuery: "quickbooks desktop to odoo migration"
+category: "Integration"
+summary: "Moving a QuickBooks Desktop company into Odoo 20 with the QuickBooks reader: which lists and reports to export, how QuickBooks account types map, open invoices and unpaid bills as real documents, classes as analytic accounts, and the trial balance check."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-tally-quickbooks-migration"
+seriesOrder: 2
+modules:
+  - name: "QuickBooks Desktop to Odoo Migration"
+    technical: "wt_migration_quickbooks"
+    version: "20.0"
+    note: "USD 100, Odoo 20, installs the migration engine with it"
+  - name: "Accounting Data Migration (Engine)"
+    technical: "wt_migration_base"
+    version: "20.0"
+    note: "USD 79, the engine the QuickBooks reader runs on"
+related: ["odoo-tally-quickbooks-migration", "odoo-tally-to-odoo-migration"]
+linkFrom: ["/products/wt-migration-quickbooks/"]
+sources: []
+faqs:
+  - q: "Can Odoo read my QuickBooks company file directly?"
+    a: "Not in the browser: the company file stays on a Windows PC. The module reads what QuickBooks exports, the IIF lists and the CSV or Excel reports. The free WT Migrator desktop app can read the company file through the QuickBooks SDK on that PC and send it to Odoo as a package."
+  - q: "Why do I have to freeze QuickBooks at the cutover?"
+    a: "QuickBooks has no report of what was open on a past date: Open Invoices and Unpaid Bills Detail show what is open when you run them. Stop entering transactions at the cutover, export, and the open items match the trial balance."
+  - q: "What if a customer owes more than its listed invoices?"
+    a: "The remainder stays on the customer as an on account balance in the opening entry, so the receivable still matches the trial balance."
+  - q: "Is my history moved too?"
+    a: "Only if you ask for it. Tick Full voucher history and upload the Journal report, or an IIF file with transactions, and every transaction to the cutover becomes a posted journal entry. Otherwise the opening balances and the open items are enough to start."
+  - q: "Has it been tested on my QuickBooks version?"
+    a: "The file layouts follow the published IIF specification and the standard report exports, and the module says plainly that they have not been checked against every QuickBooks year. If a file is not recognised, the Analysis tab names it."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+QuickBooks Desktop keeps its company file on one Windows PC, which a cloud Odoo cannot open. What QuickBooks can do is export its lists as IIF and its reports as CSV or Excel. This chapter of the [migration guide](/odoo-guides/odoo-tally-quickbooks-migration/) covers the **QuickBooks Desktop to Odoo Migration** module (USD 100) on Odoo 20, which reads those files. The screenshots use an invented supplies company in Denver with a cutover of 30 September 2026, a Canadian dollar supplier and two customers with open invoices.
+
+## 1. Export from QuickBooks Desktop
+
+Freeze QuickBooks at the cutover first: stop entering transactions, then export.
+
+| What | In QuickBooks Desktop |
+|---|---|
+| Lists (one .iif file) | **File, Utilities, Export, Lists to IIF Files**: tick Chart of Accounts, Customer List, Vendor List, Item List and Class List |
+| Trial Balance | **Reports, Accountant and Taxes, Trial Balance**, To = the cutover. Excel, Create New Worksheet, or export to CSV |
+| Open invoices | **Reports, Customers and Receivables, Open Invoices**, dated the cutover, CSV or Excel |
+| Unpaid bills | **Reports, Vendors and Payables, Unpaid Bills Detail**, dated the cutover, CSV or Excel |
+| History (optional) | **Reports, Accountant and Taxes, Journal** for the period, CSV or Excel |
+
+The same list is on the project's **How to export from QuickBooks** tab.
+
+<Shot src="/odoo-guides/odoo-quickbooks-desktop-to-odoo-migration/export-help.webp" alt="How to export from QuickBooks tab in the Odoo migration project, listing the IIF lists export, the trial balance, open invoices, unpaid bills and the optional journal report" width={1440} height={900} caption="The export steps, inside the project." />
+
+## 2. Upload and analyse
+
+Create a project, set **Source** to **QuickBooks Desktop exports (IIF, CSV, Excel)**, fill the **Cutover date** and upload the files on **Source files**. Files ending in .iif are read as lists; .csv, .xlsx and .txt files as reports, each recognised by its column headings, so the title rows QuickBooks puts above a report do not matter. With no IIF file the reports alone are read (with an Account Listing for the account types). The source currency is taken as USD unless you set another.
+
+What **Analyse** makes of it:
+
+- **Accounts.** QuickBooks types become Odoo types: Bank to bank and cash, Accounts Receivable and Payable to the control accounts, Other Current Asset, Fixed Asset, Other Asset, Credit Card, Other Current Liability, Long Term Liability, Equity, Income, Other Income, Cost of Goods Sold, Expense and Other Expense. Non-posting accounts such as Estimates are left out. Sub-accounts keep their full name (Utilities:Electric becomes Utilities / Electric) and their number.
+- **Customers and vendors** with their addresses, phone and e-mail.
+- **Items** with their sales price and cost, item groups as product categories; sales tax items become taxes waiting for confirmation.
+- **Classes** as cost centres, which become analytic accounts when Analytic Accounting is on.
+- **Balances** from the Trial Balance at the cutover, **open items** from Open Invoices and Unpaid Bills Detail, including foreign currency bills with their foreign amount.
+
+<Shot src="/odoo-guides/odoo-quickbooks-desktop-to-odoo-migration/analysis.webp" alt="Analysis tab of a QuickBooks migration project with counts of accounts, customers and vendors, products, cost centres and open bills read from the IIF and report files" width={1440} height={900} caption="The QuickBooks files read and counted." />
+
+The notes say what is missing. Without an open items report, the receivable and payable balances go into the opening entry with no open invoices behind them. Without a trial balance and without transactions, only the lists are imported. A file the reader does not know is named and skipped.
+
+## 3. Map, dry run, run
+
+Then follow the engine's steps from the [hub](/odoo-guides/odoo-tally-quickbooks-migration/). Accounts Receivable and Accounts Payable go to Odoo's control accounts, Retained Earnings to the current year earnings account, accounts with the same number to the existing Odoo account, and the rest are created with their QuickBooks number. The dry run shows the open invoices and bills that will be created.
+
+<Shot src="/odoo-guides/odoo-quickbooks-desktop-to-odoo-migration/mapping.webp" alt="Mapping tab for the QuickBooks company showing each QuickBooks account with its type and balance at the cutover, mapped to an existing Odoo account or created with its QuickBooks number" width={1440} height={900} caption="QuickBooks accounts mapped, with their balances at the cutover." />
+
+Open invoices and unpaid bills become posted Odoo documents with their date and due date; Odoo numbers them and the QuickBooks number is kept as the reference. A credit memo becomes a credit note and a bill credit a vendor credit note. Whatever a customer or vendor owes beyond its listed documents stays on its account as an on account line in the opening entry.
+
+<Shot src="/odoo-guides/odoo-quickbooks-desktop-to-odoo-migration/open-bills.webp" alt="Odoo vendor bills list with the unpaid QuickBooks bills migrated as posted bills, including one in Canadian dollars, with the QuickBooks numbers as references, dates and due dates" width={1440} height={900} caption="Unpaid bills in Odoo, the Canadian supplier's in CAD." />
+
+## 4. Check the trial balance
+
+After the run the **Reconciliation** tab compares the QuickBooks trial balance at the cutover with Odoo's, account by account, and each customer's and vendor's balance. Print it with **PDF** or download it with **Excel**.
+
+<Shot src="/odoo-guides/odoo-quickbooks-desktop-to-odoo-migration/reconciliation.webp" alt="Reconciliation tab for the QuickBooks migration with Trial balance matches ticked and the QuickBooks amount, Odoo amount and difference per account and per customer and vendor" width={1440} height={900} caption="QuickBooks and Odoo agree at the cutover." />
+
+<Callout title="Formats not checked on every QuickBooks year">
+The IIF and report layouts the reader expects follow the published IIF specification and the standard report exports. They were not checked against a real QuickBooks Desktop of every year, and the module says so on its help tab. If a file is not recognised, the Analysis tab names it.
+</Callout>
+
+## With QuickBooks on a PC in the office
+
+The free [WT Migrator](/migrator/) desktop app reads the company file through the QuickBooks SDK on the PC where QuickBooks is installed, so you skip the exports, and sends the result to the project as a package. The QuickBooks SDK gives no history beyond manual journals, so for full history use the Journal report or an IIF with transactions.

@@ -1,0 +1,131 @@
+---
+title: "Multi-branch retail stores in Odoo 20: registers, warehouses, opening hours and online settings per branch"
+metaTitle: "Multi-Branch Retail Store Setup in Odoo 20"
+description: "Set up each shop as a branch in Odoo 20: its POS registers, warehouse, timezone and opening hours, and whether it takes pickup or delivery orders online."
+targetQuery: "odoo multi branch retail store setup"
+category: "Industry"
+summary: "The free Retail Stores Base: one record per branch tying its POS registers and warehouse together, with address, timezone, opening hours, the Open now badge and the online ordering switches, and who may change them."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-retail-online-ordering"
+seriesOrder: 1
+modules:
+  - name: "Retail Stores Base"
+    technical: "w4_retail_base"
+    version: "20.0"
+    note: "Free, Odoo 20, depends on Point of Sale and Inventory"
+  - name: "Retail Website Ordering"
+    technical: "w4_retail_website"
+    version: "20.0"
+    note: "USD 189, the storefront that reads these branch records"
+demo:
+  url: "https://retail-demo.way4tech.com/shop/order"
+  label: "Retail storefront demo"
+related: ["odoo-retail-online-ordering", "odoo-pos-products-online-shop-stock", "odoo-retail-click-and-collect-delivery"]
+sources: []
+faqs:
+  - q: "What happens if a branch has no opening hours?"
+    a: "It counts as open at all times, so the shop shows it as Open now. Add at least one row on the Opening hours tab to get a real Open or Closed badge."
+  - q: "Can a branch have a lunch break?"
+    a: "Yes. Add two rows for the same day, for example 09:00 to 13:00 and 14:00 to 19:00. Each row must stay inside the day and close after it opens."
+  - q: "Can a branch sell before it tracks stock?"
+    a: "Yes. Leave the Warehouse empty and the branch sells without a stock limit. Set it once the stock is counted and the shop starts showing sold out items."
+  - q: "Who can create and change branches?"
+    a: "Users in the Retail Store Manager group. The administrator has it from install. Every other internal user, cashiers included, can open the branches but not change them."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Odoo knows about POS registers and about warehouses, but not about "the branch" that owns both. Retail Stores Base adds that record. It is free, it is the first thing to set up for [retail online ordering](/odoo-guides/odoo-retail-online-ordering/), and everything the shop shows for a branch is read from it.
+
+## Before you start
+
+Each branch needs two things that come from standard Odoo:
+
+- **A POS register** in **Point of Sale, Configuration, Point of Sales**. Online orders land in this register's open session, and its pricelist prices the shop.
+- **A warehouse** in **Inventory, Configuration, Warehouses**, if the branch tracks stock. The shop reads the branch's stock from the warehouse's stock location.
+
+<Shot src="/odoo-guides/odoo-retail-store-branch-setup/pos-registers.webp" alt="Point of Sale register list in Odoo with a Downtown Register and an Uptown Register" width={1440} height={420} caption="One register per branch." />
+
+<Shot src="/odoo-guides/odoo-retail-store-branch-setup/warehouses.webp" alt="Inventory warehouses list in Odoo with a Downtown Store warehouse and an Uptown Store warehouse" width={1440} height={300} caption="One warehouse per branch." />
+
+To make a register sell from its branch's stock, set the register's **Operation Type** to the branch warehouse's PoS Orders type in the register settings. That is standard Odoo, and it is what moves the stock out of the right warehouse when the register validates an order.
+
+## The Stores list
+
+The module adds an app called **Retail Online**. Open **Retail Online, Configuration, Stores**.
+
+<Shot src="/odoo-guides/odoo-retail-store-branch-setup/menu.webp" alt="Retail Online app menu in Odoo 20 with Online orders and Configuration, Stores" width={1440} height={300} caption="Retail Online, Configuration, Stores." />
+
+The list shows each branch with its code, city, warehouse, whether it takes website orders, whether it is open now and an Active switch. Drag the handle to change the order; the shop lists branches in the same order.
+
+<Shot src="/odoo-guides/odoo-retail-store-branch-setup/stores-list.webp" alt="Stores list with Downtown Store and Uptown Store, their codes, city, warehouse, takes website orders and open now columns" width={1440} height={360} caption="Two branches, both taking website orders." />
+
+## Creating a branch
+
+Press **New** and fill the top of the form:
+
+| Field | What it does |
+|---|---|
+| Name and code | The branch name the customer sees, and a short code for staff (DT, UP) |
+| Company | Shown only in a multi-company database. The shop on a website lists the branches of that website's company |
+| POS registers | The registers this branch sells on. The first active one receives online orders and its pricelist prices the shop |
+| Warehouse | Where stock is read from. Empty means the branch sells without a stock limit |
+| Phone, Timezone, Active | Contact number, the timezone used for opening hours, and a switch to hide the branch without deleting it |
+
+<Shot src="/odoo-guides/odoo-retail-store-branch-setup/store-form.webp" alt="Downtown Store branch form with code DT, Downtown Register, Downtown Store warehouse, phone, timezone America/Edmonton, and the Online ordering tab with pickup, delivery, minimum order, free delivery over, tagline and announcement" width={1440} height={640} caption="A branch: register, warehouse, timezone and its online settings." />
+
+With Retail Website Ordering installed, the form also carries an **Online orders** button with the number of open orders at that branch.
+
+## The Online ordering tab
+
+| Setting | Effect on the shop |
+|---|---|
+| Takes website orders | Off hides the branch from the shop completely. The other settings are hidden while it is off |
+| Offer pickup, Offer delivery | What the customer can choose. With both on, the shop asks before they start shopping |
+| Minimum order | The smallest basket that can check out. 0 means no minimum |
+| Free delivery over | Shown only when delivery is on. Stored per branch, not applied in this version (see below) |
+| Storefront tagline | A line under the branch name on the picker and the shop header |
+| Announcement bar | A strip across the top of the branch's shop, which the customer can close |
+
+<Shot src="/odoo-guides/odoo-retail-store-branch-setup/storefront-header.webp" alt="Storefront header showing the announcement bar, the branch name, the Open now badge, the tagline and the pickup choice" width={1440} height={340} caption="Tagline, announcement and badge, read from the branch." />
+
+<Callout title="Free delivery over is not applied yet">
+
+The listing describes a free-delivery threshold per branch. In version 20.0.1.2.0 there are no delivery fees at all, so the checkout always shows delivery as free and this field changes nothing. Use the announcement bar if you want to tell customers about a delivery offer.
+
+</Callout>
+
+## Opening hours and the Open now badge
+
+The **Opening hours** tab takes one row per opening: day, opens, closes. Add two rows for a day with a break. A row has to stay within the day and close after it opens, or Odoo refuses it.
+
+<Shot src="/odoo-guides/odoo-retail-store-branch-setup/opening-hours.webp" alt="Opening hours tab of the Downtown branch with a row for each day from Monday to Sunday, each with an opening and closing time" width={1440} height={900} caption="A week of opening hours." />
+
+**Open now** compares the current time in the branch's timezone with these rows, so a chain across time zones gets the right badge for each branch. A branch with no rows counts as always open. The badge shows in the Stores list, on the store picker and in the shop header, and the checkout warns the customer when the branch is closed. It does not stop orders: a closed branch still takes them.
+
+## Address
+
+Street, city and postcode, plus latitude and longitude. The street and city show on the store picker and as the pickup address at checkout and on the status page.
+
+<Shot src="/odoo-guides/odoo-retail-store-branch-setup/address.webp" alt="Address tab of a branch with street, city, postcode, latitude and longitude" width={1440} height={560} caption="The address shown to customers who collect." />
+
+<Callout title="No map yet">
+
+Latitude and longitude are stored on the branch but nothing reads them in this version: there is no map and no nearest-branch search. The customer picks a branch from its name and address.
+
+</Callout>
+
+## Stock per branch
+
+The branch's stock is the **free quantity** in its warehouse's stock location and the locations under it: on hand minus already reserved. With Retail Website Ordering, units in open online orders are taken off as well. You can see the same figures in **Inventory, Physical Inventory** filtered by product.
+
+<Shot src="/odoo-guides/odoo-retail-store-branch-setup/stock-per-branch.webp" alt="Physical Inventory in Odoo filtered on the Pullover Hoodie, showing on hand quantities per size in the Uptown location UPT/Stock and the Downtown location WH/Stock" width={1440} height={560} caption="The hoodie by size, per branch." />
+
+## Who can change branches
+
+The module adds a **Retail Store Manager** group under the **Retail Online** heading of the user form (Sales section). Managers create and edit branches, their registers, hours and online settings. Every other internal user can open them but not change them. The group also makes the user a Point of Sale user, and the administrator gets it on install.
+
+<Shot src="/odoo-guides/odoo-retail-store-branch-setup/user-access.webp" alt="User access rights in Odoo 20 with the Retail Online privilege set to Retail Store Manager" width={1440} height={900} caption="Retail Store Manager on the user form." />
+
+Next: [the catalogue and stock from Point of Sale](/odoo-guides/odoo-pos-products-online-shop-stock/).

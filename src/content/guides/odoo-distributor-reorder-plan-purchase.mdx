@@ -1,0 +1,136 @@
+---
+title: "Demand to purchase for a distributor in Odoo: a reorder plan per depot from sales speed, van stock and vendor lead times"
+metaTitle: "Reorder Plan per Depot for Distributors"
+description: "Odoo 20 reorder plan per depot: sales per day, depot and van stock, lead times, cartons, a reason per line, then draft purchase orders per vendor."
+targetQuery: "odoo reorder plan sales velocity distributor"
+category: "Industry"
+summary: "How the free Van Sales: Demand to Purchase add-on works out what each depot should buy: what it counts, how the minimum and maximum are set, how quantities are rounded, the reason on every line, the draft purchase orders, the settings and the weekly plan."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-distribution-management"
+seriesOrder: 8
+modules:
+  - name: "Van Sales: Demand to Purchase"
+    technical: "wt_sale_distributor_purchase"
+    note: "Free, version 20.0, Odoo 20; installs by itself when Van Sales Enterprise and Purchase are both installed"
+  - name: "Van Sales and Field Sales Enterprise"
+    technical: "wt_sale_distributor_enterprise"
+    note: "USD 4,599 add-on, the edition this module needs, with the base app and Van Sales"
+demo:
+  url: "https://distributor-demo.way4tech.com/"
+  label: "FMCG distribution demo"
+related: ["odoo-distribution-management", "odoo-van-sales", "odoo-purchase-inventory-dashboard"]
+linkFrom: ["/products/wt-sale-distributor-purchase/"]
+sources: []
+faqs:
+  - q: "Does the reorder plan count stock sitting in the vans?"
+    a: "Yes. A plan is made for one depot and counts the stock in the depot, the stock in the vans whose home depot it is, what is on its way in, and what is already promised to customers or asked for by a van load that is not loaded yet. Moving goods between the depot and its own vans changes none of these."
+  - q: "What if I already use Odoo reorder rules?"
+    a: "They win. When a product has a reorder rule in the depot, the plan uses its minimum and maximum and says so on the line. Only products without a rule get a minimum and maximum worked out from the sales per day, the vendor lead time, safety days and review days."
+  - q: "Does it confirm purchase orders by itself?"
+    a: "No. It makes draft requests for quotation, one per vendor, or adds the lines to a draft request already open for that vendor and depot. A buyer checks and confirms them in Purchase as usual."
+  - q: "What does it cost?"
+    a: "Nothing. It is a free add-on for the Enterprise edition of Van Sales on Odoo 20, and installs by itself once Odoo Purchase is installed next to it."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+A distributor buys from the brands it carries and sells from a depot and a fleet of vans. The buyer's question every week is the same: what do I order from each principal so the depot does not run dry before the next truck, without filling the warehouse with slow lines? Odoo's own reorder rules answer that only for products someone has set a rule on, and they do not know that half the stock is out on the road in vans. This chapter of the [distribution management series](/odoo-guides/odoo-distribution-management/) covers **Van Sales: Demand to Purchase**, a free add-on for the Enterprise edition on Odoo 20 that makes a reorder plan per depot and turns it into draft purchase orders.
+
+It installs by itself when Van Sales Enterprise and Odoo Purchase are both installed. There is nothing to switch on.
+
+## Where to find it
+
+- **Distribution, Operations, Reorder Plan**, for purchase users and distribution managers;
+- **Purchase, Orders, Reorder Plan**, for purchase users.
+
+Purchase users make plans and orders. A distribution manager who is not a purchase user can open and read plans but not make one.
+
+## Making a plan
+
+1. Open **Reorder Plan** and press **New**. The plan gets a reference such as RP/2026/0001.
+2. Pick the **Depot** (a warehouse) and check the **Date**. The date is the day the sales speed is counted back from.
+3. Press **Work it out**. The lines fill in, one per product.
+4. Read the lines. Red **Days of Cover** means the depot runs out before a new order could arrive. Change any **To Order** quantity or **Vendor** you disagree with.
+5. Press **Create draft purchase orders**. One draft request for quotation is made per vendor, delivered to the depot's receipts and with the plan as its source. The plan moves to **Orders made** and the chatter lists the orders.
+6. Open the orders in Purchase and confirm them as usual.
+
+**Work it out again** rebuilds the lines from scratch; it asks first, because quantities you changed are lost. Once a plan has made its orders, its lines are locked and it cannot be deleted; change the purchase order instead.
+
+<Shot src="/odoo-guides/odoo-distributor-reorder-plan-purchase/plan.webp" alt="Odoo reorder plan for a depot with lines per vendor and product showing days of cover as red and green badges, available stock, sales per day, minimum, maximum, the quantity to order and unit, with Work it out again and Create draft purchase orders buttons" width={1440} height={900} caption="A plan: days of cover in red when short, and the quantity the plan suggests." />
+
+## What the plan counts
+
+The plan takes every product the depot sold in the sales history window, every product with a reorder rule in the depot, and every product with stock promised out of it. Only products that are stored and can be purchased are kept. For each one it counts:
+
+| Figure | What it is |
+|---|---|
+| On Hand | Stock in the depot's stock location and the locations under it |
+| In Vans | Stock in the vans whose home depot this is |
+| Incoming | Open transfers into the depot or its vans, such as receipts and transfers from other depots |
+| Committed | Open transfers out of the depot or its vans, such as deliveries of confirmed orders, plus van loads asked for and not loaded yet |
+| Available | On hand + in vans + incoming - committed |
+
+A transfer between the depot and one of its own vans is neither incoming nor committed, so loading a van does not make the depot look short.
+
+## How the quantity is decided
+
+**Per Day** is the quantity sold on confirmed orders from that depot over the **Sales History Days** (56 by default), divided by the number of days. Free goods given by a promotion are left out. With **Seasonality** on, a product sold for more than a year has its speed multiplied by how the same four weeks sold last year against the eight weeks before them, kept between half and double.
+
+Then the **Min** and **Max**:
+
+- If the product has an Odoo **reorder rule** in the depot, its minimum and maximum are used.
+- Otherwise **Min** is the sales per day times the lead time plus the **Safety Days**, and **Max** is the minimum plus the sales per day times the **Review Days**. The lead time is the vendor's delivery lead time from the vendor price, or the **Default Lead Time** when there is none.
+
+If **Available** is below the minimum, the plan orders enough to reach the maximum. That quantity is rounded up to the vendor's minimum quantity, then to full packs (the vendor's purchase unit when it is bigger, else the product's carton), then to whole units. At or above the minimum, the line says **enough stock** and orders nothing.
+
+The **Vendor** is the first vendor price the company has for the product. A product with no vendor price falls back to its **principal**. The **Unit Price** is the vendor's price, converted to your currency if needed, or the product's cost when there is no vendor price.
+
+### The reason on every line
+
+Each line says why in plain words, for example: "Sells 3.14/day, 1.91 days of cover left, vendor lead time 7 days, order 4 Carton of 12". Lines on a reorder rule add its min and max; a product with no vendor ends with "no vendor: add a vendor price on the product", and is left out of the purchase orders until it has one.
+
+<Shot src="/odoo-guides/odoo-distributor-reorder-plan-purchase/lines.webp" alt="Reorder plan lines in Odoo filtered on To Order and grouped by vendor, with product, days of cover, available, sales per day, minimum, maximum, the quantity to order, subtotal and the reason written in words for every line, plus a group of products with no vendor" width={1440} height={900} caption="Lines by vendor: every quantity comes with its reason." />
+
+The **To Order** smart button opens the lines as a list grouped by vendor, filtered to lines with something to order. More columns can be shown from the column picker: on hand, in vans, incoming, committed, lead time, where the min and max came from, the suggested quantity, the unit price and the purchase order. Filters show **To Order**, **Short**, **No Vendor** and **From a Reorder Rule**, and the list can be grouped by vendor, principal or brand.
+
+## The draft purchase orders
+
+**Create draft purchase orders** groups the lines with a quantity and a vendor by vendor. With **Add to Open Requests** on (the default), lines go into the newest draft request for quotation of the same vendor and depot if there is one, and the plan's reference is added to its source. A product already on that request in the same unit has its quantity raised instead of a second line. When the quantity is a whole number of the vendor's purchase unit, the order line is in that unit; otherwise it is in the product's own unit.
+
+<Shot src="/odoo-guides/odoo-distributor-reorder-plan-purchase/purchase-orders.webp" alt="Three draft requests for quotation in Odoo opened from a reorder plan, one per vendor, with the vendor, buyer, total, status RFQ and expected arrival" width={1440} height={900} caption="One draft per vendor, with the plan as its source." />
+
+## Settings
+
+Open **Settings, Distribution**, tick **Show Advanced Settings** and find the **Reorder Plan** block. The same fields are on the distribution managers' settings screen, with help text on each.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Safety Days | 3 | Extra days of stock on top of the lead time, for a late truck or a busy week |
+| Review Days | 7 | How often you order; the plan orders enough to last until the next one |
+| Sales History Days | 56 | Days of confirmed sales the speed is counted from (7 to 730) |
+| Default Lead Time | 7 | Lead time for a product whose vendor price has none |
+| Seasonality | Off | Adjusts the speed by last year's same weeks |
+| Add to Open Requests | On | Adds to a draft request of the same vendor and depot instead of a new one |
+| Make a Plan Every | Empty | A weekday for the weekly plan; empty means by hand only |
+
+The last five are shown after ticking **More Options**.
+
+<Shot src="/odoo-guides/odoo-distributor-reorder-plan-purchase/settings.webp" alt="Odoo distribution settings with the reorder plan block showing safety days, review days and more options, with sales history days, default lead time, seasonality, add to open requests and make a plan every" width={1440} height={900} caption="Reorder plan settings, per company." />
+
+## The weekly plan
+
+With **Make a Plan Every** set to a weekday, a scheduled action (Distribution: weekly reorder plan) runs every hour and, on that day, makes one draft plan per depot of the company, works it out, and marks it **Made by itself**. It does this once a day per depot. The purchase managers of the company are told through the app's notifications, with the number of products to order and the total. Nothing is ordered until a buyer presses **Create draft purchase orders**.
+
+The setup **Health check** also gains a line, **Products to buy with no vendor**, counting the products in open plans that have no vendor, with a button to open them.
+
+<Callout title="Words in the help panel">The in-app how-to for this screen says to press "New plan" and "Make purchase orders". On the screen itself the buttons are **New** and **Create draft purchase orders**.</Callout>
+
+## Good to know
+
+- A plan is per depot. A company with three depots makes three plans, or sets the weekly plan and gets three every week.
+- Only confirmed sales orders from that depot count towards the speed. Quotations and cancelled orders do not.
+- A product that never sold but is below its reorder rule minimum is still ordered, because the rule wins.
+- Plans follow the company: users see plans of the companies they are working in.
+
+The full printable guide for this series, with this module as a part of its own, is in the download box on the [series page](/odoo-guides/odoo-distribution-management/).

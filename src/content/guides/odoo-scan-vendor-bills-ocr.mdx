@@ -1,0 +1,93 @@
+---
+title: "Scanned supplier bills into draft vendor bills in Odoo, vendor found by VAT number"
+metaTitle: "Scan Vendor Bills into Odoo with OCR"
+description: "Turn scanned supplier bills into draft vendor bills in Odoo 20: vendor found by VAT number, reference, date and total read on the PC, PDF attached."
+targetQuery: "scan vendor bills into odoo ocr"
+category: "Operations"
+summary: "How the free Vendor Bills add-on for WT Document Capture turns a scanned bill into a draft vendor bill: the routing rule, how the vendor is matched by VAT number, what the draft holds and what the accountant still does."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-document-capture-scanner"
+seriesOrder: 1
+modules:
+  - name: "WT Document Capture: Vendor Bills"
+    technical: "wt_doc_capture_account"
+    version: "20.0"
+    note: "Free, installs itself when WT Document Capture and Invoicing are both present"
+  - name: "WT Document Capture: Scanner & Hot Folder to Odoo"
+    technical: "wt_doc_capture"
+    version: "20.0"
+    note: "USD 129, the module the add-on needs, Odoo 20 (also sold for Odoo 19)"
+related: ["odoo-document-capture-scanner", "odoo-scan-separator-sheets-routing", "odoo-20-vendor-bill-approval-workflow"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "Does it read the lines of the supplier's invoice?"
+    a: "No. The draft bill gets one line called Scanned bill total with the total read from the page and no taxes. The accountant splits it into products, accounts and taxes before posting. If no total was read, the bill has no lines."
+  - q: "How does it know which vendor sent the bill?"
+    a: "By the VAT or tax registration number read from the page. Spaces, dashes, dots and a country prefix are ignored, so AE 100-234-567-800003 matches 100234567800003, and your own company's number on the bill is skipped. Only active contacts with that VAT number count."
+  - q: "What if the vendor is not in Odoo?"
+    a: "The draft bill is still created, without a vendor, and the captured document says the vendor was not found by VAT number. Choose the vendor on the bill."
+  - q: "Is the bill posted automatically?"
+    a: "No. It is always a draft. Posting stays with whoever checks bills, so the scan never moves money by itself."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+Supplier bills are most of the paper an office still receives. This chapter of the [document capture guide](/odoo-guides/odoo-document-capture-scanner/) covers the free **WT Document Capture: Vendor Bills** add-on, which installs itself when WT Document Capture and Invoicing are both on the database and turns a scanned bill into a draft vendor bill in Odoo 20. The screenshots come from a test database with invented Dubai suppliers.
+
+## What the add-on adds
+
+- A routing target, **Vendor bill draft**, for rules, hot folders and separator sheets, with a **Purchase journal** on the rule. Left as it is, the rule uses the company's first purchase journal.
+- A **Create vendor bill** button on documents waiting in the inbox, for users with Invoicing rights.
+- A **Vendor bill** field on the captured document once a bill exists.
+
+## Set up a rule for bills
+
+In **Document Capture, Configuration, Routing rules** create a rule, say *Vendor bills*, choose **Vendor bill draft** and the purchase journal. Then, on the PC, pick that rule for the copier folder the bills tray scans into, or as the Send to setting when scanning.
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/rule-bill.webp" alt="Odoo routing rule form named Vendor bills with the target Vendor bill draft selected and a purchase journal, sequence and note, plus a Print separator sheet button and a documents count" width={1440} height={900} caption="A rule that turns everything it receives into a draft bill in the purchase journal." />
+
+A rule can also apply by itself. Tick **Apply automatically** and give a keyword that appears on the page, a vendor, or both. A bill that would otherwise wait in the inbox becomes a draft bill when both conditions you set are met. This suits one supplier whose invoices always carry the same words, such as a freight company's "Bill of lading".
+
+## What lands in Odoo
+
+The agent reads the page on the PC and sends the reference, the VAT numbers, the total, the date and the currency with the PDF. The draft bill gets:
+
+| On the bill | From |
+|---|---|
+| Vendor | The contact whose VAT number matches one read from the page |
+| Bill Reference | The reference read from the page |
+| Bill Date | The date read from the page |
+| Currency | The currency code read, when Odoo has that currency |
+| One line, "Scanned bill total" | The total read, no taxes |
+| The PDF | Attached and shown beside the bill, with a line in the chatter |
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/vendor-bill.webp" alt="Draft vendor bill in Odoo for an office supplies vendor with the bill reference and date filled in, one line called Scanned bill total, and the scanned tax invoice PDF shown in the side panel" width={1440} height={900} caption="A draft bill from a scan: vendor by VAT number, reference, date, one line with the total, the PDF beside it." />
+
+The captured document shows **Filed on** with the bill and a result line, "Draft vendor bill created for ...". If the vendor was not found, the line says so and the bill is left without a vendor for you to choose.
+
+## Matching the vendor by VAT number
+
+Numbers are compared without spaces, dashes, dots or a two-letter country prefix, so `AE 100-234-567-800003` on the page matches `100234567800003` on the contact. Your own company's VAT number, which is printed on every bill addressed to you, is skipped. Numbers shorter than four characters are ignored, and archived contacts never match. The same match fills the suggested **Vendor** on documents in the inbox, before any bill exists.
+
+## Bills that wait in the inbox
+
+A bill stays in the Document Inbox, with a note, when:
+
+- the user the agent acts as may not create vendor bills;
+- the company has no purchase journal;
+- Odoo refused the bill for another reason, which the note quotes;
+- no rule sent it to bills and no automatic rule matched.
+
+Open it and click **Create vendor bill**. The button uses the bill rule's journal when the document came in on one, and the company's first purchase journal otherwise.
+
+<Shot src="/odoo-guides/odoo-document-capture-scanner/doc-palm.webp" alt="Captured cleaning company invoice waiting in the Odoo Document Inbox with the vendor suggested from the VAT number, the reference, total, currency and date read from the page, and Attach to and Create vendor bill buttons" width={1440} height={900} caption="A bill dropped on the agent with no rule: the vendor is already suggested, Create vendor bill finishes it." />
+
+<Callout title="The accountant still checks every bill">
+The draft carries the total, not the lines. Taxes, accounts, products and any purchase order match are added by hand before posting. Nothing is ever posted by the add-on.
+</Callout>
+
+## Next
+
+See the [routing rules and separator sheets chapter](/odoo-guides/odoo-scan-separator-sheets-routing/) to send a whole stack of bills through the feeder in one go, or go back to the [document capture guide](/odoo-guides/odoo-document-capture-scanner/). For approving bills once they are in Odoo, see the [vendor bill approval guide](/odoo-guides/odoo-20-vendor-bill-approval-workflow/).

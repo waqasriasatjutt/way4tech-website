@@ -1,0 +1,97 @@
+---
+title: "Running a medical billing floor in Odoo: worklists, biller productivity, AR ageing and percentage of collections invoicing"
+metaTitle: "Billing Worklists and Client Invoicing in Odoo"
+description: "Hand claim, denial and AR work to billers in Odoo, track service levels and productivity, age AR by practice and invoice clients on collections."
+targetQuery: "medical billing percentage of collections invoice"
+category: "Industry"
+summary: "How US Medical Billing and RCM builds worklists from rules, shares them across billers, tracks service levels and quality, reports AR ageing and productivity, and invoices each client practice on a percentage of collections, per claim, flat fee or a minimum."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-medical-billing-rcm"
+seriesOrder: 6
+modules:
+  - name: "US Medical Billing and RCM"
+    technical: "wt_medical_billing"
+    version: "20.0"
+    note: "USD 1,499, Odoo 20 Community (20.0.2.0.1) and Odoo 19 Community (19.0.2.0.0)"
+related: ["odoo-medical-billing-rcm", "odoo-medical-denial-management-appeals", "odoo-835-era-remittance-posting"]
+linkFrom: []
+sources: []
+faqs:
+  - q: "What does a percentage of collections invoice charge on?"
+    a: "On the payments posted from 835 remittances in the period for that practice, each at the contracted rate. Charges and unmatched rows are not collections, and a payer takeback reduces the next invoice."
+  - q: "Can the same month be invoiced twice?"
+    a: "No. A practice can have one live billing run per period, and each payment can be claimed by one billing line only. Cancelling a run hands its payments back to the next one."
+  - q: "How is a posted client invoice corrected?"
+    a: "With Credit Note on the billing run. It reverses the posted invoice and puts the period's collections back for the next run. A posted invoice is never edited."
+  - q: "Do worklists rebuild on their own?"
+    a: "Not as installed. The rebuild job exists in the code but no scheduled action ships, so press Rebuild Now, or ask us to add the scheduled action."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+
+To bill a client practice on a percentage of collections in Odoo, open **Medical Billing, Reporting, Client Billing, Billing Runs, New**, pick the practice and the month, press **Compute** to price every payment posted for it, then **Create Invoice**. The invoice is a normal Odoo customer invoice left in draft for someone to sign off. This chapter of the [medical billing guide](/odoo-guides/odoo-medical-billing-rcm/) also covers the worklists that hand the work to billers, and the reports a floor manager lives in.
+
+## Worklists: queues built from rules
+
+**Operations, Work, Worklists** (supervisors). A worklist is a standing query on one kind of work:
+
+| Work type | Built from |
+|---|---|
+| Charge entry | Encounters in Draft |
+| Coding and corrections | Claims in Draft or Rejected |
+| Submission | Claims in Scrubbed |
+| Denials | Open denials |
+| AR follow up | Open claims with a balance, between a minimum and maximum AR days |
+
+Narrow it with a practice, payers, a minimum balance (AR and denials), a maximum number of items and an extra filter. Without a practice it covers every practice that is onboarding, live or suspended. **Who works it**: a supervisor, the team, the allocation method (by hand, round robin across the team counting what each already has open, or to whoever covers the practice), and whether to allocate on build. **Service level**: hours to finish and hours before the warning.
+
+**Rebuild Now** refills the queue and closes items whose work is done (unless someone has opened them). **Hand Out Work** deals out unallocated items. **Draw a Quality Sample** marks a random share of finished items, the percentage from Settings, for a supervisor to check.
+
+<Shot src="/odoo-guides/odoo-medical-billing-worklists-client-invoicing/worklist-form.webp" alt="Worklist form for AR follow up over 60 days showing work type, practice, payers, team, round robin allocation, criteria and service level hours, with Rebuild Now, Hand Out Work and Draw a Quality Sample buttons" width={1440} height={900} caption="A worklist: what it holds, who works it and the service level." />
+
+## A biller's day: My Work
+
+**Operations, Work, My Work** opens the biller's own items, as a list or cards. On an item: **Assign To Me**, **Start** (starts the handling clock), **Finish** with an outcome, **Defer a Week**, **Reopen**, and a button to open the claim, denial or encounter behind it. Outcomes (Configuration, Operations, Work Outcomes) say what the result means for the money, whether it closes the item, how many days until it comes back if not, and whether a note is required. Supervisors use **Quality: Pass** and **Quality: Fail** on sampled items, **All Work Items**, and **Missed Service Levels** for items that are late, grouped by practice.
+
+<Shot src="/odoo-guides/odoo-medical-billing-worklists-client-invoicing/my-work.webp" alt="My Work list of work items showing item reference, worklist, practice, payer, claim, balance, AR days, due date, service level badge and state" width={1440} height={900} caption="My Work: the biller's queue, with the service level on each item." />
+
+## Reporting for the floor
+
+| Report | What it shows |
+|---|---|
+| **AR Ageing** | Open claims with a balance, pivoted by payer and AR bucket (0 to 30, 31 to 60, 61 to 90, 91 to 120, over 120), drillable by practice |
+| **AR Trend** | Captured daily ageing snapshots by practice, payer and bucket: claims, outstanding, billed |
+| **Productivity** | Per biller, per day, per practice: picked up, finished, deferred, finished late, handling minutes, work by type, claims submitted, first pass, denials closed and overturned, recovered, audited, passed, quality |
+| **Root Cause Analysis**, **Denial Trend** | See [denial management](/odoo-guides/odoo-medical-denial-management-appeals/) |
+
+<Shot src="/odoo-guides/odoo-medical-billing-worklists-client-invoicing/ar-ageing.webp" alt="AR ageing pivot of open claim balances by payer in rows and AR bucket in columns for three fictional practices" width={1440} height={900} caption="AR Ageing: open balances by payer and bucket." />
+
+<Callout title="Ages and snapshots need a scheduled job that does not ship">
+AR days and buckets are stored on each claim and are refreshed only when a claim changes state, because the nightly refresh job has no scheduled action. Likewise AR Trend and Productivity are filled only by capture jobs with no scheduled action, so outside the demo data they stay empty, and deferred items do not come back on their date. Add the scheduled actions (worklist rebuild, AR refresh, deferred wake up, productivity capture, AR snapshot capture) before relying on these screens.
+</Callout>
+
+## Client billing: the contract
+
+Each practice's **Contract** tab (managers only) sets the contract type and terms:
+
+| Contract | Charged |
+|---|---|
+| Percentage of Collections | Rate (%) with four decimals, on each payment collected |
+| Per Claim | Fee per claim submitted in the period, paid or not |
+| Flat Monthly Fee | A fixed amount each month |
+| Percentage with a Monthly Minimum | The percentage, raised to the minimum on a slow month |
+
+The practice must be **Live** before it can be invoiced. **Invoice On Day** is read only by the monthly billing job, which has no scheduled action, so runs are opened by hand.
+
+## Billing runs
+
+**New** run, pick the practice and the period, press **Compute**. The contract is copied onto the run as priced, and the **Working** tab lists one line per payment (date, claim, payer, remittance, collected, rate, fee) or per claim, plus any flat amount, minimum top up or adjustment line you add. The header shows what was collected and what is being charged. Compute again after a late 835 and the working is rebuilt without counting anything twice.
+
+**Create Invoice** raises a draft customer invoice, one line per component, in the journal and with the product on the **Invoicing** tab. **Cancel** withdraws a run whose invoice is not posted and hands its payments back. **Credit Note** reverses a posted invoice and puts the period's collections back for the next run. **Fees Earned** lists every billing line across runs.
+
+<Shot src="/odoo-guides/odoo-medical-billing-worklists-client-invoicing/billing-run.webp" alt="Billing run for a fictional practice on percentage of collections showing period, contract as priced, collected amount, collection fee, total and the working tab with one line per payment" width={1440} height={900} caption="A billing run: what was collected, at what rate, and the fee." />
+
+## Settings that affect the floor
+
+Under **Configuration, Settings**: the **Quality Sample (%)** used by Draw a Quality Sample, and the brand used on deliverables and letters. Users and their practices are set on each user's **Medical Billing** tab.

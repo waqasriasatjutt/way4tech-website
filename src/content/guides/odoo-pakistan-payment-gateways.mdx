@@ -1,0 +1,113 @@
+---
+title: "Pakistan payment gateways in Odoo 20: JazzCash, Easypaisa, Safepay and PayFast at checkout, on invoices and by link"
+metaTitle: "Pakistan Payment Gateways for Odoo 20"
+description: "Take JazzCash, Easypaisa, Safepay and PayFast payments in Odoo 20: website checkout, portal invoices, payment links, status checks and refunds, in PKR."
+targetQuery: "odoo payment gateway pakistan"
+category: "Integration"
+region: "Pakistan"
+summary: "Four Pakistani payment providers for Odoo 20 built on the standard payment framework: what each one takes, how a payment is confirmed, how refunds work and which one to pick."
+published: 2026-12-04
+updated: 2026-12-04
+series: "odoo-pakistan-payment-gateways"
+seriesOrder: 0
+pdf:
+  url: "/downloads/guides/odoo-pakistan-payment-gateways.pdf"
+  pages: 19
+modules:
+  - name: "JazzCash Payment Provider"
+    technical: "wt_payment_jazzcash"
+    version: "20.0"
+    note: "USD 89, runs on Odoo 20 Community, wallet, card and shop voucher, PKR only"
+  - name: "Easypaisa Payment Provider"
+    technical: "wt_payment_easypaisa"
+    version: "20.0"
+    note: "USD 79, runs on Odoo 20 Community, Easypay hosted checkout, PKR only"
+  - name: "Safepay Payment Provider"
+    technical: "wt_payment_safepay"
+    version: "20.0"
+    note: "USD 59, runs on Odoo 20 Community, Visa and Mastercard in PKR or USD"
+  - name: "PayFast Pakistan Payment Provider"
+    technical: "wt_payment_payfast_pk"
+    version: "20.0"
+    note: "USD 59, runs on Odoo 20 Community, card, bank account and wallet, PKR only"
+related: ["odoo-jazzcash-payment-gateway", "odoo-easypaisa-payment-gateway", "odoo-pakistan-courier-integration", "odoo-payroll-pakistan"]
+linkFrom: ["/countries/pakistan/payments/", "/modules/ecommerce/"]
+sources: []
+faqs:
+  - q: "Can Odoo take JazzCash and Easypaisa payments online?"
+    a: "Not out of the box: Odoo 20 ships no Pakistani provider. Our JazzCash and Easypaisa modules add them as standard payment providers, so they show at website checkout, on portal invoices and orders, and on payment links."
+  - q: "Which Pakistan gateway should I use in Odoo?"
+    a: "JazzCash or Easypaisa when your buyers pay from a mobile wallet or at a shop. Safepay when you mainly take Visa and Mastercard, including USD. PayFast when you want cards, bank accounts and wallets on one hosted page. Several can run side by side."
+  - q: "Do these modules need Odoo Enterprise?"
+    a: "No. Each depends only on Odoo's payment module and runs on Odoo 20 Community and Enterprise. Website checkout needs the eCommerce app; portal invoice payment needs Invoicing."
+  - q: "What happens if the customer closes the browser after paying?"
+    a: "Each module has a scheduled action that asks the gateway for the status of draft and pending payments, plus a status button on the transaction. JazzCash and Easypaisa also take the gateway's IPN, Safepay its signed webhook."
+  - q: "Can I refund from Odoo?"
+    a: "Safepay refunds through its API. JazzCash card and wallet refunds go through the API (voucher payments cannot be refunded that way). PayFast refunds through its API only when PayFast enabled it and you tick the setting. Easypaisa has no refund API, so Odoo records a pending refund you send from the Easypaisa portal and then mark as sent."
+---
+import Shot from '../../components/guides/Shot.astro';
+import Callout from '../../components/guides/Callout.astro';
+import WhenLive from '../../components/guides/WhenLive.astro';
+
+A Pakistani shop that only takes card payments online loses the buyers who pay from a JazzCash or Easypaisa wallet, or who would rather pay cash at a shop counter. Odoo 20 has a full payment framework, with providers for Stripe, Adyen, Razorpay and others, but none for Pakistan. This guide covers our four Pakistani providers for Odoo 20: JazzCash, Easypaisa, Safepay and PayFast Pakistan. Each plugs into the same framework as Odoo's own providers, so it works wherever Odoo takes a payment. The screenshots come from Lahore Home Store, an invented shop on an Odoo 20 test database, with every provider in test mode and dummy keys.
+
+## What each gateway takes
+
+| Gateway | Module | Price | Ways to pay | Currency | Refunds from Odoo |
+|---|---|---|---|---|---|
+| JazzCash | `wt_payment_jazzcash` | USD 89 | JazzCash Wallet, card (Visa, Mastercard), voucher paid at a JazzCash shop | PKR | Card and wallet through the API, partial allowed. Not vouchers |
+| Easypaisa | `wt_payment_easypaisa` | USD 79 | Easypaisa mobile account, card through Easypaisa, Easypaisa shop (OTC) | PKR | Recorded in Odoo, sent from the Easypaisa portal |
+| Safepay | `wt_payment_safepay` | USD 59 | Visa and Mastercard on the Safepay hosted page | PKR, USD | Through the API, partial allowed |
+| PayFast Pakistan | `wt_payment_payfast_pk` | USD 59 | Card (Visa, Mastercard, UnionPay, PayPak), bank account, mobile wallet | PKR | Through the API when PayFast enabled it on your account |
+
+All four run on Odoo 20 Community and Enterprise and depend only on Odoo's `payment` module. They can run side by side: the customer sees every published method at checkout.
+
+<Shot src="/odoo-guides/odoo-pakistan-payment-gateways/checkout-all.webp" alt="Odoo 20 website checkout payment step listing JazzCash Wallet, Card via JazzCash, JazzCash Voucher, PayFast Bank Account and Mobile Wallet, Easypaisa and Easypaisa Shop OTC, with the order summary in Pakistani rupees" width={1440} height={903} caption="Three of the gateways published at once on the demo shop's checkout." />
+
+## Where the customer can pay
+
+Because each module is a standard Odoo payment provider, the same provider covers every place Odoo takes money:
+
+- **Website checkout** (eCommerce app): the methods show on the payment step.
+- **Customer portal**: Pay Now on an open invoice, and payment on a quotation or sales order that asks for one.
+- **Payment links**: Generate a Payment Link on an invoice or a quotation, then send the link by WhatsApp or e-mail.
+- **Accounting**: a confirmed payment becomes a payment transaction and a posted customer payment on the provider's journal, reconciled with the invoice.
+
+<Shot src="/odoo-guides/odoo-pakistan-payment-gateways/portal-pay-now.webp" alt="Customer portal invoice in Odoo 20 with the Pay dialog open showing the amount in rupees, the invoice reference and the JazzCash Wallet, card and voucher methods" width={1440} height={900} caption="Pay Now on a portal invoice offers the same methods as checkout." />
+
+<Shot src="/odoo-guides/odoo-pakistan-payment-gateways/payment-link.webp" alt="Posted customer invoice in Odoo 20 with the Generate a Payment Link dialog showing the amount and amount due and a Generate and Copy Payment Link button" width={1440} height={858} caption="A payment link from the invoice opens the same payment form." />
+
+## How a payment is confirmed
+
+None of the four modules marks an order paid because the browser came back with a success message. Each one confirms the payment from data it checks itself:
+
+- **JazzCash** checks the HMAC-SHA256 `pp_SecureHash` on the return and on the IPN, and runs JazzCash's Status Inquiry for payments still open.
+- **Easypaisa** never trusts the browser return. It confirms from the inquiry API, or from the IPN detail it fetches itself from an Easypaisa host.
+- **Safepay** asks the Safepay API for the tracker state on return and on every signed webhook.
+- **PayFast** checks the SHA256 validation hash on the return and the IPN, and asks the PayFast merchant API for payments that never came back.
+
+In every case Odoo's standard check then compares the amount and currency with the order before it confirms.
+
+## Install and find the providers
+
+Install the module from Apps. It creates the provider in test mode, unpublished, with its payment methods; the JazzCash installer also activates the PKR currency. Open **Invoicing (or Website), Configuration, Payment Providers**: the provider card shows Test and Published or Unpublished.
+
+<Shot src="/odoo-guides/odoo-pakistan-payment-gateways/providers.webp" alt="Payment Providers kanban in Odoo 20 with JazzCash, PayFast Pakistan, Easypaisa and Safepay cards marked Test and Published, above Odoo's own providers" width={1440} height={900} caption="The four Pakistani providers next to Odoo's own." />
+
+Every provider form has the same layout: **Live** off means the gateway's sandbox, **Configuration** holds the credentials and options, **Payment Methods** turns each method on or off, and **Publish** makes it visible to customers. The chapters walk each form field by field.
+
+<Callout title="PKR on your company and pricelists">
+JazzCash, Easypaisa and PayFast accept Pakistani rupees only and hide themselves on anything priced in another currency; a non-PKR transaction fails with a clear message. Safepay takes PKR and USD. Check your company currency and the pricelist your website uses before you publish.
+</Callout>
+
+<WhenLive slug="odoo-jazzcash-payment-gateway">
+
+## The chapters
+
+One chapter per gateway: [JazzCash: wallet, card and voucher](/odoo-guides/odoo-jazzcash-payment-gateway/), [Easypaisa: hosted Easypay and mobile account](/odoo-guides/odoo-easypaisa-payment-gateway/), [Safepay: cards in PKR and USD](/odoo-guides/odoo-safepay-payment-gateway/) and [PayFast Pakistan: cards, bank accounts and wallets](/odoo-guides/odoo-payfast-pakistan-payment-gateway/).
+
+</WhenLive>
+
+## Where to go from here
+
+The full printable guide covers all four providers screen by screen, with the URLs to register at each gateway, the scheduled actions, refunds and a troubleshooting table. Shipping cash on delivery orders instead? See the [Pakistan courier guide](/odoo-guides/odoo-pakistan-courier-integration/). If you want a gateway set up, tested in sandbox and switched to live on your Odoo, [get in touch](/contact/).

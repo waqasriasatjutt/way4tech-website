@@ -3,6 +3,9 @@ import typography from '@tailwindcss/typography';
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
+  // The site is light only. Tailwind's default media mode turned on the learn
+  // pages' dark: classes for visitors on a dark OS while the page stayed white.
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {

@@ -83,6 +83,31 @@ export default {
             '--tw-prose-pre-bg': theme('colors.ink.950'),
             '--tw-prose-th-borders': theme('colors.ink.200'),
             '--tw-prose-td-borders': theme('colors.ink.100'),
+            // Inline code as a tinted chip, without the plugin's literal
+            // backticks. Blog and guides set this with prose-code:* utilities;
+            // here it reaches every prose-ink body, the learn lessons included.
+            code: {
+              color: theme('colors.brand.700'),
+              backgroundColor: theme('colors.brand.50'),
+              padding: '0.125rem 0.3rem',
+              borderRadius: '0.25rem',
+              fontWeight: '600',
+              // Long URLs and module paths in running text wrap instead of
+              // pushing the column wider than a phone screen.
+              overflowWrap: 'anywhere',
+            },
+            'code::before': { content: 'none' },
+            'code::after': { content: 'none' },
+            // Code inside a block keeps the block's own colours.
+            'pre code': {
+              color: 'inherit',
+              backgroundColor: 'transparent',
+              padding: '0',
+              borderRadius: '0',
+              fontWeight: 'inherit',
+              overflowWrap: 'normal',
+            },
+            'a code': { color: 'inherit' },
           },
         },
       }),

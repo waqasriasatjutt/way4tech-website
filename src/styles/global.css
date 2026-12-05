@@ -2,6 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Inter, served from this site rather than Google Fonts. From Google the face
+   arrived after two extra hops (the CSS, then the font) and usually after first
+   paint, so text re-wrapped when it swapped in: chip rows and button rows that
+   fit on one line in Inter took two in the fallback, a 0.21 layout shift on
+   mobile product pages. Same origin plus a preload in the layouts gets it in
+   before first paint on most connections. One variable file per subset covers
+   every weight; latin-ext carries the Turkish letters. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 /* Arial resized to Inter's metrics. Inter arrives after first paint
    (display=swap), and without this the wider webfont re-wrapped the hero
    heading and pushed everything below it down: a 0.2 layout shift on every
@@ -27,9 +51,15 @@
 }
 
 @layer base {
-  html { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+  /* color-scheme: the site is light only. Without it a visitor on a dark OS
+     could still get dark form controls and scrollbars on a white page. */
+  html { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; color-scheme: light; }
   body { font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif; }
   h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
+  /* The header is sticky and 65px tall, so a jump to #anchor parked the
+     heading underneath it. Any element with an id stops below the header;
+     a scroll-mt-* utility on the element still wins. */
+  [id] { scroll-margin-top: 5.5rem; }
 }
 
 @layer components {
@@ -43,7 +73,7 @@
     @apply btn bg-white text-ink-900 border border-ink-200 hover:border-ink-300 hover:bg-ink-50;
   }
   .btn-accent {
-    @apply btn bg-accent-400 text-white hover:bg-accent-500 shadow-sm;
+    @apply btn bg-accent-600 text-white hover:bg-accent-700 shadow-sm;
   }
   .btn-ghost {
     @apply btn text-ink-700 hover:bg-ink-100;
@@ -268,4 +298,25 @@ html[lang='tr'] code {
   }
   .card:hover,
   .btn:hover { transform: none; }
+}
+
+/* Code blocks use Shiki's github-dark theme, whose comment grey (#6A737D) is
+   3.0:1 on its own background: the comments explaining each example were the
+   hardest text on the learn pages to read. #959DA5 is the same theme's lighter
+   grey, 5.1:1. */
+.astro-code span[style*="#6A737D" i] {
+  color: #959da5 !important;
+}
+
+/* Wide tables in long-form text. On a phone a three-column guide table is
+   wider than the screen; as a grid item its column then grew to fit it and
+   every paragraph of the guide ran off the right edge. Below 640px a table
+   scrolls inside its own box instead. As a block it still wraps cell text to
+   the screen width first and only scrolls what cannot wrap. */
+@media (max-width: 639px) {
+  .prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
 }

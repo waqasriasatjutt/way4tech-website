@@ -112,7 +112,6 @@ const social = SITE.social as Record<string, string | undefined>;
 const twitterHandleRaw = social.twitter || social.x || '';
 const twitterHandle = twitterHandleRaw ? (twitterHandleRaw.startsWith('@') ? twitterHandleRaw : `@${twitterHandleRaw}`) : '';
 
-const fontHref = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
 
 // Stable node identities. Giving the Organization an @id lets the WebSite node
 // point at it instead of repeating the whole company block.
@@ -259,12 +258,10 @@ const sdArray = [orgSchema, ...(isHome ? [webSiteSchema] : []), ...(Array.isArra
     <meta name="twitter:image" content={imageURL} />
     <meta name="twitter:image:alt" content={imageAlt} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href={fontHref} onload="this.onload=null;this.rel='stylesheet'" />
-    {/* Emitted as raw HTML: Astro hoists a <link> out of <noscript> in the head,
-        which left a second, render-blocking copy of the font stylesheet on every page. */}
-    <Fragment set:html={`<noscript><link rel="stylesheet" href="${fontHref}"></noscript>`} />
+    {/* Inter is self-hosted: the @font-face rules are in src/styles/global.css.
+        Preloading the Latin file starts it alongside the stylesheet, so it is
+        usually in before first paint and nothing re-wraps when it swaps in. */}
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     {ov?.cssBody && <style set:html={ov.cssBody} />}
 

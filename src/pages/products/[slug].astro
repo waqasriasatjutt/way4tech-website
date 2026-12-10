@@ -1,13 +1,13 @@
 ---
 import Base from '~/layouts/Base.astro';
 import RelatedGuides from '~/components/guides/RelatedGuides.astro';
-import { SITE, PRODUCTS } from '~/data/site';
+import { SITE, PRODUCTS, whatsappHref } from '~/data/site';
 import { MODULE_CATALOG } from '~/data/modules-catalog';
 import { MODULE_MEDIA } from '~/data/module-media';
 import { PRODUCT_EXTRAS } from '~/data/product-extras';
 import Shots from '~/components/suite/Shots.astro';
 import { getLiveGuides, type Guide } from '~/lib/guides';
-import { DEMO_GROUPS, demoUrl } from '~/data/demos';
+import { DEMO_GROUPS, demoUrl, demoLoginFor } from '~/data/demos';
 import { SUITE_LINKS } from '~/data/suites';
 import ShotGallery from '~/components/gallery/ShotGallery.astro';
 
@@ -250,6 +250,10 @@ function formatPrice(price: number | null, currency: string): string | null {
 }
 
 const priceText = formatPrice(product.price, product.currency);
+/* The demo to offer in the hero, and the login to print beside it, so a buyer
+   does not land on an Odoo sign-in page with no idea what to type. */
+const heroDemoUrl = extra?.demo?.url || (hubDemo ? demoUrl(hubDemo) : '');
+const heroDemoLogin = heroDemoUrl ? demoLoginFor(heroDemoUrl) : null;
 
 /* '19.0.1.0.6' gives an Odoo series of '19.0'. The tail is the module's own
    release number and is shown separately. */
@@ -437,8 +441,12 @@ const pageTitle = buildProductTitle(product.name);
               <a href="/products/" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">All modules</a>
             </>
           )}
-          {priceText && <span class="text-sm font-semibold text-brand-100">{priceText}</span>}
+          {heroDemoUrl && <a href={heroDemoUrl} target="_blank" rel="noopener" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Try the demo &#8599;</a>}
+          {priceText && <span class="text-sm font-semibold text-brand-100">{priceText}{product.onStore ? ' one-time, on Odoo Apps' : ''}</span>}
         </div>
+        {heroDemoUrl && heroDemoLogin !== null && (
+          <p class="mt-3 text-sm text-brand-100">{heroDemoLogin ? <>Demo login: <code class="text-white">{heroDemoLogin}</code></> : 'The demo is open, no login needed.'}</p>
+        )}
       </div>
     </div>
   </section>
@@ -504,7 +512,7 @@ const pageTitle = buildProductTitle(product.name);
           {extra?.demo && (
             <p class="mt-6 text-ink-700">
               <a href={extra.demo.url} target="_blank" rel="noopener" class="font-semibold text-brand-600 hover:text-brand-700">Try the live demo &#8599;</a>
-              <span> {extra.demo.note} Ask us for a demo login, or see <a href="/demos/" class="text-brand-600 hover:text-brand-700">the demo logins</a>.</span>
+              <span> {extra.demo.note} {heroDemoLogin ? <>Login <code>{heroDemoLogin}</code>.</> : <>Logins are on <a href="/demos/" class="text-brand-600 hover:text-brand-700">the demos page</a>.</>}</span>
             </p>
           )}
 
@@ -521,7 +529,7 @@ const pageTitle = buildProductTitle(product.name);
                 {hubDemo && !extra?.demo && (
                   <li>
                     Live demo: <a href={demoUrl(hubDemo)} target="_blank" rel="noopener" class="font-semibold text-brand-600 hover:text-brand-700">{hubDemo.name} &#8599;</a>
-                    <span> (logins on <a href="/demos/" class="text-brand-600 hover:text-brand-700">the demos page</a>)</span>
+                    {demoLoginFor(demoUrl(hubDemo)) ? <span> (login <code>{demoLoginFor(demoUrl(hubDemo))}</code>)</span> : <span> (logins on <a href="/demos/" class="text-brand-600 hover:text-brand-700">the demos page</a>)</span>}
                   </li>
                 )}
                 {suitePage && (
@@ -636,7 +644,7 @@ const pageTitle = buildProductTitle(product.name);
                 <a href={contactHref} class="btn-primary w-full mt-5 bg-white !text-brand-700 hover:bg-brand-50">Request this module</a>
               )}
               <a href={contactHref} class="btn-secondary w-full mt-3 !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">Book a demo</a>
-              <a href={SITE.whatsapp} target="_blank" rel="noopener" class="btn-secondary w-full mt-3 !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">WhatsApp</a>
+              <a href={whatsappHref(Astro.url.pathname)} target="_blank" rel="noopener" class="btn-secondary w-full mt-3 !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">WhatsApp</a>
             </div>
 
             <div class="rounded-2xl border border-ink-200 bg-white p-6">

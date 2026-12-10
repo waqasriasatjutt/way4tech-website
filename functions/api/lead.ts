@@ -44,6 +44,8 @@ interface LeadInput {
   referrer?: string;
   landing_page?: string;
   _hp?: string; // honeypot
+  /** Milliseconds the visitor spent on the form, set by the page script. */
+  _elapsed?: string | number;
 }
 
 /** Mutable session holder so every lookup reuses (and refreshes) one Odoo cookie. */
@@ -302,6 +304,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   if (body._hp) return json({ ok: true });
+
+  // Time trap. The page reports how long the form was open; a script that posts
+  // within two seconds of loading it is not a person typing a name, an email, a
+  // phone number and a message. Answered as a success so the bot learns nothing.
+  // A request with no timing at all (an older cached page) is let through.
+  const elapsed = Number(body._elapsed);
+  if (body._elapsed !== undefined && Number.isFinite(elapsed) && elapsed >= 0 && elapsed < 2000) {
+    return json({ ok: true });
+  }
 
   const name = (body.name || '').trim();
   const email = (body.email || '').trim();

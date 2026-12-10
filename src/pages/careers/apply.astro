@@ -66,8 +66,11 @@ const inputClass =
       </div>
 
       <form id="applyForm" method="post" action="/api/apply" class="mt-8 space-y-5">
-        <!-- honeypot -->
-        <input type="text" name="_hp" tabindex="-1" autocomplete="off" class="absolute left-[-9999px] w-0 h-0 opacity-0" aria-hidden="true" />
+        <!-- honeypot, hidden from screen readers as a whole -->
+        <div class="absolute left-[-9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+          <label for="ap-hp">Leave this empty</label>
+          <input type="text" name="_hp" id="ap-hp" tabindex="-1" autocomplete="off" />
+        </div>
 
         <div>
           <label for="ap-role" class="block text-sm font-medium text-ink-800">Role you are applying for *</label>
@@ -129,7 +132,7 @@ const inputClass =
           <textarea name="message" id="ap-message" rows="5" placeholder="The Odoo work you are proudest of, and why." class={inputClass}></textarea>
         </div>
 
-        <div id="applyResult" class="hidden"></div>
+        <div id="applyResult" class="hidden" role="status" aria-live="polite" tabindex="-1"></div>
 
         <button type="submit" id="applySubmit" class="btn-primary w-full sm:w-auto">Send application</button>
         <p class="text-xs text-ink-500">
@@ -145,6 +148,7 @@ const inputClass =
       const result = document.getElementById('applyResult');
       const btn = document.getElementById('applySubmit');
       if (!form) return;
+      const startedAt = Date.now();
 
       // Preselect the role from ?role= so the "Apply" button beside a specific
       // listing lands on that role already chosen. Matched case-insensitively so
@@ -169,7 +173,7 @@ const inputClass =
           result.className = 'rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-900';
           result.textContent = 'Please start your number with a country code, for example +92 315 411 4748.';
           result.classList.remove('hidden');
-          if (phoneEl) phoneEl.focus();
+          if (phoneEl) { phoneEl.setAttribute('aria-invalid', 'true'); phoneEl.focus(); }
           return;
         }
 
@@ -177,6 +181,7 @@ const inputClass =
         btn.textContent = 'Sending...';
         const data = Object.fromEntries(new FormData(form).entries());
         data.website = location.href;
+        data._elapsed = String(Date.now() - startedAt);
         data.landing_page = location.pathname + location.search;
         try {
           if (document.referrer && new URL(document.referrer, location.href).origin !== location.origin) {
@@ -197,6 +202,7 @@ const inputClass =
               '<strong>Thanks, your application is in.</strong>' +
               '<p class="mt-1">If your experience fits an open role you will hear from us within five working days.</p>';
             result.classList.remove('hidden');
+            result.focus({ preventScroll: true });
             form.reset();
             btn.remove();
             return;
@@ -206,6 +212,7 @@ const inputClass =
           result.className = 'rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-900';
           result.textContent = (err && err.message) || 'Something went wrong. Please email info@way4tech.com.';
           result.classList.remove('hidden');
+          result.focus({ preventScroll: true });
           btn.disabled = false;
           btn.textContent = 'Send application';
         }

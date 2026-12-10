@@ -9,6 +9,9 @@ const sections = [
   { href: '/countries/',    title: 'Countries',    desc: `${COUNTRIES.length} countries with local language, currency, and compliance work.` },
   { href: '/modules/',      title: 'Modules',      desc: `${MODULES.length} Odoo apps we configure, extend, and maintain.` },
   { href: '/products/',     title: 'Products',     desc: `${new Set([...Object.keys(MODULE_CATALOG).map(k => ({'wt-whatsapp-otp-odoo':'wt-whatsapp-otp','wt-barcode-scanner-offline':'odoo-barcode-scanner'} as Record<string,string>)[k] || k), ...PRODUCTS.map(p => p.slug)]).size} modules and themes you can buy and install today.` },
+  { href: '/demos/',        title: 'Live demos',   desc: `${DEMO_COUNT} Odoo demo systems you can log in to, one shared login.` },
+  { href: '/suites/',       title: 'Industry suites', desc: `${SUITES.length} ready-made Odoo suites for a trade, each with its modules and prices.` },
+  { href: '/odoo-guides/',  title: 'Odoo guides',  desc: 'Step-by-step user guides and PDF manuals for our modules and for Odoo setups.' },
   { href: '/case-studies/', title: 'Recent work', desc: `${LIVE_DEMOS.length} live demo systems and the published modules behind them.` },
   { href: '/blog/',         title: 'Blog',         desc: 'Guides on Odoo versions, hosting, payroll, and upgrades.' },
   { href: '/contact/',      title: 'Contact',      desc: 'Tell us what you were looking for and we will point you at it.' },
@@ -17,6 +20,8 @@ const sections = [
 const popularServices = SERVICES.slice(0, 8);
 const popularCountries = COUNTRIES.slice(0, 8);
 import { MODULE_CATALOG } from '~/data/modules-catalog';
+import { DEMO_COUNT } from '~/data/demos';
+import { SUITES } from '~/data/suites';
 ---
 <Base
   title="Page not found (404)"
@@ -32,6 +37,21 @@ import { MODULE_CATALOG } from '~/data/modules-catalog';
           The address you followed does not match anything on this site. The page may have been renamed,
           or the link may be mistyped. Everything below is one click away.
         </p>
+        {/* Search. There is no site-wide search endpoint, so this goes to the two
+            places that filter on ?q=: the module catalogue and the guides. */}
+        <form action="/products/" method="get" role="search" class="mt-8 max-w-xl">
+          <label for="nf-q" class="text-sm font-semibold text-white">Search modules and guides</label>
+          <div class="mt-2 flex gap-2">
+            <input id="nf-q" name="q" type="search" placeholder="payroll, garage, ZATCA..." autocomplete="off"
+              class="min-w-0 flex-1 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-white placeholder:text-ink-300 focus:outline-none focus:ring-2 focus:ring-brand-300" />
+            <button type="submit" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Modules</button>
+            <button type="submit" formaction="/odoo-guides/" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Guides</button>
+          </div>
+        </form>
+        <div id="nf-suggest" class="mt-8 hidden">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-brand-200">Did you mean</h2>
+          <ul id="nf-list" class="mt-3 space-y-2"></ul>
+        </div>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href="/" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Back to home</a>
           <a href="/contact/" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Tell us what you needed</a>
@@ -39,6 +59,40 @@ import { MODULE_CATALOG } from '~/data/modules-catalog';
       </div>
     </div>
   </section>
+
+  <script is:inline>
+    /*
+     * "Did you mean". Reads the sitemap and offers the pages whose address
+     * shares the most words with the one that missed, so a renamed module or
+     * a mistyped slug is one click from the page that replaced it.
+     */
+    (function () {
+      var path = location.pathname.toLowerCase();
+      var words = path.split(/[\/\-_.]+/).filter(function (w) { return w.length > 2 && w !== 'odoo' && w !== 'html'; });
+      if (!words.length) return;
+      var q = document.getElementById('nf-q');
+      if (q && !q.value) q.value = words.slice(-3).join(' ');
+      fetch('/sitemap-0.xml').then(function (r) { return r.ok ? r.text() : ''; }).then(function (xml) {
+        var locs = (xml.match(/<loc>[^<]+<\/loc>/g) || []).map(function (l) { return l.slice(5, -6); });
+        var scored = locs.map(function (u) {
+          var p = u.replace(/^https?:\/\/[^/]+/, '').toLowerCase();
+          var s = 0;
+          words.forEach(function (w) { if (p.indexOf(w) > -1) s += w.length; });
+          return { u: p, s: s - p.length / 200 };
+        }).filter(function (x) { return x.s > 2; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 5);
+        if (!scored.length) return;
+        var list = document.getElementById('nf-list');
+        scored.forEach(function (x) {
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.href = x.u; a.textContent = 'way4tech.com' + x.u;
+          a.className = 'font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white break-all';
+          li.appendChild(a); list.appendChild(li);
+        });
+        document.getElementById('nf-suggest').classList.remove('hidden');
+      }).catch(function () {});
+    })();
+  </script>
 
   <section class="section">
     <div class="container-site">
@@ -91,7 +145,7 @@ import { MODULE_CATALOG } from '~/data/modules-catalog';
         </p>
         <ul class="mt-6 space-y-2 text-sm">
           <li><a class="text-ink-700 hover:text-brand-600" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-          <li><a class="text-ink-700 hover:text-brand-600" href={SITE.whatsapp} rel="noopener">WhatsApp {SITE.phone}</a></li>
+          <li><a class="text-ink-700 hover:text-brand-600" href={SITE.whatsapp} target="_blank" rel="noopener">WhatsApp {SITE.phone}</a></li>
         </ul>
         <div class="mt-8 flex flex-wrap gap-3">
           <a class="btn-primary" href="/contact/">Contact us</a>

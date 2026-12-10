@@ -109,3 +109,19 @@ export const DEMO_GROUPS: DemoGroup[] = [
 
 export const DEMO_COUNT = DEMO_GROUPS.reduce((n, g) => n + g.items.length, 0);
 export const demoUrl = (it: DemoItem) => `https://${it.host}/${it.path ?? ''}`;
+
+/**
+ * The login to print beside a link to a demo, looked up from this directory by
+ * host (and path, when two demos share a host). '' means the page is open with
+ * no login; null means the URL is not a listed demo, so print nothing rather
+ * than guess.
+ */
+export function demoLoginFor(url: string): string | null {
+  let host = '', path = '';
+  try { const u = new URL(url); host = u.hostname; path = u.pathname.replace(/^\/|\/$/g, ''); } catch { return null; }
+  const items = DEMO_GROUPS.flatMap(g => g.items).filter(it => it.host === host);
+  const it = items.find(i => (i.path ?? '') === path) || items.find(i => !i.path) || items[0];
+  if (!it) return null;
+  if (it.cred === 'open') return '';
+  return it.cred === 'std' ? `${DEMO_USER} / ${DEMO_PASS}` : it.cred;
+}

@@ -45,7 +45,7 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(
   <section class="bg-ink-900 text-white">
     <div class="container-site py-16 sm:py-20">
       <nav class="text-sm text-ink-300" aria-label="Breadcrumb">
-        <a href="/" class="hover:text-white">Home</a> / <a href="/odoo-guides/" class="hover:text-white">Odoo guides</a> / <span class="text-white">Module user guides</span>
+        <a href="/" class="hover:text-white">Home</a> / <a href="/odoo-guides/" class="hover:text-white">Odoo guides</a> / <span class="text-white" aria-current="page">Module user guides</span>
       </nav>
       <div class="mt-6 max-w-3xl">
         <div class="eyebrow text-brand-300">Module user guides</div>
@@ -56,43 +56,91 @@ const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(
           download the PDF or open the demo.
         </p>
       </div>
-      <div class="mt-8 flex flex-wrap gap-2">
+      <form role="search" class="mt-8 grid max-w-2xl gap-3 sm:grid-cols-[1fr_auto]" onsubmit="return false">
+        <div>
+          <label for="ug-q" class="sr-only">Search {rows.length} modules</label>
+          <input id="ug-q" type="search" autocomplete="off" placeholder={`Search ${rows.length} modules by name...`}
+            class="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-white placeholder:text-ink-300 focus:outline-none focus:ring-2 focus:ring-brand-300" />
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-sm text-white">
+          <label class="inline-flex items-center gap-2"><input id="ug-pdf" type="checkbox" class="h-4 w-4 rounded" /> Has a PDF</label>
+          <label class="inline-flex items-center gap-2"><input id="ug-demo" type="checkbox" class="h-4 w-4 rounded" /> Has a demo</label>
+        </div>
+      </form>
+      <p id="ug-count" class="mt-2 text-sm text-ink-300" aria-live="polite"></p>
+      <nav class="mt-6 flex flex-wrap gap-2" aria-label="Suites">
         {groups.map(g => <a href={`#${id(g.suite)}`} class="chip !bg-white/10 !text-white hover:!bg-white/20">{g.suite} ({g.items.length})</a>)}
-      </div>
+      </nav>
     </div>
   </section>
 
   <section class="section">
     <div class="container-site space-y-14">
       {groups.map(g => (
-        <div id={id(g.suite)} class="scroll-mt-24">
+        <div id={id(g.suite)} class="ug-group collapse-mobile scroll-mt-24">
           <h2 class="h3">{g.suite}</h2>
           <div class="mt-5 overflow-x-auto rounded-2xl border border-ink-200">
             <table class="w-full text-left text-sm">
+              <caption class="sr-only">{g.suite} modules with their guide, PDF and demo</caption>
               <thead class="bg-ink-50 text-xs uppercase tracking-wider text-ink-500">
                 <tr>
-                  <th class="px-4 py-3 font-semibold">Module</th>
-                  <th class="px-4 py-3 font-semibold">Odoo</th>
-                  <th class="px-4 py-3 font-semibold">Guide</th>
-                  <th class="px-4 py-3 font-semibold">PDF</th>
-                  <th class="px-4 py-3 font-semibold">Demo</th>
+                  <th scope="col" class="px-4 py-3 font-semibold">Module</th>
+                  <th scope="col" class="px-4 py-3 font-semibold">Odoo</th>
+                  <th scope="col" class="px-4 py-3 font-semibold">Guide</th>
+                  <th scope="col" class="px-4 py-3 font-semibold">PDF</th>
+                  <th scope="col" class="px-4 py-3 font-semibold">Demo</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-ink-100">
-                {g.items.map(r => (
-                  <tr>
+                {g.items.map((r, n) => (
+                  <tr class={`ug-row${n >= 5 ? ' collapsible-extra' : ''}`} data-search={`${r.m.name} ${r.m.technical} ${g.suite}`.toLowerCase()} data-pdf={r.g!.pdf ? '1' : ''} data-demo={r.g!.demo ? '1' : ''}>
                     <td class="px-4 py-3"><a href={`/products/${r.key}/`} class="font-medium text-ink-900 hover:text-brand-700">{r.m.name}</a></td>
                     <td class="px-4 py-3 whitespace-nowrap text-ink-600">{r.m.versions.map(v => v.replace('.0', '')).join(', ')}</td>
-                    <td class="px-4 py-3"><a href={`/odoo-guides/${r.g!.guide.slug}/`} class="text-brand-700 hover:underline">Read the guide</a></td>
+                    <td class="px-4 py-3"><a href={`/odoo-guides/${r.g!.guide.slug}/`} class="text-brand-700 hover:underline">Read the guide<span class="sr-only"> for {r.m.name}</span></a></td>
                     <td class="px-4 py-3 whitespace-nowrap">{r.g!.pdf ? <a href={r.g!.pdf.url} class="text-brand-700 hover:underline" download>PDF, {r.g!.pdf.pages} pages</a> : <span class="text-ink-500">-</span>}</td>
-                    <td class="px-4 py-3 whitespace-nowrap">{r.g!.demo ? <a href={r.g!.demo.url} target="_blank" rel="noopener" class="text-brand-700 hover:underline">Open demo</a> : <span class="text-ink-500">-</span>}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">{r.g!.demo ? <a href={r.g!.demo.url} target="_blank" rel="noopener" class="text-brand-700 hover:underline">Open demo<span class="sr-only"> for {r.m.name} (new tab)</span></a> : <span class="text-ink-500">-</span>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {g.items.length > 5 && (
+            <button type="button" data-show-all aria-expanded="false" class="btn-secondary mt-3 w-full md:hidden">Show all {g.items.length} {g.suite} modules</button>
+          )}
         </div>
       ))}
+      <p id="ug-empty" class="hidden py-10 text-center text-ink-600">No module matches. <a href="/products/" class="font-semibold text-brand-700 underline">Search the full catalogue</a> or <a href="/contact/?source=odoo-guides" class="font-semibold text-brand-700 underline">ask us</a>.</p>
     </div>
   </section>
+  <script is:inline>
+    (function () {
+      var q = document.getElementById('ug-q'), pdf = document.getElementById('ug-pdf'), demo = document.getElementById('ug-demo');
+      if (!q) return;
+      var rows = [].slice.call(document.querySelectorAll('.ug-row'));
+      var groups = [].slice.call(document.querySelectorAll('.ug-group'));
+      var count = document.getElementById('ug-count'), empty = document.getElementById('ug-empty');
+      function run() {
+        var terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+        rows.forEach(function (r) {
+          var hay = r.getAttribute('data-search');
+          var hit = terms.every(function (t) { return hay.indexOf(t) > -1; })
+            && (!pdf.checked || r.getAttribute('data-pdf')) && (!demo.checked || r.getAttribute('data-demo'));
+          r.classList.toggle('filter-hidden', !hit);
+          if (hit) n++;
+        });
+        var active = !!(terms.length || pdf.checked || demo.checked);
+        groups.forEach(function (g) {
+          g.classList.toggle('filter-hidden', !g.querySelector('.ug-row:not(.filter-hidden)'));
+          g.classList.toggle('collapse-mobile', !active && !g.hasAttribute('data-expanded'));
+          var more = g.querySelector('[data-show-all]');
+          if (more) more.classList.toggle('filter-hidden', active || g.hasAttribute('data-expanded'));
+        });
+        count.textContent = active ? (n + ' of ' + rows.length + ' modules match.') : '';
+        empty.classList.toggle('hidden', n > 0);
+      }
+      q.addEventListener('input', run); pdf.addEventListener('change', run); demo.addEventListener('change', run);
+      var p = new URLSearchParams(location.search).get('q');
+      if (p) { q.value = p; run(); }
+    })();
+  </script>
 </Base>

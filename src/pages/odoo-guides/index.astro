@@ -20,6 +20,7 @@ const groups = CATEGORY_ORDER
   .filter(g => g.items.length > 0);
 
 const url = new URL('/odoo-guides/', SITE.url).toString();
+const catId = (c: string) => 'cat-' + c.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
 const schema = {
   '@context': 'https://schema.org',
@@ -47,7 +48,10 @@ const schema = {
 >
   <section class="bg-ink-900 text-white">
     <div class="container-site py-16 sm:py-20">
-      <div class="max-w-3xl">
+      <nav class="text-sm text-ink-300" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-white">Home</a> / <span class="text-white" aria-current="page">Odoo guides</span>
+      </nav>
+      <div class="mt-6 max-w-3xl">
         <div class="eyebrow text-brand-300">Odoo guides</div>
         <h1 class="h1 mt-4">Odoo user guides, step by step</h1>
         <p class="lede mt-6 text-ink-300">
@@ -57,16 +61,26 @@ const schema = {
         </p>
         <a href="/odoo-guides/user-guides/" class="btn-primary mt-8 bg-white !text-brand-700 hover:bg-brand-50">Find the guide for any module</a>
       </div>
+      <form role="search" class="mt-10 max-w-xl" onsubmit="return false">
+        <label for="guide-q" class="text-sm font-semibold text-white">Search {guides.length} guides</label>
+        <input id="guide-q" type="search" autocomplete="off" placeholder="Try payroll, ZATCA, garage, WPS..."
+          class="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-white placeholder:text-ink-300 focus:outline-none focus:ring-2 focus:ring-brand-300" />
+        <p id="guide-count" class="mt-2 text-sm text-ink-300" aria-live="polite"></p>
+      </form>
+      <nav class="mt-6 flex flex-wrap gap-2" aria-label="Guide categories">
+        {groups.map(g => <a href={`#${catId(g.cat)}`} class="chip !bg-white/10 !text-white hover:!bg-white/20">{g.cat} ({g.items.length})</a>)}
+      </nav>
     </div>
   </section>
 
+  <p id="guide-empty" class="container-site hidden py-16 text-center text-ink-600">No guide matches that. <a href="/odoo-guides/user-guides/" class="font-semibold text-brand-700 underline">Try the module guide directory</a> or <a href="/contact/?source=odoo-guides" class="font-semibold text-brand-700 underline">ask us</a>.</p>
   {groups.map(group => (
-    <section class="section border-b border-ink-100">
+    <section class="guide-group collapse-mobile section border-b border-ink-100" id={catId(group.cat)}>
       <div class="container-site">
         <h2 class="h3">{group.cat}</h2>
         <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {group.items.map(g => (
-            <a href={`/odoo-guides/${g.slug}/`} class="card group flex flex-col">
+          {group.items.map((g, n) => (
+            <a href={`/odoo-guides/${g.slug}/`} class={`guide-card card group flex flex-col${n >= 4 ? ' collapsible-extra' : ''}`} data-search={`${g.data.title} ${g.data.summary || ''} ${g.data.region || ''} ${group.cat}`.toLowerCase()}>
               {g.data.region && <span class="text-xs font-semibold uppercase tracking-wider text-brand-600">{g.data.region}</span>}
               <h3 class="mt-2 text-lg font-semibold text-ink-900 group-hover:text-brand-700">{g.data.title}</h3>
               <p class="mt-2 flex-1 text-sm text-ink-600">{g.data.summary}</p>
@@ -75,9 +89,45 @@ const schema = {
             </a>
           ))}
         </div>
+        {group.items.length > 4 && (
+          <button type="button" data-show-all aria-expanded="false" class="btn-secondary mt-5 w-full md:hidden">Show all {group.items.length} {group.cat} guides</button>
+        )}
       </div>
     </section>
   ))}
+
+  <script is:inline>
+    (function () {
+      var q = document.getElementById('guide-q');
+      if (!q) return;
+      var cards = [].slice.call(document.querySelectorAll('.guide-card'));
+      var groups = [].slice.call(document.querySelectorAll('.guide-group'));
+      var count = document.getElementById('guide-count'), empty = document.getElementById('guide-empty');
+      function run() {
+        var terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+        cards.forEach(function (c) {
+          var hay = c.getAttribute('data-search');
+          var hit = terms.every(function (t) { return hay.indexOf(t) > -1; });
+          c.classList.toggle('filter-hidden', !hit);
+          if (hit) n++;
+        });
+        var active = terms.length > 0;
+        groups.forEach(function (g) {
+          g.classList.toggle('filter-hidden', !g.querySelector('.guide-card:not(.filter-hidden)'));
+          g.classList.toggle('collapse-mobile', !active && !g.hasAttribute('data-expanded'));
+          var more = g.querySelector('[data-show-all]');
+          if (more) more.classList.toggle('filter-hidden', active || g.hasAttribute('data-expanded'));
+        });
+        count.textContent = terms.length ? (n + ' of ' + cards.length + ' guides match.') : '';
+        empty.classList.toggle('hidden', n > 0);
+        history.replaceState(null, '', location.pathname + (q.value.trim() ? '?q=' + encodeURIComponent(q.value.trim()) : ''));
+      }
+      var t;
+      q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(run, 100); });
+      var p = new URLSearchParams(location.search).get('q');
+      if (p) { q.value = p; run(); }
+    })();
+  </script>
 
   <section class="section">
     <div class="container-site max-w-3xl text-center">

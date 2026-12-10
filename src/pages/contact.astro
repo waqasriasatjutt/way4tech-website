@@ -1,7 +1,19 @@
 ---
 import Icon from '../components/Icon.astro';
 import Base from '~/layouts/Base.astro';
-import { SITE, whatsappHref } from '~/data/site';
+import Crumbs from '~/components/Crumbs.astro';
+import { SITE, COUNTRIES, APP_STORE, whatsappHref } from '~/data/site';
+import { MODULE_CATALOG } from '~/data/modules-catalog';
+import { DEMO_COUNT } from '~/data/demos';
+
+/* Proof beside the form, each figure counted from the data behind the page it
+   links to, so the panel can never claim more than the site shows. */
+const publishedCount = Object.values(MODULE_CATALOG).filter(m => m.published).length;
+const PROOF = [
+  { value: String(publishedCount), label: 'modules published on the Odoo App Store', href: APP_STORE.url, ext: true },
+  { value: String(DEMO_COUNT), label: 'live demo systems you can log in to', href: '/demos/', ext: false },
+  { value: String(COUNTRIES.length), label: 'country guides on tax, payroll and e-invoicing', href: '/countries/', ext: false },
+];
 
 const pageUrl = `${SITE.url}/contact/`;
 
@@ -47,6 +59,7 @@ const schema = [
 >
   <section class="bg-ink-900 text-white">
     <div class="container-site py-16 sm:py-24">
+      <Crumbs trail={[{ name: 'Contact' }]} tone="dark" />
       <div class="max-w-3xl">
         <div class="eyebrow text-brand-300">Contact</div>
         <h1 class="h1 mt-4">Let's talk about your project.</h1>
@@ -62,9 +75,14 @@ const schema = [
           <h2 class="h3">Send us a message</h2>
           <p class="mt-3 text-ink-600">We respond within 4 business hours.</p>
 
-          <form id="contactForm" method="post" action="/api/lead" class="mt-8 space-y-5">
-            <!-- honeypot -->
-            <input type="text" name="_hp" tabindex="-1" autocomplete="off" class="absolute left-[-9999px] w-0 h-0 opacity-0" aria-hidden="true" />
+          <form id="contactForm" method="post" action="/api/lead" class="mt-8 space-y-5" novalidate>
+            <p class="text-xs text-ink-500">Fields marked * are required.</p>
+            {/* Honeypot. Wrapped and labelled so it is hidden from screen readers
+                as a whole rather than left as an unlabelled field. */}
+            <div class="absolute left-[-9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+              <label for="lead-hp">Leave this empty</label>
+              <input type="text" name="_hp" id="lead-hp" tabindex="-1" autocomplete="off" />
+            </div>
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
                 <label for="lead-name" class="block text-sm font-medium text-ink-800">Your name *</label>
@@ -79,7 +97,8 @@ const schema = [
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
                 <label for="lead-email" class="block text-sm font-medium text-ink-800">Email *</label>
-                <input type="email" name="email" id="lead-email" required autocomplete="email" inputmode="email" class="mt-1.5 w-full rounded-lg border border-ink-200 px-4 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none" />
+                <input type="email" name="email" id="lead-email" required autocomplete="email" inputmode="email" aria-describedby="lead-email-err" class="mt-1.5 w-full rounded-lg border border-ink-200 px-4 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none" />
+                <p id="lead-email-err" class="field-err mt-1 hidden text-xs font-medium text-red-700"></p>
               </div>
               <div>
                 <!--
@@ -94,7 +113,7 @@ const schema = [
                   country, and the team answering sits in a different one from most senders.
                   Enforced in the submit handler and again in functions/api/lead.ts.
                 -->
-                <input type="tel" name="phone" id="lead-phone" required autocomplete="tel" inputmode="tel"
+                <input type="tel" name="phone" id="lead-phone" required autocomplete="tel" inputmode="tel" aria-describedby="lead-phone-hint lead-phone-err"
                        placeholder="+971 50 123 4567"
                        {/* No `pattern` attribute on purpose. The build strips backslash
                            escapes from a plain attribute, and the unescaped fallback
@@ -105,7 +124,8 @@ const schema = [
                            the submit handler below and again in functions/api/lead.ts. */}
                        title="Start with your country code, for example +971 50 123 4567"
                        class="mt-1.5 w-full rounded-lg border border-ink-200 px-4 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none" />
-                <p class="mt-1.5 text-xs text-ink-500">Start with your country code, for example +971 or +92. We need it to reach you on WhatsApp.</p>
+                <p id="lead-phone-hint" class="mt-1.5 text-xs text-ink-500">Start with your country code, for example +971 or +92. We need it to reach you on WhatsApp.</p>
+                <p id="lead-phone-err" class="field-err mt-1 hidden text-xs font-medium text-red-700"></p>
               </div>
             </div>
 
@@ -175,7 +195,8 @@ const schema = [
 
             <div>
               <label for="lead-message" class="block text-sm font-medium text-ink-800">Tell us about your project *</label>
-              <textarea name="message" id="lead-message" rows="5" required class="mt-1.5 w-full rounded-lg border border-ink-200 px-4 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none"></textarea>
+              <textarea name="message" id="lead-message" rows="5" required maxlength="4000" aria-describedby="lead-message-hint" placeholder="What you run today, how many users, and what you want Odoo to do." class="mt-1.5 w-full rounded-lg border border-ink-200 px-4 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none"></textarea>
+              <p id="lead-message-hint" class="mt-1.5 text-xs text-ink-500">A few lines is enough. <span id="lead-message-count" aria-live="polite"></span></p>
             </div>
 
             <button type="submit" class="btn-primary" id="submitBtn">Send message</button>
@@ -185,23 +206,36 @@ const schema = [
               <p class="rounded-lg border border-ink-200 bg-ink-50 p-4 text-sm text-ink-700">
                 This form needs JavaScript to send. With it switched off, email
                 <a class="font-medium text-brand-700 hover:text-brand-800" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-                or message us on <a class="font-medium text-brand-700 hover:text-brand-800" href={SITE.whatsapp} rel="noopener">WhatsApp</a>
+                or message us on <a class="font-medium text-brand-700 hover:text-brand-800" href={whatsappHref(Astro.url.pathname)} rel="noopener">WhatsApp</a>
                 and we reply within 4 business hours.
               </p>
             </noscript>
 
-            <div id="formResult" class="hidden"></div>
+            <div id="formResult" class="hidden" role="status" aria-live="polite" tabindex="-1"></div>
           </form>
         </div>
 
         <aside class="lg:col-span-2">
           <div class="space-y-6">
             <div class="rounded-2xl border border-ink-200 bg-white p-6">
+              <h3 class="text-sm font-semibold">Check our work before you write</h3>
+              <ul class="mt-4 space-y-3">
+                {PROOF.map(p => (
+                  <li>
+                    <a href={p.href} {...(p.ext ? { target: '_blank', rel: 'noopener' } : {})} class="group flex items-baseline gap-3">
+                      <span class="w-12 shrink-0 text-2xl font-bold tabular-nums text-brand-700">{p.value}</span>
+                      <span class="text-sm text-ink-700 group-hover:text-brand-700">{p.label}{p.ext ? ' ↗' : ''}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="rounded-2xl border border-ink-200 bg-white p-6">
               <h3 class="text-sm font-semibold">Direct contact</h3>
               <ul class="mt-4 space-y-3 text-sm">
                 <li><a class="text-ink-700 hover:text-brand-600" href={`mailto:${SITE.email}`}><Icon name="mail" class="mr-2 inline-block h-4 w-4 align-[-3px] text-brand-600" />{SITE.email}</a></li>
                 <li><a class="text-ink-700 hover:text-brand-600" href={`mailto:${SITE.alt_email}`}><Icon name="mail" class="mr-2 inline-block h-4 w-4 align-[-3px] text-brand-600" />{SITE.alt_email}</a></li>
-                <li><a class="text-ink-700 hover:text-brand-600" href={SITE.whatsapp} target="_blank" rel="noopener"><Icon name="message-circle" class="mr-2 inline-block h-4 w-4 align-[-3px] text-brand-600" />WhatsApp {SITE.phone}</a></li>
+                <li><a class="text-ink-700 hover:text-brand-600" href={whatsappHref(Astro.url.pathname)} target="_blank" rel="noopener"><Icon name="message-circle" class="mr-2 inline-block h-4 w-4 align-[-3px] text-brand-600" />WhatsApp {SITE.phone}</a></li>
                 <li><a class="text-ink-700 hover:text-brand-600" href={`tel:${SITE.phone.replace(/\s/g,'')}`}><Icon name="phone" class="mr-2 inline-block h-4 w-4 align-[-3px] text-brand-600" />{SITE.phone}</a></li>
               </ul>
             </div>
@@ -405,29 +439,112 @@ const schema = [
         // page and which offer they came from, which is more specific than any option here.
         setHidden('service_context', serviceParam.trim().slice(0, 200));
       }
+      // Arrived from a module or suite page with no service named: they are asking
+      // about that product, so say so instead of leaving "Select a service".
+      if (!serviceParam && param('product') && serviceField && !serviceField.value) {
+        serviceField.value = 'Product inquiry (specific module)';
+      }
       UTM_KEYS.forEach(k => setHidden(k, param(k) || touch[k] || ''));
 
       setHidden('referrer', touch.referrer || (isExternal(document.referrer) ? document.referrer : ''));
       setHidden('landing_page', touch.landing_page || (location.pathname + location.search));
 
+      // Time on the form, sent with the enquiry. A person needs more than a couple
+      // of seconds to fill five fields; a script posting on page load does not.
+      const startedAt = Date.now();
+
+      // Per-field errors, announced with the field rather than in one banner at
+      // the bottom that a phone visitor never scrolls down to.
+      const errSlot = (el) => {
+        const id = el.id + '-err';
+        let slot = document.getElementById(id);
+        if (!slot) {
+          slot = document.createElement('p');
+          slot.id = id;
+          slot.className = 'field-err mt-1 hidden text-xs font-medium text-red-700';
+          el.insertAdjacentElement('afterend', slot);
+          const d = (el.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+          if (d.indexOf(id) < 0) { d.push(id); el.setAttribute('aria-describedby', d.join(' ')); }
+        }
+        return slot;
+      };
+      const setErr = (el, msg) => {
+        const slot = errSlot(el);
+        slot.textContent = msg || '';
+        slot.classList.toggle('hidden', !msg);
+        if (msg) { el.setAttribute('aria-invalid', 'true'); el.classList.add('!border-red-400'); }
+        else { el.removeAttribute('aria-invalid'); el.classList.remove('!border-red-400'); }
+      };
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const normPhone = (v) => {
+        let p = (v || '').trim();
+        // 00971... is a valid international form; show it the way WhatsApp writes it.
+        if (/^00[1-9]/.test(p.replace(/[\s()\-]/g, ''))) p = '+' + p.replace(/^\s*00/, '');
+        return p;
+      };
+      const RULES = {
+        name: (v) => v.trim() ? '' : 'Please tell us your name.',
+        email: (v) => !v.trim() ? 'Please add your email address.' : (EMAIL_RE.test(v.trim()) ? '' : 'That email address does not look complete.'),
+        phone: (v) => {
+          const raw = v.trim();
+          if (!raw) return 'Please add a WhatsApp number with its country code.';
+          const digits = (raw.match(/[0-9]/g) || []).length;
+          if (!/^(\+|00)/.test(raw.replace(/[\s()\-]/g, ''))) return 'Start with your country code, for example +971 50 123 4567.';
+          if (digits < 7) return 'That number looks too short.';
+          return '';
+        },
+        service: (v) => v ? '' : 'Please pick the closest option.',
+        message: (v) => v.trim() ? '' : 'A line or two about the project, please.',
+      };
+      const check = (name) => {
+        const el = form.elements.namedItem(name);
+        if (!el || !RULES[name]) return '';
+        const msg = RULES[name](el.value || '');
+        setErr(el, msg);
+        return msg;
+      };
+      Object.keys(RULES).forEach((name) => {
+        const el = form.elements.namedItem(name);
+        if (!el) return;
+        // Checked when the visitor leaves the field, then live once it has been wrong.
+        el.addEventListener('blur', () => {
+          if (name === 'phone') el.value = normPhone(el.value);
+          if (el.value) check(name);
+        });
+        el.addEventListener('input', () => { if (el.getAttribute('aria-invalid')) check(name); });
+        el.addEventListener('change', () => { if (el.getAttribute('aria-invalid')) check(name); });
+      });
+
+      const msgEl = form.elements.namedItem('message');
+      const counter = document.getElementById('lead-message-count');
+      if (msgEl && counter) msgEl.addEventListener('input', () => {
+        const left = 4000 - msgEl.value.length;
+        counter.textContent = left < 400 ? left + ' characters left.' : '';
+      });
+
+      const showResult = (cls, html, focus) => {
+        result.className = cls;
+        result.innerHTML = html;
+        result.classList.remove('hidden');
+        if (focus) { result.focus({ preventScroll: true }); result.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      };
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const phoneEl = form.elements.namedItem('phone');
+        if (phoneEl) phoneEl.value = normPhone(phoneEl.value);
 
-        // The country-code rule lives here rather than in a pattern attribute, which the
-        // browser silently discards when it is not valid under the `v` flag. Without this the
-        // visitor only learned about it from a red banner after a full round trip.
-        const phoneEl = form.querySelector('input[name="phone"]');
-        const phoneRaw = (phoneEl && phoneEl.value ? phoneEl.value : '').trim();
-        const phoneDigits = (phoneRaw.match(/[0-9]/g) || []).length;
-        if (!/^(\+|00)/.test(phoneRaw.replace(/[\s()\-]/g, '')) || phoneDigits < 7) {
-          result.className = 'rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-900';
-          result.textContent = 'Please start your number with a country code, for example +971 50 123 4567. We need it to reach you on WhatsApp.';
-          result.classList.remove('hidden');
-          if (phoneEl) phoneEl.focus();
+        // Every required field at once, so the visitor fixes them in one pass.
+        const bad = Object.keys(RULES).filter((n) => check(n));
+        if (bad.length) {
+          const first = form.elements.namedItem(bad[0]);
+          result.className = 'hidden';
+          if (first) first.focus();
           return;
         }
 
         btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
         btn.textContent = 'Sending...';
         const fd = new FormData(form);
         const data = Object.fromEntries(fd.entries());
@@ -439,6 +556,7 @@ const schema = [
         });
         if (!data.landing_page) data.landing_page = location.pathname + location.search;
         data.website = location.href;
+        data._elapsed = String(Date.now() - startedAt);
         try {
           const resp = await fetch('/api/lead', {
             method: 'POST',
@@ -457,30 +575,34 @@ const schema = [
                 lead_source: data.source || '',
               });
             }
-            result.className = 'rounded-lg bg-green-50 border border-green-200 p-4 text-sm text-green-900';
-            // No user input is interpolated here, so the markup is fixed and safe.
-            // The spam warning is deliberate: the acknowledgement mail is the message most
-            // likely to be filtered, and it is the one that tells them we are coming.
-            result.innerHTML =
-              '<strong>Thanks, we have your message.</strong>' +
-              '<p class="mt-1">A confirmation email is on its way. If it is not in your inbox within a few minutes, please check your spam folder and mark it as safe.</p>' +
-              '<p class="mt-2">For a faster answer, message us on ' +
-              '<a class="font-semibold underline" target="_blank" rel="noopener" href="' + waHref + '">WhatsApp</a>.</p>';
+            // The form is replaced by the confirmation, so nobody sends it twice
+            // wondering whether the first one went. No user input is interpolated.
+            Array.from(form.children).forEach((c) => { if (c !== result) c.classList.add('hidden'); });
+            showResult('rounded-2xl border border-green-200 bg-green-50 p-6 text-sm text-green-900',
+              '<p class="text-base font-semibold">Thanks, we have your message.</p>' +
+              '<p class="mt-2">A confirmation email is on its way. If it is not in your inbox within a few minutes, please check your spam folder and mark it as safe.</p>' +
+              '<p class="mt-2">We reply on WhatsApp first, to the number you gave us.</p>' +
+              '<div class="mt-4 flex flex-wrap gap-2">' +
+              '<a class="inline-flex items-center rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800" target="_blank" rel="noopener" href="' + waHref + '">Message us on WhatsApp now</a>' +
+              '<a class="inline-flex items-center rounded-lg border border-green-300 bg-white px-4 py-2 font-semibold text-green-900 hover:bg-green-100" href="/demos/">Open a live demo meanwhile</a>' +
+              '</div>', true);
             form.reset();
-          } else {
-            throw new Error(j.error || 'Network error');
+            return;
           }
+          throw new Error(j.error || 'Network error');
         } catch (err) {
-          result.className = 'rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-900';
           // The server's own validation messages were being discarded, so a submission
           // rejected for a missing phone number told the visitor the site was down.
           var msg = (err && err.message) ? String(err.message) : '';
+          result.className = 'rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-900';
           result.textContent = (msg && msg !== 'Network error')
             ? msg
             : 'Could not submit right now. Please email info@way4tech.com or WhatsApp us.';
+          result.classList.remove('hidden');
+          result.focus({ preventScroll: true });
         }
-        result.classList.remove('hidden');
         btn.disabled = false;
+        btn.removeAttribute('aria-busy');
         btn.textContent = 'Send message';
       });
     })();

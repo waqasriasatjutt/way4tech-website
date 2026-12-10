@@ -60,15 +60,15 @@ const id = `tour-${key.replace(/[^a-z0-9]+/gi, '-')}`;
         {pdf && <a href={pdf} class="btn-secondary">Download the PDF guide</a>}
       </div>
     )}
-    <dialog class="shot-tour-dialog m-auto max-h-[95vh] w-[min(96vw,1400px)] rounded-xl bg-white p-0 shadow-2xl backdrop:bg-ink-900/80">
+    <dialog aria-label="Screenshot, full size" class="shot-tour-dialog m-auto max-h-[95vh] w-[min(96vw,1400px)] rounded-xl bg-white p-0 shadow-2xl backdrop:bg-ink-900/80">
       <figure class="relative">
         <img alt="" class="block h-auto max-h-[85vh] w-full object-contain" data-dialog-img />
         <figcaption class="flex items-center justify-between gap-4 px-4 py-3 text-sm text-ink-700">
-          <span data-dialog-cap></span>
+          <span><span data-dialog-pos class="mr-2 font-semibold text-ink-900"></span><span data-dialog-cap></span></span>
           <span class="flex flex-none gap-2">
-            <button type="button" class="rounded-lg border border-ink-200 px-3 py-1" data-dialog-prev aria-label="Previous screen">&larr;</button>
-            <button type="button" class="rounded-lg border border-ink-200 px-3 py-1" data-dialog-next aria-label="Next screen">&rarr;</button>
-            <button type="button" class="rounded-lg border border-ink-200 px-3 py-1" data-dialog-close aria-label="Close">&times;</button>
+            <button type="button" class="min-h-[44px] min-w-[44px] rounded-lg border border-ink-200 px-3 py-1 hover:bg-ink-50" data-dialog-prev aria-label="Previous screen">&larr;</button>
+            <button type="button" class="min-h-[44px] min-w-[44px] rounded-lg border border-ink-200 px-3 py-1 hover:bg-ink-50" data-dialog-next aria-label="Next screen">&rarr;</button>
+            <button type="button" class="min-h-[44px] min-w-[44px] rounded-lg border border-ink-200 px-3 py-1 hover:bg-ink-50" data-dialog-close aria-label="Close">&times;</button>
           </span>
         </figcaption>
       </figure>
@@ -81,6 +81,7 @@ const id = `tour-${key.replace(/[^a-z0-9]+/gi, '-')}`;
     const dlg = tour.querySelector<HTMLDialogElement>('dialog');
     const img = tour.querySelector<HTMLImageElement>('[data-dialog-img]');
     const cap = tour.querySelector<HTMLElement>('[data-dialog-cap]');
+    const pos = tour.querySelector<HTMLElement>('[data-dialog-pos]');
     const links = [...tour.querySelectorAll<HTMLAnchorElement>('a[data-full]')];
     if (!dlg || !img || !cap || typeof dlg.showModal !== 'function') continue;
     let at = 0;
@@ -91,6 +92,10 @@ const id = `tour-${key.replace(/[^a-z0-9]+/gi, '-')}`;
       img.src = a.dataset.full || '';
       img.alt = thumb?.alt || '';
       cap.textContent = a.dataset.caption || '';
+      if (pos) pos.textContent = `${at + 1} of ${links.length}`;
+      // Preload the next screen so the arrow key does not wait on the network.
+      const nx = links[(at + 1) % links.length];
+      if (nx?.dataset.full) { const pre = new Image(); pre.src = nx.dataset.full; }
     };
     links.forEach((a, i) => a.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;

@@ -1,6 +1,7 @@
 ---
 import Base from '~/layouts/Base.astro';
-import { SITE, PRODUCTS } from '~/data/site';
+import Crumbs from '~/components/Crumbs.astro';
+import { SITE, PRODUCTS, whatsappHref } from '~/data/site';
 import { MODULE_CATALOG } from '~/data/modules-catalog';
 import { MODULE_MEDIA } from '~/data/module-media';
 import { SUITE_LINKS } from '~/data/suites';
@@ -147,6 +148,15 @@ const groups = [...bySuite.entries()]
 
 const pageUrl = `${SITE.url}/products/`;
 
+/* Filter controls. Versions and suites are read off the cards, so a new series
+   or suite appears in the dropdowns without editing this page. */
+const versionsAll = [...new Set(cards.flatMap(c => c.series ? c.series.split(' and ') : []))].sort();
+const pricedCount = cards.filter(c => c.priceText).length;
+/* Cards shown per suite on a phone before "Show all": 247 cards in one column
+   made this page about 70,000px tall. The rest stay in the HTML for search
+   engines and for the filter; only their display is deferred. */
+const MOBILE_VISIBLE = 3;
+
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -178,6 +188,7 @@ const schema = [
 >
   <section class="bg-ink-900 text-white">
     <div class="container-site py-16 sm:py-24">
+      <Crumbs trail={[{ name: 'Store modules' }]} tone="dark" />
       <div class="max-w-3xl">
         <div class="eyebrow text-brand-300">Our Odoo modules</div>
         <h1 class="h1 mt-4">{total} production-ready Odoo modules.</h1>
@@ -197,27 +208,78 @@ const schema = [
   {groups.length > 0 && (
     <section class="border-b border-ink-100 bg-ink-50">
       <div class="container-site py-6">
-        <div class="flex flex-wrap gap-2">
-          {groups.map(g => (
-            <a href={`#${g.id}`} class="chip hover:bg-ink-200">{g.name} <span class="ml-1 text-ink-500">{g.items.length}</span></a>
-          ))}
+        <form id="cat-filter" role="search" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto]" onsubmit="return false">
+          <div>
+            <label for="cat-q" class="sr-only">Search modules</label>
+            <input id="cat-q" name="q" type="search" autocomplete="off" placeholder="Search modules: payroll, garage, ZATCA, POS..."
+              class="w-full rounded-lg border border-ink-200 bg-white px-4 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100" />
+          </div>
+          <div>
+            <label for="cat-suite" class="sr-only">Suite</label>
+            <select id="cat-suite" name="suite" class="w-full rounded-lg border border-ink-200 bg-white px-3 py-2.5 text-sm">
+              <option value="">All suites ({total})</option>
+              {groups.map(g => <option value={g.id}>{g.name} ({g.items.length})</option>)}
+            </select>
+          </div>
+          <div>
+            <label for="cat-ver" class="sr-only">Odoo version</label>
+            <select id="cat-ver" name="v" class="w-full rounded-lg border border-ink-200 bg-white px-3 py-2.5 text-sm">
+              <option value="">Any Odoo version</option>
+              {versionsAll.map(v => <option value={v}>Odoo {v}</option>)}
+            </select>
+          </div>
+          <div>
+            <label for="cat-price" class="sr-only">Price</label>
+            <select id="cat-price" name="price" class="w-full rounded-lg border border-ink-200 bg-white px-3 py-2.5 text-sm">
+              <option value="">Any price</option>
+              <option value="priced">With a listed price ({pricedCount})</option>
+              <option value="store">On the Odoo App Store ({onStoreCount})</option>
+            </select>
+          </div>
+        </form>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <p id="cat-count" class="text-ink-600" aria-live="polite">Showing all {total} modules.</p>
+          <button type="button" id="cat-reset" class="hidden font-semibold text-brand-700 hover:text-brand-800">Clear filters</button>
         </div>
+        <details class="mt-3">
+          <summary class="cursor-pointer text-sm font-semibold text-brand-700">Jump to a suite</summary>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {groups.map(g => (
+              <a href={`#${g.id}`} class="chip hover:bg-ink-200">{g.name} <span class="ml-1 text-ink-500">{g.items.length}</span></a>
+            ))}
+          </div>
+        </details>
+        <p class="mt-3 text-xs text-ink-500">
+          Prices are one-time Odoo App Store prices in US dollars for one Odoo version. When a module needs another paid
+          module, the store adds that price at checkout. Modules marked "price on request" are sold with an implementation.
+        </p>
       </div>
     </section>
   )}
 
   <section class="section">
     <div class="container-site">
+      <div id="cat-empty" class="hidden rounded-2xl border border-dashed border-ink-300 p-10 text-center">
+        <p class="text-lg font-semibold text-ink-900">No module matches that yet.</p>
+        <p class="mt-2 text-ink-600">Most of these started as a client request. Tell us what you need and we will say whether we have it, or quote it.</p>
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          <a id="cat-empty-ask" href="/contact/?source=products&service=Product%20inquiry%20(specific%20module)" class="btn-primary">Ask about a module</a>
+          <button type="button" id="cat-empty-reset" class="btn-secondary">Clear filters</button>
+        </div>
+      </div>
       {groups.map(g => (
-        <div id={g.id} class="mb-16 scroll-mt-24">
+        <div id={g.id} class="cat-group collapse-mobile mb-16 scroll-mt-24" data-suite={g.id}>
           <h2 class="h3 mb-6 flex flex-wrap items-center gap-3">
             {g.name}
             <span class="text-sm font-normal text-ink-500">({g.items.length})</span>
             {g.page && <a href={g.page} class="text-sm font-semibold text-brand-600 hover:text-brand-700">Suite overview →</a>}
           </h2>
           <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {g.items.map(c => (
-              <a href={`/products/${c.slug}/`} class="card group flex flex-col">
+            {g.items.map((c, i) => (
+              <a href={`/products/${c.slug}/`}
+                 class={`card group flex flex-col cat-card${i >= MOBILE_VISIBLE ? ' collapsible-extra' : ''}`}
+                 data-search={`${c.name} ${c.summary} ${c.category} ${g.name} ${c.slug}`.toLowerCase()}
+                 data-ver={c.series} data-priced={c.priceText ? '1' : ''} data-store={c.onStore ? '1' : ''}>
                 <div class="flex items-start justify-between gap-3">
                   <h3 class="text-lg font-semibold leading-snug">{c.name}</h3>
                   {c.onStore && <span class="badge flex-none">Odoo Apps</span>}
@@ -226,8 +288,10 @@ const schema = [
                 <div class="mt-4 flex items-end justify-between gap-3">
                   <div>
                     {c.priceText
-                      ? <span class="text-sm font-semibold text-ink-900">{c.priceText}</span>
-                      : <span class="text-sm text-ink-500">Pricing on request</span>}
+                      ? <span class="text-sm font-semibold text-ink-900">{c.priceText}<span class="font-normal text-ink-500"> one-time</span></span>
+                      : c.onStore
+                        ? <span class="text-sm text-ink-500">Price on Odoo Apps</span>
+                        : <span class="text-sm text-ink-500">Price on request</span>}
                     <span class="mt-1 block text-xs text-ink-500">{c.series ? `Odoo ${c.series}` : c.category}</span>
                   </div>
                   <span class="text-sm font-medium text-brand-600 group-hover:text-brand-700">Details →</span>
@@ -235,10 +299,110 @@ const schema = [
               </a>
             ))}
           </div>
+          {g.items.length > MOBILE_VISIBLE && (
+            <button type="button" class="cat-more btn-secondary mt-5 w-full md:hidden" aria-expanded="false">
+              Show all {g.items.length} {g.name} modules
+            </button>
+          )}
         </div>
       ))}
     </div>
   </section>
+
+  <script is:inline>
+    /*
+     * Catalogue filter. Everything is in the HTML already; this only hides
+     * what does not match, so it works on 247 cards without a framework and
+     * the page still reads in full with JavaScript off. ?q=, ?suite=, ?v= and
+     * ?price= are read on load (the phone menu search lands here with ?q=)
+     * and written back, so a filtered view can be shared.
+     */
+    (function () {
+      var form = document.getElementById('cat-filter');
+      if (!form) return;
+      var q = document.getElementById('cat-q'), suite = document.getElementById('cat-suite'),
+          ver = document.getElementById('cat-ver'), price = document.getElementById('cat-price'),
+          count = document.getElementById('cat-count'), reset = document.getElementById('cat-reset'),
+          empty = document.getElementById('cat-empty'), emptyReset = document.getElementById('cat-empty-reset'),
+          ask = document.getElementById('cat-empty-ask');
+      var groups = [].slice.call(document.querySelectorAll('.cat-group'));
+      var cards = [].slice.call(document.querySelectorAll('.cat-card'));
+      var total = cards.length;
+      var params = new URLSearchParams(location.search);
+      q.value = params.get('q') || '';
+      suite.value = params.get('suite') || '';
+      ver.value = params.get('v') || '';
+      price.value = params.get('price') || '';
+
+      function apply(push) {
+        var terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        var s = suite.value, v = ver.value, pr = price.value;
+        var active = terms.length || s || v || pr;
+        var shown = 0;
+        groups.forEach(function (g) {
+          var inSuite = !s || g.getAttribute('data-suite') === s;
+          var n = 0;
+          [].forEach.call(g.querySelectorAll('.cat-card'), function (c) {
+            var hay = c.getAttribute('data-search');
+            var hit = inSuite
+              && terms.every(function (t) { return hay.indexOf(t) > -1; })
+              && (!v || (c.getAttribute('data-ver') || '').split(' and ').indexOf(v) > -1)
+              && (!pr || (pr === 'priced' ? c.getAttribute('data-priced') : c.getAttribute('data-store')));
+            c.classList.toggle('filter-hidden', !hit);
+            if (hit) n++;
+          });
+          g.classList.toggle('filter-hidden', n === 0);
+          // A filtered list is short already: show every match, phone or not.
+          g.classList.toggle('collapse-mobile', !active && !g.hasAttribute('data-expanded'));
+          var more = g.querySelector('.cat-more');
+          if (more) more.classList.toggle('filter-hidden', !!active || g.hasAttribute('data-expanded'));
+          shown += n;
+        });
+        count.textContent = active ? (shown + ' of ' + total + ' modules match.') : ('Showing all ' + total + ' modules.');
+        reset.classList.toggle('hidden', !active);
+        empty.classList.toggle('hidden', shown > 0);
+        if (ask && terms.length) ask.href = '/contact/?source=products&service=' + encodeURIComponent('Product inquiry (specific module)') + '&product=' + encodeURIComponent(q.value.trim().slice(0, 80));
+        if (push !== false) {
+          var u = new URLSearchParams();
+          if (q.value.trim()) u.set('q', q.value.trim());
+          if (s) u.set('suite', s);
+          if (v) u.set('v', v);
+          if (pr) u.set('price', pr);
+          var qs = u.toString();
+          history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+        }
+      }
+      var timer;
+      q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(apply, 120); });
+      [suite, ver, price].forEach(function (el) { el.addEventListener('change', function () { apply(); }); });
+      function clear() { q.value = ''; suite.value = ''; ver.value = ''; price.value = ''; apply(); q.focus(); }
+      reset.addEventListener('click', clear);
+      emptyReset.addEventListener('click', clear);
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.cat-more');
+        if (!b) return;
+        var g = b.closest('.cat-group');
+        g.setAttribute('data-expanded', '');
+        g.classList.remove('collapse-mobile');
+        b.setAttribute('aria-expanded', 'true');
+        b.classList.add('filter-hidden');
+        var next = g.querySelectorAll('.cat-card')[3];
+        if (next) next.focus();
+      });
+      // A jump link to a suite opens that suite in full.
+      function openHash() {
+        var g = location.hash && document.getElementById(location.hash.slice(1));
+        if (g && g.classList.contains('cat-group')) {
+          g.setAttribute('data-expanded', '');
+          g.classList.remove('collapse-mobile');
+          var b = g.querySelector('.cat-more'); if (b) b.classList.add('filter-hidden');
+        }
+      }
+      window.addEventListener('hashchange', openHash);
+      openHash();
+      apply(false);
+    })();
+  </script>
 
   <section class="section bg-ink-50 border-t border-ink-100">
     <div class="container-site text-center">
@@ -249,7 +413,7 @@ const schema = [
       </p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <a href="/contact/?source=products" class="btn-primary">Talk to us</a>
-        <a href={SITE.whatsapp} target="_blank" rel="noopener" class="btn-secondary">WhatsApp</a>
+        <a href={whatsappHref(Astro.url.pathname)} target="_blank" rel="noopener" class="btn-secondary">WhatsApp</a>
       </div>
     </div>
   </section>

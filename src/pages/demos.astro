@@ -1,5 +1,6 @@
 ---
 import Base from '~/layouts/Base.astro';
+import Crumbs from '~/components/Crumbs.astro';
 import { breadcrumb } from '~/utils/schema';
 import { DEMO_GROUPS, DEMO_USER, DEMO_PASS, demoUrl, type DemoItem } from '~/data/demos';
 
@@ -17,6 +18,10 @@ const GROUPS = DEMO_GROUPS;
 type Item = DemoItem;
 
 const total = GROUPS.reduce((n, g) => n + g.items.length, 0);
+/* Industry chips, most demos first, read off the cards themselves. */
+const tagCounts = new Map<string, number>();
+GROUPS.forEach(g => g.items.forEach(it => tagCounts.set(it.tag, (tagCounts.get(it.tag) || 0) + 1)));
+const TAGS = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const credText = (c: Item['cred']) => (c === 'std' ? `${USER} / ${PASS}` : c === 'open' ? '' : c);
 ---
 <Base
@@ -26,6 +31,7 @@ const credText = (c: Item['cred']) => (c === 'std' ? `${USER} / ${PASS}` : c ===
 >
   <section class="bg-ink-900 text-white">
     <div class="container-site py-14 sm:py-20">
+      <Crumbs trail={[{ name: 'Live demos' }]} tone="dark" />
       <div class="max-w-3xl">
         <div class="eyebrow text-brand-300">Live Demos</div>
         <h1 class="h1 mt-4">Live Odoo demos: pick one and explore it now</h1>
@@ -37,33 +43,50 @@ const credText = (c: Item['cred']) => (c === 'std' ? `${USER} / ${PASS}` : c ===
           <div class="text-sm font-semibold text-white">One login for every Odoo demo</div>
           <div class="flex flex-wrap items-center gap-2">
             <code class="rounded-md bg-white/20 px-2.5 py-1 text-sm text-white">{USER}</code>
-            <button type="button" data-copy={USER} class="rounded-md border border-white/50 px-2.5 py-1 text-xs text-white hover:bg-white/20">Copy</button>
+            <button type="button" data-copy={USER} aria-label={`Copy the username ${USER}`} class="rounded-md border border-white/50 px-2.5 py-1 text-xs text-white hover:bg-white/20">Copy</button>
             <code class="rounded-md bg-white/20 px-2.5 py-1 text-sm text-white">{PASS}</code>
-            <button type="button" data-copy={PASS} class="rounded-md border border-white/50 px-2.5 py-1 text-xs text-white hover:bg-white/20">Copy</button>
+            <button type="button" data-copy={PASS} aria-label="Copy the password" class="rounded-md border border-white/50 px-2.5 py-1 text-xs text-white hover:bg-white/20">Copy</button>
           </div>
         </div>
       </div>
 
+      {/* How to get in. Visitors were landing on an Odoo sign-in screen with
+          no idea which box the login went in or what they could do once inside. */}
+      <ol class="mt-6 grid gap-3 text-sm text-ink-200 sm:grid-cols-3">
+        <li class="rounded-xl border border-white/10 bg-white/[0.04] p-4"><span class="font-semibold text-white">1. Open a demo.</span> It opens in a new tab on the Odoo sign-in page.</li>
+        <li class="rounded-xl border border-white/10 bg-white/[0.04] p-4"><span class="font-semibold text-white">2. Sign in.</span> Type <code class="text-white">{USER}</code> in Email and <code class="text-white">{PASS}</code> in Password, unless the card shows its own login.</li>
+        <li class="rounded-xl border border-white/10 bg-white/[0.04] p-4"><span class="font-semibold text-white">3. Click around.</span> Each one is a sample company filled with sample data. The login is not an administrator, so settings stay locked; ask us for a guided tour.</li>
+      </ol>
+
       <div class="mt-6 max-w-md">
-        <input id="demo-filter" type="search" placeholder="Filter demos by name or industry…" aria-label="Filter demos"
+        <label for="demo-filter" class="sr-only">Filter demos by name or industry</label>
+        <input id="demo-filter" type="search" placeholder="Filter demos by name or industry…" autocomplete="off"
           class="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-white placeholder:text-ink-300 focus:outline-none focus:ring-2 focus:ring-brand-300" />
       </div>
+      <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by industry">
+        <button type="button" class="demo-tag rounded-full border border-white/30 bg-white px-3 py-1.5 text-xs font-semibold text-ink-900" data-tag="" aria-pressed="true">All ({total})</button>
+        {TAGS.map(([t, n]) => (
+          <button type="button" class="demo-tag rounded-full border border-white/30 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10" data-tag={t.toLowerCase()} aria-pressed="false">{t} ({n})</button>
+        ))}
+      </div>
+      <p id="demo-count" class="mt-3 text-sm text-ink-300" aria-live="polite"></p>
     </div>
   </section>
 
   <section class="section">
     <div class="container-site">
       {GROUPS.map(group => (
-        <div class="demo-group mb-12 last:mb-0">
+        <div class="demo-group collapse-mobile mb-12 last:mb-0">
           <div class="mb-6">
             <h2 class="h2">{group.title}</h2>
             <p class="mt-1 text-ink-600">{group.blurb}</p>
           </div>
           <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {group.items.map(it => (
+            {group.items.map((it, n) => (
               <article
-                class="demo-card flex flex-col rounded-2xl border border-ink-200 bg-white p-5"
+                class={`demo-card flex flex-col rounded-2xl border border-ink-200 bg-white p-5${n >= 4 ? ' collapsible-extra' : ''}`}
                 data-search={`${it.name} ${it.tag} ${it.host} ${it.line}`.toLowerCase()}
+                data-tag={it.tag.toLowerCase()}
               >
                 <span class="self-start rounded-full bg-ink-100 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-brand-700">{it.tag}</span>
                 <h3 class="mt-3 text-lg font-bold text-ink-900">{it.name}</h3>
@@ -79,8 +102,8 @@ const credText = (c: Item['cred']) => (c === 'std' ? `${USER} / ${PASS}` : c ===
                 )}
 
                 <div class="mt-4 flex gap-2">
-                  <a href={demoUrl(it)} target="_blank" rel="noopener" class="btn-primary flex-1 justify-center px-3 text-sm">Open demo &#8599;</a>
-                  <button type="button" class="btn-secondary px-3 text-sm"
+                  <a href={demoUrl(it)} target="_blank" rel="noopener" aria-label={`Open the ${it.name} demo (new tab)`} class="btn-primary flex-1 justify-center px-3 text-sm">Open demo &#8599;</a>
+                  <button type="button" class="btn-secondary px-3 text-sm" aria-label={`Copy a share line for the ${it.name} demo`}
                     data-name={it.name} data-url={demoUrl(it)} data-login={credText(it.cred)}>Copy share</button>
                 </div>
 
@@ -92,6 +115,9 @@ const credText = (c: Item['cred']) => (c === 'std' ? `${USER} / ${PASS}` : c ===
               </article>
             ))}
           </div>
+          {group.items.length > 4 && (
+            <button type="button" data-show-all aria-expanded="false" class="btn-secondary mt-5 w-full md:hidden">Show all {group.items.length} in {group.title}</button>
+          )}
         </div>
       ))}
 
@@ -104,7 +130,7 @@ const credText = (c: Item['cred']) => (c === 'std' ? `${USER} / ${PASS}` : c ===
     </div>
   </section>
 
-  <div id="demo-toast" class="pointer-events-none fixed left-1/2 bottom-6 z-50 -translate-x-1/2 rounded-lg bg-ink-900 px-4 py-2 text-sm text-white opacity-0 transition-opacity">Copied</div>
+  <div id="demo-toast" role="status" aria-live="polite" class="pointer-events-none fixed left-1/2 bottom-24 lg:bottom-6 z-50 -translate-x-1/2 rounded-lg bg-ink-900 px-4 py-2 text-sm text-white opacity-0 transition-opacity">Copied</div>
 
   <script is:inline>
     (function () {
@@ -143,19 +169,52 @@ const credText = (c: Item['cred']) => (c === 'std' ? `${USER} / ${PASS}` : c ===
       var cards = [].slice.call(document.querySelectorAll('.demo-card'));
       var groups = [].slice.call(document.querySelectorAll('.demo-group'));
       var empty = document.getElementById('demo-empty');
-      if (q) q.addEventListener('input', function () {
-        var v = q.value.trim().toLowerCase(), any = false;
+      var count = document.getElementById('demo-count');
+      var tags = [].slice.call(document.querySelectorAll('.demo-tag'));
+      var tag = '';
+      var ON = 'demo-tag rounded-full border border-white/30 bg-white px-3 py-1.5 text-xs font-semibold text-ink-900';
+      var OFF = 'demo-tag rounded-full border border-white/30 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10';
+      function run(write) {
+        var terms = (q ? q.value : '').trim().toLowerCase().split(/\s+/).filter(Boolean), n = 0;
         cards.forEach(function (card) {
-          var hit = !v || card.getAttribute('data-search').indexOf(v) > -1;
-          card.style.display = hit ? '' : 'none';
-          if (hit) any = true;
+          var hay = card.getAttribute('data-search');
+          var hit = (!tag || card.getAttribute('data-tag') === tag)
+            && terms.every(function (t) { return hay.indexOf(t) > -1; });
+          card.classList.toggle('filter-hidden', !hit);
+          if (hit) n++;
         });
+        var active = !!(tag || terms.length);
         groups.forEach(function (g) {
-          var vis = g.querySelectorAll('.demo-card:not([style*="display: none"])').length;
-          g.style.display = vis ? '' : 'none';
+          g.classList.toggle('filter-hidden', !g.querySelector('.demo-card:not(.filter-hidden)'));
+          g.classList.toggle('collapse-mobile', !active && !g.hasAttribute('data-expanded'));
+          var more = g.querySelector('[data-show-all]');
+          if (more) more.classList.toggle('filter-hidden', active || g.hasAttribute('data-expanded'));
         });
-        if (empty) empty.classList.toggle('hidden', any);
+        tags.forEach(function (b) {
+          var on = b.getAttribute('data-tag') === tag;
+          b.className = on ? ON : OFF;
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        if (empty) empty.classList.toggle('hidden', n > 0);
+        if (count) count.textContent = (tag || terms.length) ? (n + ' of ' + cards.length + ' demos shown.') : '';
+        if (write !== false) {
+          var u = new URLSearchParams();
+          if (q && q.value.trim()) u.set('q', q.value.trim());
+          if (tag) u.set('industry', tag);
+          var s = u.toString();
+          history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
+        }
+      }
+      tags.forEach(function (b) {
+        b.addEventListener('click', function () { tag = b.getAttribute('data-tag'); run(); });
       });
+      if (q) q.addEventListener('input', function () { run(); });
+      // ?q= and ?industry= open the page already filtered, so a link can say
+      // "our clinic demos" and land on exactly those.
+      var p = new URLSearchParams(location.search);
+      if (q && p.get('q')) q.value = p.get('q');
+      if (p.get('industry')) tag = p.get('industry').toLowerCase();
+      if (q && (q.value || tag)) run(false);
     })();
   </script>
 </Base>

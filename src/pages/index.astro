@@ -2,10 +2,10 @@
 import Icon from '../components/Icon.astro';
 import Flag from '../components/Flag.astro';
 import Base from '~/layouts/Base.astro';
-import { SITE, SERVICES, PRODUCTS, INDUSTRIES, STATS, HIGHLIGHTS, MODULES, SOLUTIONS, COUNTRIES, FAQS, LIVE_DEMOS, APP_STORE, INTEGRATIONS } from '~/data/site';
+import { SITE, SERVICES, PRODUCTS, INDUSTRIES, STATS, HIGHLIGHTS, MODULES, SOLUTIONS, COUNTRIES, FAQS, LIVE_DEMOS, APP_STORE, INTEGRATIONS, whatsappHref } from '~/data/site';
 import { SUITES } from '~/data/suites';
 import { MODULE_CATALOG } from '~/data/modules-catalog';
-import { DEMO_COUNT } from '~/data/demos';
+import { DEMO_COUNT, DEMO_USER, DEMO_PASS, demoLoginFor } from '~/data/demos';
 
 /* Trust figures, each counted from the data that renders the page it links to,
    so the hero can never claim more than the site shows. */
@@ -57,7 +57,7 @@ const faqSchema = {
           <a href="/contact/" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Get a free consultation</a>
           <a href="/products/" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Browse our Odoo modules</a>
         </div>
-        <p class="mt-4 text-sm text-ink-200">Prefer chat? <a href={SITE.whatsapp} class="font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">WhatsApp the developers</a></p>
+        <p class="mt-4 text-sm text-ink-200">Prefer chat? <a href={whatsappHref(Astro.url.pathname)} target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">WhatsApp the developers</a></p>
 
       </div>
 
@@ -173,8 +173,8 @@ const faqSchema = {
         <a href="/modules/" class="btn-secondary self-start">Browse all modules →</a>
       </div>
       <div data-reveal-group class="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        {featuredModules.map(m => (
-          <a href={`/modules/${m.slug}/`} class="card group !p-5">
+        {featuredModules.map((m, n) => (
+          <a href={`/modules/${m.slug}/`} class={`card group !p-5${n >= 6 ? ' max-sm:!hidden' : ''}`}>
             <div class="flex items-center gap-2">
               <span class="icon-tile !h-10 !w-10" aria-hidden="true"><Icon e={m.icon} class="h-5 w-5" /></span>
               <span class="chip text-[10px]">{m.category}</span>
@@ -184,6 +184,7 @@ const faqSchema = {
           </a>
         ))}
       </div>
+      <a href="/modules/" class="btn-secondary mt-6 w-full sm:hidden">See all {MODULES.length} Odoo apps →</a>
     </div>
   </section>
 
@@ -199,8 +200,8 @@ const faqSchema = {
         <a href="/solutions/" class="btn-secondary self-start !bg-white !text-brand-700 hover:!bg-brand-50">All {SOLUTIONS.length} solutions →</a>
       </div>
       <div data-reveal-group class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {featuredSolutions.map(s => (
-          <a href={`/solutions/${s.slug}/`} class="card-dark group">
+        {featuredSolutions.map((s, n) => (
+          <a href={`/solutions/${s.slug}/`} class={`card-dark group${n >= 6 ? ' max-sm:!hidden' : ''}`}>
             <div class="flex items-center gap-3">
               <span class="icon-tile-dark" aria-hidden="true"><Icon e={s.icon} class="h-5 w-5" /></span>
               <h3 class="text-lg font-semibold text-white">{s.title}</h3>
@@ -222,11 +223,11 @@ const faqSchema = {
           <h2 class="h2 mt-3">Ready-made Odoo software for your industry</h2>
           <p class="lede mt-4">Garage, hotel, school, hospital, construction, van sales, jewellery and more. Our own modules on the Odoo Apps Store, most with a live demo and a free step-by-step guide.</p>
         </div>
-        <a href="/suites/" class="btn-secondary self-start">All industry suites →</a>
+        <a href="/suites/" class="btn-secondary self-start">All {SUITES.length} industry suites →</a>
       </div>
       <div data-reveal-group class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {featuredSuites.map(s => (
-          <a href={`/suites/${s.slug}/`} class="card group">
+        {featuredSuites.map((s, n) => (
+          <a href={`/suites/${s.slug}/`} class={`card group${n >= 6 ? ' max-sm:!hidden' : ''}`}>
             <div class="text-xs font-semibold uppercase tracking-wider text-brand-600">{s.group}</div>
             <h3 class="mt-2 text-lg font-semibold">{s.h1}</h3>
             <p class="mt-2 text-sm text-ink-600">{s.tagline || s.lede}</p>
@@ -234,6 +235,7 @@ const faqSchema = {
           </a>
         ))}
       </div>
+      <a href="/suites/" class="btn-secondary mt-6 w-full sm:hidden">See all {SUITES.length} industry suites →</a>
     </div>
   </section>
 
@@ -244,6 +246,9 @@ const faqSchema = {
         <div class="eyebrow">Recent work</div>
         <h2 class="h2 mt-3">Live Odoo demos you can open today</h2>
         <p class="lede mt-4">Our work is public: live Odoo systems you can open, built on modules you can read on the Odoo App Store.</p>
+        <p class="mt-4 inline-flex flex-wrap items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm text-ink-700 ring-1 ring-ink-200">
+          One login for every Odoo demo: <code class="rounded bg-ink-100 px-1.5 py-0.5 text-ink-900">{DEMO_USER}</code> / <code class="rounded bg-ink-100 px-1.5 py-0.5 text-ink-900">{DEMO_PASS}</code>
+        </p>
       </div>
       <div data-reveal-group class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {LIVE_DEMOS.slice(0, 6).map(d => (
@@ -253,6 +258,7 @@ const faqSchema = {
             </div>
             <h3 class="mt-3 font-semibold">{d.title}</h3>
             <p class="mt-2 text-sm text-ink-600">{d.what}</p>
+            {(() => { const l = demoLoginFor(d.url); return l === null ? null : <span class="mt-3 block text-xs text-ink-500">{l ? <>Login <code class="rounded bg-ink-100 px-1 text-ink-800">{l}</code></> : 'Open, no login needed'}</span>; })()}
             <span class="mt-4 inline-block text-sm font-semibold text-brand-600 group-hover:text-brand-700">{new URL(d.url).hostname} ↗</span>
           </a>
         ))}
@@ -267,11 +273,11 @@ const faqSchema = {
       <div class="max-w-2xl">
         <div class="eyebrow">Integrations</div>
         <h2 class="h2 mt-3">Odoo integrations with the tools you already use</h2>
-        <p class="lede mt-4">Payment gateways, shipping carriers, eCommerce, CRM, BI, biometrics - 20+ pre-built Odoo integrations.</p>
+        <p class="lede mt-4">Payment gateways, shipping carriers, eCommerce, CRM, BI, biometrics: {INTEGRATIONS.length} Odoo integrations, one page each.</p>
       </div>
       <div data-reveal-group class="mt-10 grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
-        {featuredIntegrations.map(i => (
-          <a href="/integrations/" class="card !p-4 flex items-center gap-3">
+        {featuredIntegrations.map((i, n) => (
+          <a href={`/integrations/${i.slug}/`} class={`card !p-4 flex items-center gap-3${n >= 6 ? ' max-sm:!hidden' : ''}`}>
             <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700 font-bold">{i.title.substring(0,2).toUpperCase()}</span>
             <span>
               <span class="block font-semibold text-sm">{i.title}</span>
@@ -280,7 +286,7 @@ const faqSchema = {
           </a>
         ))}
       </div>
-      <div class="mt-8 text-center"><a href="/integrations/" class="btn-secondary">See all 20 integrations →</a></div>
+      <div class="mt-8 text-center"><a href="/integrations/" class="btn-secondary">See all {INTEGRATIONS.length} integrations →</a></div>
     </div>
   </section>
 
@@ -328,7 +334,7 @@ const faqSchema = {
             <details class="group rounded-xl border border-ink-200 bg-white open:bg-brand-50/30 open:border-brand-200">
               <summary class="flex cursor-pointer items-center justify-between p-5 font-semibold">
                 <span>{f.q}</span>
-                <span class="text-brand-600 transition group-open:rotate-45">+</span>
+                <span class="text-brand-600 transition group-open:rotate-45" aria-hidden="true">+</span>
               </summary>
               <p class="px-5 pb-5 text-ink-700">{f.a}</p>
             </details>
@@ -348,8 +354,8 @@ const faqSchema = {
           <h2 class="h2 text-white">Let's scope your Odoo project.</h2>
           <p class="lede mt-4 text-brand-100">Free 30-minute consultation. We'll review your current stack, identify gaps, and propose a path forward - no commitment.</p>
           <div class="mt-8 flex flex-wrap gap-3">
-            <a href="/contact/" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Start a project</a>
-            <a href={SITE.whatsapp} target="_blank" rel="noopener" class="btn-secondary !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">WhatsApp us</a>
+            <a href="/contact/?source=home" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Start a project</a>
+            <a href={whatsappHref(Astro.url.pathname)} target="_blank" rel="noopener" class="btn-secondary !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">WhatsApp us</a>
           </div>
         </div>
       </div>

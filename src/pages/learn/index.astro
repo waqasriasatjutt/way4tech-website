@@ -4,8 +4,19 @@ import { breadcrumb } from '~/utils/schema';
 import { SITE } from '~/data/site';
 import { getCollection } from 'astro:content';
 import { COURSE_BASE, COURSE_DESCRIPTION, COURSE_TITLE } from '~/data/owl-course';
+import { COUNTRIES } from '~/data/site';
+import { MODULE_CATALOG } from '~/data/modules-catalog';
 
-const lessons = (await getCollection('course')).filter(l => !l.data.draft);
+const lessons = (await getCollection('course'))
+  .filter(l => !l.data.draft)
+  .sort((a, b) => a.data.part - b.data.part || a.data.order - b.data.order);
+const firstLesson = lessons[0];
+/* Same test the author page uses: published and listed on apps.odoo.com. */
+const storeCount = Object.values(MODULE_CATALOG ?? {}).filter(
+  (m: any) => m && m.published === true && typeof m.storeUrl === 'string' && m.storeUrl.startsWith('https://apps.odoo.com/'),
+).length;
+const NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five'];
+const countryWord = NUM[COUNTRIES.length] || String(COUNTRIES.length);
 const url = new URL('/learn/', SITE.url).toString();
 
 /* The course's own parts, read from the lessons rather than listed here, so
@@ -44,13 +55,13 @@ const ELSEWHERE = [
   },
   {
     t: 'Country guides',
-    d: 'Eighteen markets, each with the e-invoicing scheme, the tax and payroll rules, the local gateways and couriers, and what Odoo covers out of the box in that market.',
+    d: `${countryWord} markets, each with the e-invoicing scheme, the tax and payroll rules, the local gateways and couriers, and what Odoo covers out of the box in that market.`,
     href: '/countries/',
     label: 'Browse the countries',
   },
   {
     t: 'Published modules',
-    d: 'Over 200 modules on the Odoo apps store. The source is readable, so a listing is itself a worked example of how the thing is built.',
+    d: `${storeCount} modules on the Odoo apps store. The source is readable, so a listing is itself a worked example of how the thing is built.`,
     href: '/products/',
     label: 'Browse the modules',
   },
@@ -149,7 +160,8 @@ const schema = {
         ))}
       </ol>
       <p class="mt-6">
-        <a href={`${COURSE_BASE}/`} class="font-semibold text-brand-700 underline hover:no-underline">Start the first lesson &rarr;</a>
+        <a href={firstLesson ? `${COURSE_BASE}/${firstLesson.slug}/` : `${COURSE_BASE}/`} class="font-semibold text-brand-700 underline hover:no-underline">Start the first lesson{firstLesson ? `: ${firstLesson.data.title}` : ''} &rarr;</a>
+        <a href={`${COURSE_BASE}/`} class="ml-4 text-sm text-ink-600 underline hover:no-underline">See all {lessons.length} lessons</a>
       </p>
     </section>
 

@@ -2,7 +2,7 @@
 import Base from '~/layouts/Base.astro';
 import { SITE } from '~/data/site';
 import { getCollection } from 'astro:content';
-import { COURSE_BASE, COURSE_TITLE, PART_BY_NUMBER } from '~/data/owl-course';
+import { COURSE_BASE, COURSE_PARTS, COURSE_TITLE, PART_BY_NUMBER } from '~/data/owl-course';
 
 /*
  * One lesson per URL.
@@ -24,12 +24,24 @@ export async function getStaticPaths() {
       next: i < ordered.length - 1 ? ordered[i + 1] : null,
       index: i + 1,
       total: ordered.length,
+      /* The whole syllabus, light: slug, title and part only. */
+      toc: ordered.map(l => ({ slug: l.slug, title: l.data.title, part: l.data.part })),
     },
   }));
 }
 
-const { lesson, prev, next, index, total } = Astro.props;
-const { Content } = await lesson.render();
+const { lesson, prev, next, index, total, toc } = Astro.props;
+const { Content, headings } = await lesson.render();
+/* "On this page": the lesson's own h2s. Lessons run 1,500+ words with no
+   way to see their shape before scrolling. */
+const sections = headings.filter(h => h.depth === 2);
+const pct = Math.round((index / total) * 100);
+let n = 0;
+const tocByPart = COURSE_PARTS.map(p => ({
+  part: p,
+  lessons: toc.filter(l => l.part === p.number).map(l => ({ ...l, n: 0 })),
+})).filter(g => g.lessons.length);
+for (const g of tocByPart) for (const l of g.lessons) l.n = ++n;
 const d = lesson.data;
 const part = PART_BY_NUMBER[d.part];
 
@@ -78,15 +90,20 @@ const schema = [
 >
   <article class="mx-auto max-w-3xl px-4 py-10 sm:py-14">
 
-    <nav class="mb-6 text-sm text-ink-500">
+    <nav class="mb-6 text-sm text-ink-500" aria-label="Breadcrumb">
       <a href="/learn/" class="hover:underline">Learn</a>
       <span class="mx-1.5">/</span>
       <a href={`${COURSE_BASE}/`} class="hover:underline">Odoo OWL</a>
+      <span class="mx-1.5">/</span>
+      <span>Part {d.part}</span>
     </nav>
 
     <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">
       Part {d.part}. {part?.title} &middot; lesson {index} of {total}
     </p>
+    <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-label="Position in the course" aria-valuemin="1" aria-valuemax={total} aria-valuenow={index}>
+      <div class="h-full rounded-full bg-amber-600" style={`width:${pct}%`}></div>
+    </div>
 
     <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{d.title}</h1>
 
@@ -98,7 +115,44 @@ const schema = [
       Written against Odoo {d.versions.join(' and ')}. Last checked {d.updated.toISOString().slice(0, 10)}.
     </p>
 
-    <div class="prose prose-ink mt-8 max-w-none prose-headings:tracking-tight prose-a:text-brand-600 hover:prose-a:text-brand-700 prose-pre:text-[13px] prose-headings:scroll-mt-24">
+    <details class="owl-contents mt-6 rounded-md border border-ink-200 text-[15px]">
+      <summary class="cursor-pointer select-none px-4 py-3 font-semibold">
+        Course contents <span class="font-normal text-ink-500">(<span data-owl-done>0</span> of {total} read)</span>
+      </summary>
+      <div class="max-h-[60vh] overflow-y-auto border-t border-ink-200 px-4 py-3">
+        {tocByPart.map(g => (
+          <div class="mb-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-ink-500">Part {g.part.number}. {g.part.title}</p>
+            <ol class="mt-1">
+              {g.lessons.map(l => (
+                <li>
+                  <a
+                    href={`${COURSE_BASE}/${l.slug}/`}
+                    data-owl-slug={l.slug}
+                    class={`flex gap-2 rounded px-1 py-1 hover:bg-ink-50 ${l.slug === lesson.slug ? 'font-semibold text-amber-800' : 'text-ink-700'}`}
+                    aria-current={l.slug === lesson.slug ? 'page' : undefined}
+                  >
+                    <span class="w-6 shrink-0 text-right tabular-nums text-ink-400" data-owl-mark>{l.n}</span>
+                    <span>{l.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </details>
+
+    {sections.length > 1 && (
+      <nav class="mt-4 rounded-md bg-ink-50 px-4 py-3 text-[15px]" aria-label="On this page">
+        <p class="font-semibold">On this page</p>
+        <ol class="mt-1.5 list-decimal space-y-1 pl-5 text-ink-700">
+          {sections.map(h => <li><a href={`#${h.slug}`} class="hover:underline">{h.text}</a></li>)}
+        </ol>
+      </nav>
+    )}
+
+    <div class="owl-body prose prose-ink mt-8 max-w-none prose-headings:tracking-tight prose-a:text-brand-600 hover:prose-a:text-brand-700 prose-pre:text-[13px] prose-headings:scroll-mt-24">
       <Content />
     </div>
 
@@ -119,7 +173,87 @@ const schema = [
 
     <p class="mt-8 text-sm text-ink-500">
       <a href={`${COURSE_BASE}/`} class="hover:underline">Back to the full course</a>
+      <span class="ml-3 hidden sm:inline">Tip: the left and right arrow keys move between lessons.</span>
     </p>
 
   </article>
+
+  <script is:inline define:vars={{ slug: lesson.slug, prevHref: prev ? `${COURSE_BASE}/${prev.slug}/` : '', nextHref: next ? `${COURSE_BASE}/${next.slug}/` : '' }}>
+    (function () {
+      /* Reading progress, kept on this device only: a lesson counts as read
+         once the reader reaches its end. No account, nothing sent anywhere. */
+      var KEY = 'owl-course-read';
+      var read = {};
+      try { read = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+      function paint() {
+        var done = 0;
+        document.querySelectorAll('[data-owl-slug]').forEach(function (a) {
+          if (read[a.getAttribute('data-owl-slug')]) {
+            done++;
+            var m = a.querySelector('[data-owl-mark]');
+            if (m) { m.textContent = '\u2713'; m.className += ' text-emerald-600'; }
+          }
+        });
+        document.querySelectorAll('[data-owl-done]').forEach(function (el) { el.textContent = done; });
+      }
+      function mark() {
+        if (read[slug]) return;
+        read[slug] = Date.now();
+        try { localStorage.setItem(KEY, JSON.stringify(read)); localStorage.setItem('owl-course-last', slug); } catch (e) {}
+        paint();
+      }
+      try { localStorage.setItem('owl-course-last', slug); } catch (e) {}
+      paint();
+      var end = document.querySelector('article nav:last-of-type');
+      if (end && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (es, o) {
+          if (es[0].isIntersecting) { mark(); o.disconnect(); }
+        }).observe(end);
+      }
+
+      /* Copy button on every code block. Lessons are meant to be typed out
+         or pasted into a module, and selecting 40 lines by hand on a phone
+         picks up the line numbers and half the next paragraph. */
+      document.querySelectorAll('.owl-body pre').forEach(function (pre) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = 'Copy';
+        b.setAttribute('aria-label', 'Copy this code');
+        b.className = 'owl-copy';
+        b.addEventListener('click', function () {
+          var code = pre.querySelector('code') || pre;
+          var text = code.innerText;
+          var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+          else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) {} t.remove(); }
+        });
+        var wrap = document.createElement('div');
+        wrap.className = 'owl-pre';
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+        wrap.appendChild(b);
+      });
+
+      /* Arrow keys between lessons, unless the reader is typing or has
+         selected text. */
+      document.addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        var t = e.target; if (t && (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName))) return;
+        if (e.key === 'ArrowLeft' && prevHref) location.href = prevHref;
+        if (e.key === 'ArrowRight' && nextHref) location.href = nextHref;
+      });
+    })();
+  </script>
+  <style is:global>
+    .owl-pre { position: relative; }
+    .owl-copy {
+      position: absolute; top: .5rem; right: .5rem;
+      font: 600 12px/1 system-ui, sans-serif; padding: .4rem .6rem; border-radius: .375rem;
+      background: #374151; color: #fff; border: 1px solid rgba(255,255,255,.25);
+    }
+    .owl-copy:hover, .owl-copy:focus-visible { background: #4b5563; }
+    /* Room for the button so it never sits on top of the first code line. */
+    .owl-pre > pre { padding-top: 2.6rem !important; }
+    .owl-body :is(p, li) { line-height: 1.75; }
+  </style>
 </Base>

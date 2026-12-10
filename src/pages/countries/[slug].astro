@@ -4,6 +4,8 @@ import Flag from '../../components/Flag.astro';
 import Base from '~/layouts/Base.astro';
 import Crumbs from '~/components/Crumbs.astro';
 import RelatedGuides from '~/components/guides/RelatedGuides.astro';
+import { getLiveGuides } from '~/lib/guides';
+import { GUIDE_SUITE } from '~/data/suites';
 import { fetchOdooBlogPosts } from '~/lib/odoo';
 import { SITE, COUNTRIES, SERVICES, SOLUTIONS, CASE_STUDIES, PRICING, whatsappHref } from '~/data/site';
 import { COUNTRY_DETAIL, SUPPORT_LABEL, COUNTRY_DETAIL_REVIEWED } from '~/data/country-detail';
@@ -35,6 +37,47 @@ const pageUrl = `${SITE.url}/countries/${country.slug}/`;
 const countryIndex = countryIndexOf(country.slug);
 
 const plainName = plainNameOf(country.title);
+
+/* Guides written for this market. Each guide names its market in its own
+   `region` frontmatter ("Pakistan", "UAE and GCC", "Türkiye"...), so the list
+   comes from the guides rather than from a hand-kept map. Before this a
+   Pakistan page linked none of the JazzCash, Easypaisa, courier or payroll
+   guides, and Saudi Arabia linked a water delivery guide but not the
+   SMSA / Naqel / Aramex connector it lists as "paid connector" above.
+   Guides that already name this page in linkFrom are left to the
+   RelatedGuides block at the bottom, so nothing is listed twice. */
+const REGION_TOKENS: Record<string, RegExp> = {
+  'saudi-arabia': /saudi|\bgcc\b|gulf/i,
+  uae: /\buae\b|\bgcc\b|gulf/i,
+  qatar: /\bgcc\b|gulf|qatar/i,
+  kuwait: /\bgcc\b|gulf|kuwait/i,
+  oman: /\bgcc\b|gulf|oman/i,
+  bahrain: /\bgcc\b|gulf|bahrain/i,
+  pakistan: /pakistan/i,
+  india: /india/i,
+  bangladesh: /bangladesh/i,
+  egypt: /egypt/i,
+  jordan: /jordan/i,
+  turkey: /t[üu]rkiye|turkey/i,
+  'united-kingdom': /\buk\b|united kingdom/i,
+  germany: /germany/i,
+  france: /france/i,
+  poland: /poland/i,
+  belgium: /belgium/i,
+  'united-states': /\bus\b|united states|\busa\b/i,
+  canada: /canada/i,
+  australia: /australia/i,
+  malaysia: /malaysia|southeast asia/i,
+};
+const pagePath = `/countries/${country.slug}/`;
+const marketRe = REGION_TOKENS[country.slug];
+const marketGuides = marketRe
+  ? (await getLiveGuides())
+      .filter(g => g.data.region && marketRe.test(g.data.region) && !g.data.linkFrom.includes(pagePath))
+      .sort((a, b) => (a.data.series === a.slug ? -1 : 0) - (b.data.series === b.slug ? -1 : 0) || a.data.title.localeCompare(b.data.title))
+      .slice(0, 9)
+      .map(g => ({ slug: g.slug, title: g.data.title, summary: g.data.summary, category: g.data.category, suite: GUIDE_SUITE[g.slug] || (g.data.series ? GUIDE_SUITE[g.data.series] : undefined) }))
+  : [];
 /* Shown beside the city chips, so a region whose name is already a city chip
    (New York the state vs New York the city) is dropped: in one wrapped chip
    row an exact repeat reads as a rendering bug. Schema keeps both, where the
@@ -283,7 +326,7 @@ faqs.push({
 
 faqs.push({
   q: `Which Odoo versions do you work on?`,
-  a: `Current releases, including Odoo 17, Odoo 18 and Odoo 19, on Community and on Enterprise. If you are on an older version the first question is whether to upgrade before or after the ${plainName} work, and that depends on how much of what you need already ships in the newer release.`,
+  a: `Current releases, including Odoo 17, Odoo 18, Odoo 19 and Odoo 20, on Community and on Enterprise. If you are on an older version the first question is whether to upgrade before or after the ${plainName} work, and that depends on how much of what you need already ships in the newer release.`,
 });
 faqs.push({
   q: `Can we see an Odoo demo before committing?`,
@@ -307,7 +350,7 @@ const custWord = isBritish ? 'customisation' : 'customization';
 const licWord = isBritish ? 'licence' : 'license';
 
 const whatWeAre = `We work as an Odoo development and implementation company for businesses in ${plainName}. That covers the whole engagement: consulting on whether Odoo fits, configuring it, writing the custom modules that fit requires, connecting it to the systems you already run, and supporting it afterwards. Our Odoo developers and consultants deliver remotely, and travel for discovery, training and go-live week.`;
-const whatWeAreTwo = `If you are moving off spreadsheets or replacing older ERP software, an ERP migration is the shape of the project and the ${plainName} items on this page decide how hard it is. As ERP consultants we will say when Odoo is the right ERP solution for you and when it is not. We work on Odoo 17, 18 and 19, on Odoo Community and Odoo Enterprise, and on Odoo cloud hosting or your own servers. Odoo ${custWord}, an Odoo upgrade from an older release, and Odoo AMC and support contracts are all in scope. We will say plainly when the edition you run is the wrong one, and what the Enterprise ${licWord} would change.`;
+const whatWeAreTwo = `If you are moving off spreadsheets or replacing older ERP software, an ERP migration is the shape of the project and the ${plainName} items on this page decide how hard it is. As ERP consultants we will say when Odoo is the right ERP solution for you and when it is not. We work on Odoo 17, 18, 19 and 20, on Odoo Community and Odoo Enterprise, and on Odoo cloud hosting or your own servers. Odoo ${custWord}, an Odoo upgrade from an older release, and Odoo AMC and support contracts are all in scope. We will say plainly when the edition you run is the wrong one, and what the Enterprise ${licWord} would change.`;
 
 /* ── hreflang ──────────────────────────────────────────────────────
    These pages are English. The only honest alternate is a
@@ -480,7 +523,7 @@ const countryWaHref = whatsappHref(`/countries/${country.slug}/`, `Odoo in ${cou
         </div>
         <div>
           <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Odoo versions</dt>
-          <dd class="mt-1 text-xl font-bold text-ink-900">v12 to v19</dd>
+          <dd class="mt-1 text-xl font-bold text-ink-900">v12 to v20</dd>
         </div>
       </dl>
     </div>
@@ -701,6 +744,23 @@ const countryWaHref = whatsappHref(`/countries/${country.slug}/`, `Odoo in ${cou
                 Everything under "Needs work" is quoted as scope, not discovered mid-project. Bring your own module
                 list to a scoping call and we will mark it up the same way against {plainName}.
               </p>
+            </section>
+          )}
+
+          {marketGuides.length > 0 && (
+            <section id="market-guides" class="mt-14 scroll-mt-24">
+              <h2 class="h3">Our Odoo guides for {plainName}</h2>
+              <p class="mt-3 text-ink-600">Step-by-step guides for modules we publish, written for this market. Each one links its suite and its live demo where there is one.</p>
+              <div class="mt-6 grid gap-4 sm:grid-cols-2">
+                {marketGuides.map(g => (
+                  <div class="card flex flex-col">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-brand-600">{g.category}</span>
+                    <a href={`/odoo-guides/${g.slug}/`} class="mt-2 font-semibold text-ink-900 hover:text-brand-700">{g.title}</a>
+                    <span class="mt-2 flex-1 text-sm text-ink-600">{g.summary}</span>
+                    {g.suite && <a href={g.suite.href} class="mt-3 text-sm font-semibold text-brand-600 hover:text-brand-700">{/suite$/i.test(g.suite.name) ? g.suite.name : `${g.suite.name} suite`} &rarr;</a>}
+                  </div>
+                ))}
+              </div>
             </section>
           )}
 

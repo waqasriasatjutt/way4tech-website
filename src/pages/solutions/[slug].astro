@@ -16,7 +16,11 @@ export function getStaticPaths() {
 
 const { sol } = Astro.props;
 const suiteLink = SOLUTION_SUITE[sol.slug];
-const related = SOLUTIONS.filter(s => s.slug !== sol.slug).slice(0, 6);
+/* "Other industries" used to be the first six solutions on every one of the
+   37 pages, so the same six got every link and the rest got none. Now the six
+   that sit after this one in the list, wrapping round. */
+const at = SOLUTIONS.findIndex(s => s.slug === sol.slug);
+const related = Array.from({ length: Math.min(6, SOLUTIONS.length - 1) }, (_, k) => SOLUTIONS[(at + 1 + k) % SOLUTIONS.length]);
 
 // 25 of the 37 solution slugs also exist under /industries/, where the page
 // carries roughly 1,300 words against this one's 180. Two self-canonical URLs
@@ -103,6 +107,17 @@ if (!twinExists && depth?.faqs?.length) {
       <div class="grid gap-14 lg:grid-cols-3">
         <div class="lg:col-span-2">
           <p class="text-lg text-ink-700">{sol.short}</p>
+          {twinExists && (
+            /* This page canonicalises to the industry page, but nothing on it
+               told a reader that the deeper page existed. */
+            <a href={`/industries/${sol.slug}/`} class="mt-6 flex items-start gap-4 rounded-2xl border border-brand-200 bg-brand-50 p-5 hover:border-brand-400">
+              <span class="icon-tile shrink-0"><Icon e={sol.icon} class="h-5 w-5" /></span>
+              <span>
+                <span class="block font-semibold text-ink-900">Planning the project? Read the full {sol.title} rollout plan</span>
+                <span class="mt-1 block text-sm text-ink-600">This page lists what Odoo does for the sector. The rollout page covers where projects hurt, the modules that carry the load, the phase order and what to have ready before kickoff.</span>
+              </span>
+            </a>
+          )}
           <SuiteLink link={suiteLink} />
 
           {depth?.intro?.map(p => <p class="mt-5 text-ink-700">{p}</p>)}

@@ -3,6 +3,10 @@ import Base from '~/layouts/Base.astro';
 import { SITE } from '~/data/site';
 import { MODULE_CATALOG, type StoreModule } from '~/data/modules-catalog';
 import { fetchOdooBlogPosts } from '~/lib/odoo';
+import { getCollection } from 'astro:content';
+import { getLiveGuides } from '~/lib/guides';
+import { COURSE_BASE, COURSE_TITLE } from '~/data/owl-course';
+import { DEMO_GROUPS } from '~/data/demos';
 
 /*
  * Author page for the byline that sits on every blog post.
@@ -106,6 +110,15 @@ for (const [key, mod] of Object.entries(catalog)) {
 }
 
 const publishedCount = published.length;
+
+/* The writing that is not on the blog: every Odoo guide page carries this
+   byline (see /odoo-guides/[slug].astro), and so does every OWL lesson. The
+   page used to count only blog posts, which is the smallest of the three. */
+const liveGuides = await getLiveGuides();
+const guideCount = liveGuides.length;
+const guidePdfCount = liveGuides.filter(g => g.data.pdf).length;
+const lessonCount = (await getCollection('course')).filter(l => !l.data.draft).length;
+const demoCount = new Set(DEMO_GROUPS.flatMap(g => g.items.map(i => i.host + '/' + (i.path || '')))).size;
 
 /* Areas, counted rather than asserted. Sorted by size then name, so two builds
    of the same data produce the same page. */
@@ -336,7 +349,7 @@ const breadcrumbSchema = {
             <span class="mt-1 font-bold text-brand-600">→</span>
             <div>
               <strong class="text-ink-900">Odoo implementation and support work.</strong>
-              <p class="mt-1 text-ink-600">Scoping, configuration, data migration, and the long tail of production support that follows a go-live.</p>
+              <p class="mt-1 text-ink-600">Scoping, configuration, data migration, and the long tail of production support that follows a go-live. Write-ups of his larger builds, with the hard part of each, are on his <a href="https://waqasriasat.com/work/" rel="me noopener" class="font-semibold text-brand-600 hover:text-brand-700">own site</a>.</p>
             </div>
           </li>
           <li class="flex gap-3">
@@ -351,6 +364,32 @@ const breadcrumbSchema = {
             </div>
           </li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="max-w-3xl">
+        <h2 class="h3">Guides, a course and running demos</h2>
+        <p class="mt-4 text-ink-600">The longer writing sits outside the blog. All of it is free to read.</p>
+      </div>
+      <div class="mt-8 grid gap-5 md:grid-cols-3">
+        <a href="/odoo-guides/user-guides/" class="card group">
+          <div class="text-3xl font-bold text-brand-700">{guideCount}</div>
+          <div class="mt-1 font-semibold group-hover:text-brand-700">Odoo user guides</div>
+          <p class="mt-2 text-sm text-ink-600">Written from the module code, {guidePdfCount} of them with a full PDF.</p>
+        </a>
+        <a href={`${COURSE_BASE}/`} class="card group">
+          <div class="text-3xl font-bold text-brand-700">{lessonCount}</div>
+          <div class="mt-1 font-semibold group-hover:text-brand-700">{COURSE_TITLE}</div>
+          <p class="mt-2 text-sm text-ink-600">OWL lessons with code that runs on a real Odoo.</p>
+        </a>
+        <a href="/demos/" class="card group">
+          <div class="text-3xl font-bold text-brand-700">{demoCount}</div>
+          <div class="mt-1 font-semibold group-hover:text-brand-700">Live demos</div>
+          <p class="mt-2 text-sm text-ink-600">The modules running with sample data, so the claims above can be clicked through.</p>
+        </a>
       </div>
     </div>
   </section>

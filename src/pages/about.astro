@@ -4,6 +4,26 @@ import Flag from '../components/Flag.astro';
 import Base from '~/layouts/Base.astro';
 import { breadcrumb } from '~/utils/schema';
 import { SITE, STATS, HIGHLIGHTS, COUNTRIES, APP_STORE, LIVE_DEMOS } from '~/data/site';
+import { getCollection } from 'astro:content';
+import { getLiveGuides } from '~/lib/guides';
+import { SUITES } from '~/data/suites';
+import { COURSE_BASE } from '~/data/owl-course';
+import { DEMO_GROUPS } from '~/data/demos';
+
+/* The /demos/ directory, counted the way that page lists them. LIVE_DEMOS is
+   the shorter case-studies list, so linking its count to /demos/ undersold it. */
+const demoCount = new Set(DEMO_GROUPS.flatMap(g => g.items.map(i => i.host + '/' + (i.path || '')))).size;
+
+/* The free material, counted at build time so the numbers cannot drift. */
+const guides = await getLiveGuides();
+const pdfGuides = guides.filter(g => g.data.pdf).length;
+const lessons = (await getCollection('course')).filter(l => !l.data.draft).length;
+const proof = [
+  { v: String(guides.length), k: 'user guides', d: `${pdfGuides} with a full PDF`, href: '/odoo-guides/' },
+  { v: String(demoCount), k: 'live demos', d: 'sample data loaded, logins on the page', href: '/demos/' },
+  { v: String(SUITES.length), k: 'industry suites', d: 'modules sold and documented together', href: '/suites/' },
+  { v: String(lessons), k: 'OWL course lessons', d: 'free, no sign up', href: `${COURSE_BASE}/` },
+];
 ---
 <Base
   structuredData={breadcrumb([{ name: 'About', path: '/about/' }])} title="About Way4Tech: Independent Odoo Developers" description="Way4Tech is an independent Odoo implementation and custom module company based in Pakistan, with 200+ modules published on the Odoo App Store.">
@@ -33,6 +53,21 @@ import { SITE, STATS, HIGHLIGHTS, COUNTRIES, APP_STORE, LIVE_DEMOS } from '~/dat
     </div>
   </section>
 
+  <section class="section pt-0">
+    <div class="container-site">
+      <h2 class="h3">What you can check before you talk to us</h2>
+      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {proof.map(p => (
+          <a href={p.href} class="card group">
+            <div class="text-3xl font-bold text-ink-900">{p.v}</div>
+            <div class="mt-1 font-semibold text-ink-900 group-hover:text-brand-700">{p.k}</div>
+            <div class="mt-1 text-sm text-ink-600">{p.d}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <section class="section bg-ink-50 border-y border-ink-100">
     <div class="container-site">
       <div class="grid gap-14 lg:grid-cols-3">
@@ -40,7 +75,7 @@ import { SITE, STATS, HIGHLIGHTS, COUNTRIES, APP_STORE, LIVE_DEMOS } from '~/dat
           <h2 class="h3">Our story</h2>
           <p class="mt-4 text-ink-700">Way4Tech is run by Odoo developers. The same people who scope a project write its modules and support it in production, so nothing is lost between a sales team and a delivery team.</p>
           <p class="mt-4 text-ink-700">Most of our work is for businesses in Pakistan, the UAE and Saudi Arabia: implementations on Odoo Community, Odoo Enterprise and Odoo.sh, custom modules, migrations between Odoo versions, and integrations with the local tax and payment systems.</p>
-          <p class="mt-4 text-ink-700">The easiest way to judge us is to look at the work. We have <a href={APP_STORE.url} rel="noopener">{APP_STORE.count} modules published on the Odoo App Store</a> under the author name Waqas Riasat, and <a href="/case-studies/">{LIVE_DEMOS.length} live demo systems</a> you can open today. The <a href="/author/waqas-riasat/">author page</a> lists every published module.</p>
+          <p class="mt-4 text-ink-700">The easiest way to judge us is to look at the work. We have <a href={APP_STORE.url} rel="noopener">{APP_STORE.count} modules published on the Odoo App Store</a> under the author name Waqas Riasat, and <a href="/demos/">{demoCount} live demos</a> you can open today. The <a href="/products/">module catalogue</a> has a page for every published module, and the <a href="/author/waqas-riasat/">author page</a> shows the developer behind them.</p>
           <p class="mt-4 text-ink-700">We are not an official Odoo partner. If you need an Odoo Enterprise subscription you buy it from Odoo S.A.; we do the implementation and development around it.</p>
 
           <h2 class="h3 mt-12">What we believe</h2>

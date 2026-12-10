@@ -86,6 +86,14 @@ let running = 0;
       ones we hit on live systems, not ones invented to make a point.
     </p>
 
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      {lessons[0] && (
+        <a href={`${COURSE_BASE}/${lessons[0].slug}/`} class="btn-primary" data-owl-start>Start lesson 1</a>
+      )}
+      <a href="#" class="btn-secondary hidden" data-owl-resume>Continue where you left off</a>
+      <span class="text-sm text-ink-500 hidden" data-owl-progress></span>
+    </div>
+
     <div class="mt-8 rounded-lg border border-ink-200 bg-ink-50 p-5">
       <h2 class="text-sm font-semibold uppercase tracking-wide text-ink-700">
         What you need before you start
@@ -112,8 +120,8 @@ let running = 0;
               running += 1;
               return (
                 <li>
-                  <a href={`${COURSE_BASE}/${l.slug}/`} class="group flex gap-4 py-3.5">
-                    <span class="w-7 shrink-0 text-right text-sm tabular-nums text-ink-500">{running}</span>
+                  <a href={`${COURSE_BASE}/${l.slug}/`} class="group flex gap-4 py-3.5" data-owl-slug={l.slug}>
+                    <span class="w-7 shrink-0 text-right text-sm tabular-nums text-ink-500" data-owl-mark>{running}</span>
                     <span class="min-w-0">
                       <span class="block font-medium group-hover:underline">{l.data.title}</span>
                       <span class="mt-0.5 block text-sm text-ink-500">{l.data.outcome}</span>
@@ -142,4 +150,29 @@ let running = 0;
     </div>
 
   </div>
+  <script is:inline define:vars={{ base: COURSE_BASE, total: lessons.length }}>
+    (function () {
+      /* Progress saved by the lesson pages on this device. Shows ticks on the
+         lessons already read and a link back to the last one opened. */
+      var read = {}, last = '';
+      try { read = JSON.parse(localStorage.getItem('owl-course-read') || '{}') || {}; last = localStorage.getItem('owl-course-last') || ''; } catch (e) {}
+      var done = 0;
+      document.querySelectorAll('[data-owl-slug]').forEach(function (a) {
+        if (read[a.getAttribute('data-owl-slug')]) {
+          done++;
+          var m = a.querySelector('[data-owl-mark]');
+          if (m) { m.textContent = '✓'; m.className += ' text-emerald-600'; m.setAttribute('aria-label', 'read'); }
+        }
+      });
+      if (last && document.querySelector('[data-owl-slug="' + last + '"]')) {
+        var r = document.querySelector('[data-owl-resume]');
+        r.href = base + '/' + last + '/'; r.classList.remove('hidden');
+      }
+      if (done) {
+        var p = document.querySelector('[data-owl-progress]');
+        p.textContent = done + ' of ' + total + ' lessons read on this device';
+        p.classList.remove('hidden');
+      }
+    })();
+  </script>
 </Base>

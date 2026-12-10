@@ -116,6 +116,11 @@ function sourcesFor(pathname) {
   const [a, b, c] = seg;
   const data = SECTION_DATA[a] || [];
   if (seg.length === 0) return ['src/pages/index.astro', 'src/data/site.ts'];
+  // The module-to-guide directory is its own page, built from every guide and
+  // the catalogue; read as a guide slug it took [slug].astro's date.
+  if (a === 'odoo-guides' && b === 'user-guides') {
+    return ['src/pages/odoo-guides/user-guides.astro', 'src/content/guides/', 'src/lib/moduleGuides.ts', 'src/data/modules-catalog.ts'];
+  }
   if (a === 'odoo-guides' && b) return [`src/content/guides/${b}.mdx`, 'src/pages/odoo-guides/[slug].astro'];
   if (a === 'odoo-guides') return ['src/pages/odoo-guides/index.astro', 'src/content/guides/'];
   if (a === 'learn' && b === 'odoo-owl' && c) return [`src/content/course/${c}.mdx`];
@@ -124,6 +129,11 @@ function sourcesFor(pathname) {
     return seg[3]
       ? [`src/data/cc-guide/chapters/${seg[3]}.html`, 'src/pages/software/construction-cloud/guide/[chapter].astro']
       : ['src/pages/software/construction-cloud/guide/index.astro', 'src/data/cc-guide/guide.json'];
+  }
+  // /software/construction-cloud/<feature>/: matched none of the rules below,
+  // so the eight feature pages carried the build time as their lastmod.
+  if (a === 'software' && b === 'construction-cloud' && c) {
+    return ['src/pages/software/construction-cloud/[feature].astro', ...data];
   }
   if (a === 'author') return [`src/pages/author/${b}.astro`, 'src/data/modules-catalog.ts'];
   if (a === 'case-studies') return ['src/pages/case-studies/index.astro', 'src/data/site.ts'];
@@ -136,6 +146,15 @@ function sourcesFor(pathname) {
   if (a === 'tr' && b === 'turkey') return ['src/pages/tr/turkey.astro', ...data];
   if (a === 'tr' && b) return ['src/pages/tr/[topic].astro', ...data];
   if (a && b && has(`src/pages/${a}/[slug].astro`)) return [`src/pages/${a}/[slug].astro`, ...data];
+  // Standalone pages whose content is a data file, not the template.
+  const STANDALONE_DATA = {
+    demos: ['src/data/demos.ts'],
+    careers: ['src/data/careers.ts'],
+    'windows-apps': SECTION_DATA['windows-apps'],
+  };
+  if (seg.length === 1 && STANDALONE_DATA[a]) {
+    return [`src/pages/${a}.astro`, `src/pages/${a}/index.astro`, ...STANDALONE_DATA[a]];
+  }
   // Section index or a standalone page.
   for (const p of [`src/pages/${seg.join('/')}.astro`, `src/pages/${seg.join('/')}/index.astro`]) {
     if (has(p)) return [p, ...data];
@@ -192,6 +211,8 @@ function isNoindexed(pathname) {
 // not know about it, so without this line the sitemap advertised a noindex URL.
 const SITEMAP_EXCLUDED = new Set([
   '/404', '/404/', '/404.html', '/rss.xml', '/careers/apply/',
+  // Thin older entry, canonical to /products/wt-transport-management/.
+  '/products/way4tech-logistics/',
 ]);
 
 // A /solutions/<slug>/ page that has an /industries/<slug>/ twin declares that

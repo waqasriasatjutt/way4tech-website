@@ -4,6 +4,7 @@ import { SITE, whatsappHref } from '~/data/site';
 import { demoLoginFor } from '~/data/demos';
 import { getLiveGuides, seriesOf } from '~/lib/guides';
 import { GUIDE_SUITE, PRODUCT_SUITE } from '~/data/suites';
+import { MODULE_CATALOG } from '~/data/modules-catalog';
 
 export async function getStaticPaths() {
   const all = await getLiveGuides();
@@ -30,16 +31,65 @@ const suiteLink = GUIDE_SUITE[guide.slug] || (d.series ? GUIDE_SUITE[d.series] :
   || d.modules.map(m => PRODUCT_SUITE[m.technical.replace(/_/g, '-')]).find(Boolean);
 const related = d.related.map(s => bySlug.get(s)).filter((g): g is NonNullable<typeof g> => Boolean(g));
 
+/* The module's own page on this site and, only where the catalogue confirms a
+   live listing for that series, its store URL. The sidebar used to send every
+   module to apps.odoo.com, including the ones that are built but not listed,
+   so those links opened the store's "page not found". */
+const PRODUCT_ALIAS: Record<string, string> = {
+  'wt-whatsapp-otp-odoo': 'wt-whatsapp-otp',
+  'wt-barcode-scanner-offline': 'odoo-barcode-scanner',
+};
+const moduleLinks = (m: { technical: string; version: string }) => {
+  const key = m.technical.replace(/_/g, '-');
+  const cat = MODULE_CATALOG[key];
+  const page = cat ? `/products/${PRODUCT_ALIAS[key] || key}/` : '';
+  const store = cat
+    ? (cat.published ? (cat.storeUrls?.[m.version] || cat.storeUrl || '') : '')
+    : listing(m.technical, m.version);
+  return { page, store };
+};
+
+/* The first screenshot in the guide is its image in search results. The
+   share card stays the section's JPEG: the screenshots are WebP, which not
+   every link preview (LinkedIn, older WhatsApp) will render. */
+const firstShot = (() => {
+  const tag = (guide.body || '').match(/<Shot\s[^>]*>/);
+  if (!tag) return null;
+  const src = tag[0].match(/src="([^"]+)"/)?.[1];
+  const w = Number(tag[0].match(/width=\{?"?(\d+)/)?.[1] || 0);
+  const h = Number(tag[0].match(/height=\{?"?(\d+)/)?.[1] || 0);
+  const alt = tag[0].match(/alt="([^"]+)"/)?.[1];
+  return src ? { src, w, h, alt } : null;
+})();
+const schemaImage = new URL(firstShot?.src || '/og/odoo-guides.jpg', SITE.url).toString();
+
 const fmt = (dt: Date) => dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const articleSchema = {
   '@context': 'https://schema.org',
-  '@type': 'Article',
+  /* A chapter of a product user guide is documentation of software, which is
+     what TechArticle is for. The stand-alone regulatory and how-to guides stay
+     Article. */
+  '@type': d.series ? 'TechArticle' : 'Article',
   '@id': `${url}#article`,
   headline: d.title,
   description: d.description,
   mainEntityOfPage: url,
+  image: schemaImage,
   inLanguage: 'en',
+  articleSection: d.category,
+  ...(hub && hub.slug !== guide.slug
+    ? { isPartOf: { '@id': `${new URL(`/odoo-guides/${hub.slug}/`, SITE.url).toString()}#article` } }
+    : {}),
+  ...(d.modules.length
+    ? { about: d.modules.map(m => {
+        const { page } = moduleLinks(m);
+        return { '@type': 'SoftwareApplication', name: m.name, applicationCategory: 'BusinessApplication', operatingSystem: `Odoo ${m.version.replace(/\.0$/, '')}`, ...(page ? { url: new URL(page, SITE.url).toString() } : {}) };
+      }) }
+    : {}),
+  ...((d.pdf || hub?.data.pdf)
+    ? { associatedMedia: { '@type': 'MediaObject', contentUrl: new URL((d.pdf || hub!.data.pdf)!.url, SITE.url).toString(), encodingFormat: 'application/pdf' } }
+    : {}),
   author: { '@type': 'Person', '@id': `${AUTHOR_URL}#person`, name: 'Waqas Riasat', url: AUTHOR_URL },
   publisher: { '@type': 'Organization', '@id': new URL('/#organization', SITE.url).toString(), name: SITE.name, logo: { '@type': 'ImageObject', url: `${SITE.url}/logo-w4t.png` } },
   datePublished: d.published.toISOString(),
@@ -219,12 +269,19 @@ const breadcrumbSchema = {
             <div class="rounded-2xl border border-ink-200 p-5">
               <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">Modules in this guide</p>
               <ul class="mt-3 space-y-3 text-sm">
-                {d.modules.map(m => (
-                  <li>
-                    <a href={listing(m.technical, m.version)} rel="noopener" target="_blank" class="font-semibold text-brand-700 hover:text-brand-800">{m.name}</a>
-                    <span class="block text-xs text-ink-500"><code>{m.technical}</code>{m.note ? ` · ${m.note}` : ''}</span>
-                  </li>
-                ))}
+                {d.modules.map(m => {
+                  const { page, store } = moduleLinks(m);
+                  return (
+                    <li>
+                      {page
+                        ? <a href={page} class="font-semibold text-brand-700 hover:text-brand-800">{m.name}</a>
+                        : <a href={store} rel="noopener" target="_blank" class="font-semibold text-brand-700 hover:text-brand-800">{m.name}</a>}
+                      <span class="block text-xs text-ink-500"><code>{m.technical}</code>{m.note ? ` · ${m.note}` : ''}</span>
+                      {page && store && <a href={store} rel="noopener" target="_blank" class="text-xs text-ink-500 underline hover:text-brand-700">On the Odoo Apps Store</a>}
+                      {page && !store && <span class="block text-xs text-ink-500">Not on the Odoo Apps Store yet: ask us.</span>}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}

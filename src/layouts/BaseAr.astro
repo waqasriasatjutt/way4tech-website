@@ -56,7 +56,21 @@ const pageTitle = /\bway4tech\b/i.test(title) || title.length + SITE.name.length
    sharing an English card tells a reader the translation is a veneer. */
 const imageURL = new URL('/og/ar.jpg', SITE.url).toString();
 const alternates = Array.isArray(hreflang) ? hreflang : [];
-const sdArray = Array.isArray(structuredData) ? structuredData : structuredData ? [structuredData] : [];
+/* The same Organization node the English pages carry, by @id, so the
+   translated pages join the one entity instead of standing apart from it. */
+const orgNode = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${SITE.url}/#organization`,
+  name: SITE.name,
+  url: SITE.url,
+  logo: `${SITE.url}/logo-w4t.png`,
+  email: SITE.email,
+  telephone: SITE.phone,
+};
+const sdArray = [orgNode, ...(Array.isArray(structuredData) ? structuredData : structuredData ? [structuredData] : [])];
+/* og and twitter get the same clamped text as the meta description. */
+const shareDescription = clampDescription(description);
 const year = new Date().getFullYear();
 
 /* Inter carries the Latin brand names and module codes and is self-hosted
@@ -107,7 +121,7 @@ const AR_MARKETS = [
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="ar_AR" />
     <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={shareDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={imageURL} />
     <meta property="og:image:type" content="image/jpeg" />
@@ -117,7 +131,7 @@ const AR_MARKETS = [
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={shareDescription} />
     <meta name="twitter:image" content={imageURL} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />

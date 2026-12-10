@@ -2,7 +2,7 @@
 import Icon from '../../components/Icon.astro';
 import Base from '~/layouts/Base.astro';
 import Crumbs from '~/components/Crumbs.astro';
-import { breadcrumb } from '~/utils/schema';
+import { breadcrumb, collectionPage } from '~/utils/schema';
 import { SOLUTIONS, INDUSTRIES } from '~/data/site';
 import { INDUSTRY_DETAIL } from '~/data/industries-detail';
 
@@ -13,7 +13,20 @@ const hasRollout = (slug: string) => INDUSTRIES.some((i: any) => i.slug === slug
 const solutionCount = SOLUTIONS.length;
 ---
 <Base
-  structuredData={breadcrumb([{ name: 'Solutions', path: '/solutions/' }])}
+  structuredData={[
+    breadcrumb([{ name: 'Solutions', path: '/solutions/' }]),
+    /* Items point at the canonical URL: a solution with an /industries/ twin
+       declares the twin canonical, so that is the URL listed. */
+    collectionPage({
+      name: 'Odoo industry solutions',
+      description: `Odoo for ${solutionCount} sectors, from hospitals and restaurants to construction and logistics.`,
+      path: '/solutions/',
+      items: SOLUTIONS.map(s => ({
+        name: s.title,
+        path: hasRollout(s.slug) ? `/industries/${s.slug}/` : `/solutions/${s.slug}/`,
+      })),
+    }),
+  ]}
   title={`Odoo Industry Solutions: ${solutionCount} Sectors`}
   description="Odoo solutions for hospitals, clinics, pharmacies, restaurants, retail, construction, real estate, schools, logistics, manufacturing, salons, and more."
 >

@@ -16,6 +16,11 @@ export interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Intrinsic size of `image`. Omitted, the 1200x630 of the section cards is assumed. */
+  imageWidth?: number;
+  imageHeight?: number;
+  /** Alt text for `image` when it shows something more specific than the page title. */
+  imageAlt?: string;
   canonical?: string;
   structuredData?: object | object[];
   noindex?: boolean;
@@ -37,6 +42,9 @@ const {
   title,
   description = SITE.description,
   image,
+  imageWidth,
+  imageHeight,
+  imageAlt: imageAltProp,
   canonical,
   structuredData,
   noindex = false,
@@ -100,12 +108,20 @@ const OG_SECTIONS = new Set([
   'services', 'software', 'solutions', 'suites', 'windows-apps',
 ]);
 const section = Astro.url.pathname.split('/').filter(Boolean)[0] || '';
-const effImage = image || (OG_SECTIONS.has(section) ? `/og/${section}.jpg` : '/og.png');
-const imageType = effImage.endsWith('.jpg') ? 'image/jpeg' : 'image/png';
+// The site card is a 55 KB JPEG. The old 367 KB og.png was over the ~300 KB
+// WhatsApp will fetch for a link preview, so the homepage shared with no image.
+const effImage = image || (OG_SECTIONS.has(section) ? `/og/${section}.jpg` : '/og.jpg');
+const imageType = /\.jpe?g$/i.test(effImage) ? 'image/jpeg' : /\.webp$/i.test(effImage) ? 'image/webp' : 'image/png';
+const ogW = image && imageWidth ? imageWidth : 1200;
+const ogH = image && imageHeight ? imageHeight : 630;
 const imageURL = new URL(effImage, SITE.url).toString();
-const imageAlt = effTitle ? `${effTitle} - ${SITE.name}` : `${SITE.name} - Odoo implementation and custom modules`;
+const imageAlt = imageAltProp ? imageAltProp : effTitle ? `${effTitle} - ${SITE.name}` : `${SITE.name} - Odoo implementation and custom modules`;
 const robots = effNoindex ? 'noindex, follow' : 'index, follow';
-const alternates = Array.isArray(hreflang) ? hreflang : [];
+/* hreflang only on indexable pages. A noindexed page asking to be shown to
+   readers in a given region is a contradiction search engines resolve by
+   ignoring the annotation, and 238 noindexed service-by-country and country
+   topic pages were each sending one. */
+const alternates = Array.isArray(hreflang) && !effNoindex ? hreflang : [];
 
 // twitter:site is only emitted if a handle actually exists in SITE.social.
 const social = SITE.social as Record<string, string | undefined>;
@@ -132,12 +148,21 @@ const orgSchema = {
   logo: new URL('/logo-w4t.png', SITE.url).toString(),
   image: {
     '@type': 'ImageObject',
-    url: new URL('/og.png', SITE.url).toString(),
+    url: new URL('/og.jpg', SITE.url).toString(),
     width: 1200,
     height: 630,
   },
   description: SITE.description,
   slogan: 'Odoo ERP implementation, customization, hosting, and support.',
+  // What the company works on, as named things, so the entity is tied to the
+  // subjects the site writes about rather than only to its own name.
+  knowsAbout: [
+    'Odoo', 'Enterprise resource planning', 'Odoo implementation', 'Odoo module development',
+    'Odoo migration', 'OWL (Odoo Web Library)', 'Payroll software', 'E-invoicing',
+    'ZATCA e-invoicing', 'Point of sale software', 'Construction management software',
+  ],
+  email: SITE.email,
+  telephone: SITE.phone,
   // Every market the site publishes pages for, not the 12 the old list carried.
   areaServed: COUNTRIES.map(c => plainNameOf(c.title)),
   contactPoint: [{
@@ -259,8 +284,8 @@ const sdArray = [orgSchema, ...(isHome ? [webSiteSchema] : []), ...(Array.isArra
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={imageURL} />
     <meta property="og:image:type" content={imageType} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content={String(ogW)} />
+    <meta property="og:image:height" content={String(ogH)} />
     <meta property="og:image:alt" content={imageAlt} />
 
     <meta name="twitter:card" content="summary_large_image" />

@@ -426,7 +426,7 @@ export const PROFESSIONAL_INDUSTRIES: Record<string, IndustryDetail> = {
     solutionSlug: 'freight-forwarding',
     solutionNote: 'For the feature view of job files, bills of lading, containers, customs entries and lane profitability, read the solution page.',
     alsoSee: ['logistics-transport', 'distribution-fmcg'],
-    products: ['way4tech-logistics', 'wt-accounting-dashboard'],
+    products: ['wt-freight-forwarding', 'wt-accounting-dashboard'],
     faqs: [
       {
         q: 'Can air, sea and road run on one system?',

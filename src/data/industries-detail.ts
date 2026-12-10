@@ -645,7 +645,7 @@ const CORE_INDUSTRIES: Record<string, IndustryDetail> = {
     solutionSlug: 'logistics-transport',
     solutionNote: 'For the feature view of trucking, dispatch, driver management and freight billing, read the solution page.',
     alsoSee: ['distribution-fmcg'],
-    products: ['way4tech-logistics', 'wt-hrms-attendance'],
+    products: ['wt-transport-management', 'wt-hrms-attendance'],
     faqs: [
       {
         q: 'Can we see profit per trip rather than only per month?',

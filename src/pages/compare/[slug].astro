@@ -17,6 +17,7 @@ import Base from '~/layouts/Base.astro';
 import Crumbs from '~/components/Crumbs.astro';
 import { SITE, SERVICES, COUNTRIES } from '~/data/site';
 import { COMPARISONS } from '~/data/comparisons';
+import { gitDates } from '~/utils/gitdate';
 import type { Comparison, CompareRow, MigrationStep, CompareFaq } from '~/data/comparisons';
 
 export function getStaticPaths() {
@@ -148,6 +149,29 @@ const schema: object[] = [
     ],
   },
 ];
+
+/* The comparison is an editorial piece with a byline-free house view, so it
+   is an Article from the organisation, dated from the data file it is built
+   from. */
+const cmpDates = gitDates('src/data/comparisons.ts');
+schema.push({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  '@id': `${pageUrl}#article`,
+  headline: h1,
+  description: metaDescription,
+  mainEntityOfPage: pageUrl,
+  image: `${SITE.url}/og/compare.jpg`,
+  inLanguage: 'en',
+  ...(cmpDates.created ? { datePublished: cmpDates.created } : {}),
+  ...(cmpDates.modified ? { dateModified: cmpDates.modified } : {}),
+  about: [
+    { '@type': 'SoftwareApplication', name: 'Odoo', applicationCategory: 'BusinessApplication' },
+    { '@type': 'SoftwareApplication', name: product, applicationCategory: 'BusinessApplication' },
+  ],
+  author: { '@id': `${SITE.url}/#organization` },
+  publisher: { '@id': `${SITE.url}/#organization` },
+});
 
 if (faqs.length > 0) {
   schema.push({

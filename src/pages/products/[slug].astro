@@ -229,6 +229,15 @@ const heroW = media?.banner ? media?.bannerW : media?.shots?.[0]?.w;
 const heroH = media?.banner ? media?.bannerH : media?.shots?.[0]?.h;
 
 const pageUrl = `${SITE.url}/products/${product.slug}/`;
+/* Older hand-written entries that a catalogue module has replaced. The URL
+   keeps building because it is indexed and linked, but it is a thin copy of
+   the real module's page, so it names that page canonical and the sitemap
+   leaves it out (SITEMAP_EXCLUDED in astro.config.mjs). */
+const SUPERSEDED_BY: Record<string, { slug: string; name: string }> = {
+  'way4tech-logistics': { slug: 'wt-transport-management', name: 'Transport Management' },
+};
+const superseded = SUPERSEDED_BY[product.slug];
+const supersededBy = superseded?.slug;
 const contactHref = `/contact/?product=${encodeURIComponent(product.slug)}&source=products/${product.slug}`;
 
 /** Null when there is nothing to show. Never prints 0 and never says free. */
@@ -314,16 +323,29 @@ const breadcrumbSchema = {
   ],
 };
 
-/* Product markup carries an Offer only where a real price exists. No
+/* A module is software, so the node is a SoftwareApplication: Odoo series as
+   the platform, the module's own release as softwareVersion, the technical
+   name as sku. It is also typed Product only when it carries an Offer.
+   Google reads every Product node as a merchant listing and flags one with
+   no offer, review or rating as an error, which is what the 52 modules that
+   are not on the store (or have no store price) were showing. No
    aggregateRating and no review: we collect neither. */
+const hasOffer = typeof product.price === 'number' && product.price > 0 && product.onStore && Boolean(product.storeUrl);
 const productSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
-  '@type': 'Product',
+  '@type': hasOffer ? ['Product', 'SoftwareApplication'] : 'SoftwareApplication',
+  '@id': `${pageUrl}#software`,
   name: product.name,
   description: product.summary || metaDescription,
-  category: product.category,
   url: pageUrl,
-  brand: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  applicationCategory: 'BusinessApplication',
+  applicationSubCategory: product.category,
+  ...(odooSeries ? { operatingSystem: `Odoo ${odooSeries}` } : {}),
+  ...(product.version ? { softwareVersion: product.version } : {}),
+  ...(product.technical ? { sku: product.technical } : {}),
+  ...(hasOffer ? { category: product.category, brand: { '@type': 'Brand', name: SITE.name } } : {}),
+  author: { '@id': `${SITE.url}/author/waqas-riasat/#person` },
+  publisher: { '@id': `${SITE.url}/#organization` },
 };
 // Google will not show the price/availability rich result for a Product node
 // without an image, so 128 priced modules were ineligible for the one result
@@ -332,19 +354,20 @@ const productSchema: Record<string, unknown> = {
 if (heroImg) {
   productSchema.image = [new URL(heroImg, SITE.url).toString()];
 }
+const shotUrls = (media?.shots || []).slice(0, 5).map((sh: { src: string }) => new URL(sh.src, SITE.url).toString());
+if (shotUrls.length) productSchema.screenshot = shotUrls;
 // An Offer is a promise that the thing can be bought at offers.url. For the
 // modules that are built but not yet listed, that URL was this page, which
 // carries a contact form and no checkout, so the markup asserted a purchase
-// path that does not exist. Offer is now emitted only for a live store
-// listing; the rest stay a plain Product node, which is accurate.
-if (typeof product.price === 'number' && product.price > 0 && product.onStore && product.storeUrl) {
+// path that does not exist. Offer is emitted only for a live store listing.
+if (hasOffer) {
   productSchema.offers = {
     '@type': 'Offer',
-    price: product.price.toFixed(2),
+    price: (product.price as number).toFixed(2),
     priceCurrency: product.currency,
     availability: 'https://schema.org/InStock',
     url: product.storeUrl,
-    seller: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    seller: { '@id': `${SITE.url}/#organization` },
   };
 }
 
@@ -408,12 +431,22 @@ const pageTitle = buildProductTitle(product.name);
   title={pageTitle}
   description={metaDescription}
   structuredData={schema}
+  canonical={supersededBy ? `${SITE.url}/products/${supersededBy}/` : undefined}
+  image={media?.banner && media?.bannerW && media.bannerW >= 600 ? media.banner : undefined}
+  imageWidth={media?.bannerW}
+  imageHeight={media?.bannerH}
+  imageAlt={`${product.name}, Odoo module by ${SITE.name}`}
 >
   <section class="bg-odoo-gradient text-white">
     <div class="container-site py-16 sm:py-24">
       <nav class="text-sm text-brand-200" aria-label="Breadcrumb">
         <a href="/" class="hover:text-white">Home</a> / <a href="/products/" class="hover:text-white">Products</a> / <span class="text-white">{product.name}</span>
       </nav>
+      {superseded && (
+        <p class="mt-4 rounded-lg bg-white/10 px-4 py-3 text-sm text-white">
+          This module is now <a href={`/products/${superseded.slug}/`} class="font-semibold underline">{superseded.name}</a>, with trips, drivers, fuel, maintenance and per trip profit for Odoo 19 and 20.
+        </p>
+      )}
       <div class="mt-6 max-w-3xl">
         <div class="flex flex-wrap items-center gap-2">
           <span class="chip !bg-white/10 !text-white">{product.category}</span>

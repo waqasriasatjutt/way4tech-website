@@ -3,6 +3,15 @@ import Base from '~/layouts/Base.astro';
 import Crumbs from '~/components/Crumbs.astro';
 import { breadcrumb } from '~/utils/schema';
 import { PRICING, FAQS } from '~/data/site';
+import { MODULE_CATALOG } from '~/data/modules-catalog';
+import { SUITES } from '~/data/suites';
+
+/* Store prices straight from the catalogue, so this block moves with every repricing. */
+const listed = Object.values(MODULE_CATALOG).filter(m => m.published && m.storeUrl);
+const paid = listed.filter(m => typeof m.price === 'number' && m.price > 0).map(m => m.price as number).sort((a, b) => a - b);
+const freeCount = listed.length - paid.length;
+const usd = (n: number) => `USD ${n.toLocaleString('en-US')}`;
+const median = paid.length ? paid[Math.floor(paid.length / 2)] : 0;
 ---
 <Base
   structuredData={breadcrumb([{ name: 'Pricing', path: '/pricing/' }])} title="Pricing - Transparent Odoo project pricing" description="Transparent Odoo implementation pricing. Starter from $4,900, Growth from $14,900, Enterprise custom. Fixed-price or T&M.">
@@ -42,6 +51,33 @@ import { PRICING, FAQS } from '~/data/site';
       </div>
 
       <p class="mt-10 text-center text-sm text-ink-600">All prices USD. Detailed quotes after 30-min discovery call. NDA available.</p>
+    </div>
+  </section>
+
+  <section class="section border-t border-ink-100">
+    <div class="container-site max-w-5xl">
+      <h2 class="h2 text-center">Ready-made modules: one-off store prices</h2>
+      <p class="lede mx-auto mt-4 max-w-3xl text-center text-ink-600">If one of our modules already does what you need, you do not need a project at all. Every module is sold on the Odoo Apps Store for a one-off price, with no subscription, and you install it yourself.</p>
+      <div class="mt-10 grid gap-5 sm:grid-cols-3">
+        <div class="card text-center">
+          <div class="text-3xl font-bold text-brand-700">{listed.length}</div>
+          <p class="mt-2 text-sm text-ink-600">modules on the Odoo Apps Store, {freeCount} of them free</p>
+        </div>
+        <div class="card text-center">
+          <div class="text-3xl font-bold text-brand-700">{paid.length ? `${usd(paid[0])} to ${usd(paid[paid.length - 1])}` : ''}</div>
+          <p class="mt-2 text-sm text-ink-600">price range of the paid modules, median {usd(median)}</p>
+        </div>
+        <div class="card text-center">
+          <div class="text-3xl font-bold text-brand-700">{SUITES.length}</div>
+          <p class="mt-2 text-sm text-ink-600">suites that group them by industry or job, with demos and guides</p>
+        </div>
+      </div>
+      <p class="mt-8 text-center text-ink-700">Each module page shows its price, the Odoo versions it runs on and a link straight to the store. If you would rather we install it, set it up and load your data, <a class="font-semibold text-brand-600 hover:text-brand-700" href="/contact/?source=pricing">ask us for a quote</a>.</p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a href="/suites/" class="btn-primary">Browse the suites</a>
+        <a href="/products/" class="btn-secondary">All modules with prices</a>
+        <a href="/demos/" class="btn-secondary">Try a live demo</a>
+      </div>
     </div>
   </section>
 

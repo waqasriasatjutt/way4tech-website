@@ -1308,7 +1308,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.7",
+  "latestVersion": "20.0.1.0.8",
   "price": 30.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/themes/19.0/way4tech_enterprise_theme/",
@@ -1447,9 +1447,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": null,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro/"
+  },
+  "published": true
  },
  "wt-accounting-pro-approvals": {
   "technical": "wt_accounting_pro_approvals",
@@ -1482,9 +1484,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.1",
   "price": 69.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_approvals/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_approvals/"
+  },
+  "published": true
  },
  "wt-accounting-pro-assets": {
   "technical": "wt_accounting_pro_assets",
@@ -1517,9 +1521,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 99.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_assets/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_assets/"
+  },
+  "published": true
  },
  "wt-accounting-pro-assets-approvals": {
   "technical": "wt_accounting_pro_assets_approvals",
@@ -1546,9 +1552,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": null,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_assets_approvals/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_assets_approvals/"
+  },
+  "published": true
  },
  "wt-accounting-pro-audit": {
   "technical": "wt_accounting_pro_audit",
@@ -1579,9 +1587,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 99.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_audit/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_audit/"
+  },
+  "published": true
  },
  "wt-accounting-pro-bank": {
   "technical": "wt_accounting_pro_bank",
@@ -1614,9 +1624,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 79.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_bank/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_bank/"
+  },
+  "published": true
  },
  "wt-accounting-pro-batch-approval": {
   "technical": "wt_accounting_pro_batch_approval",
@@ -1643,9 +1655,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": null,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_batch_approval/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_batch_approval/"
+  },
+  "published": true
  },
  "wt-accounting-pro-batch-payment": {
   "technical": "wt_accounting_pro_batch_payment",
@@ -1678,9 +1692,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 49.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_batch_payment/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_batch_payment/"
+  },
+  "published": true
  },
  "wt-accounting-pro-budget": {
   "technical": "wt_accounting_pro_budget",
@@ -1713,9 +1729,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 69.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_budget/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_budget/"
+  },
+  "published": true
  },
  "wt-accounting-pro-budget-purchase": {
   "technical": "wt_accounting_pro_budget_purchase",
@@ -1744,9 +1762,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": null,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_budget_purchase/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_budget_purchase/"
+  },
+  "published": true
  },
  "wt-accounting-pro-budget-reports": {
   "technical": "wt_accounting_pro_budget_reports",
@@ -1774,9 +1794,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": null,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_budget_reports/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_budget_reports/"
+  },
+  "published": true
  },
  "wt-accounting-pro-cheque": {
   "technical": "wt_accounting_pro_cheque",
@@ -1809,9 +1831,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 59.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_cheque/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_cheque/"
+  },
+  "published": true
  },
  "wt-accounting-pro-credit-sale": {
   "technical": "wt_accounting_pro_credit_sale",
@@ -1838,9 +1862,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": null,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_credit_sale/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_credit_sale/"
+  },
+  "published": true
  },
  "wt-accounting-pro-dashboard": {
   "technical": "wt_accounting_pro_dashboard",
@@ -1871,9 +1897,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 39.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_dashboard/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_dashboard/"
+  },
+  "published": true
  },
  "wt-accounting-pro-followup": {
   "technical": "wt_accounting_pro_followup",
@@ -1906,9 +1934,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 59.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_followup/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_followup/"
+  },
+  "published": true
  },
  "wt-accounting-pro-recurring": {
   "technical": "wt_accounting_pro_recurring",
@@ -1941,9 +1971,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 39.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_recurring/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_recurring/"
+  },
+  "published": true
  },
  "wt-accounting-pro-reports": {
   "technical": "wt_accounting_pro_reports",
@@ -1976,9 +2008,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.1",
   "price": 89.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_reports/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_accounting_pro_reports/"
+  },
+  "published": true
  },
  "wt-agriculture-farm": {
   "technical": "wt_agriculture_farm",
@@ -2896,9 +2930,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 69.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_cod_order_verification/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_cod_order_verification/"
+  },
+  "published": true
  },
  "wt-construction-management": {
   "technical": "wt_construction_management",
@@ -3410,9 +3446,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 79.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_delivery_melhor_envio/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_delivery_melhor_envio/"
+  },
+  "published": true
  },
  "wt-delivery-ninjavan": {
   "technical": "wt_delivery_ninjavan",
@@ -3446,9 +3484,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 79.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_delivery_ninjavan/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_delivery_ninjavan/"
+  },
+  "published": true
  },
  "wt-delivery-pk-couriers": {
   "technical": "wt_delivery_pk_couriers",
@@ -3490,9 +3530,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 79.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_delivery_pk_couriers/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_delivery_pk_couriers/"
+  },
+  "published": true
  },
  "wt-dental-clinic-pos": {
   "technical": "wt_dental_clinic_pos",
@@ -8188,9 +8230,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 69.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_payment_interswitch/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_payment_interswitch/"
+  },
+  "published": true
  },
  "wt-payment-jazzcash": {
   "technical": "wt_payment_jazzcash",
@@ -8395,9 +8439,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 69.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_payment_paymongo/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_payment_paymongo/"
+  },
+  "published": true
  },
  "wt-payment-safepay": {
   "technical": "wt_payment_safepay",
@@ -8553,9 +8599,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.0.0",
   "price": 99.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_payment_vipps_mobilepay/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_payment_vipps_mobilepay/"
+  },
+  "published": true
  },
  "wt-plm-eco": {
   "technical": "wt_plm_eco",

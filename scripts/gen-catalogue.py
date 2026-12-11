@@ -15,6 +15,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from html.parser import HTMLParser
@@ -86,16 +87,19 @@ def manifests(series):
 
 
 def listed(series, tech):
+    """(True, url) listed, (False, '') not listed, (None, '') the store did not answer."""
+    unsure = False
     for kind in ('modules', 'themes'):
         ok, url = _listed(f'https://apps.odoo.com/apps/{kind}/{series}/{tech}')
         if ok:
             return ok, url
-    return False, ''
+        unsure = unsure or ok is None
+    return (None if unsure else False), ''
 
 
 def _listed(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/130'})
-    for _ in range(3):
+    for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=40) as r:
                 body = r.read().decode('utf-8', 'replace')
@@ -105,7 +109,9 @@ def _listed(url):
                 return False, ''
         except Exception:
             pass
-    return False, ''
+        # apps.odoo.com answers 403 when it rate-limits: back off and retry.
+        time.sleep(3 * (attempt + 1))
+    return None, ''
 
 
 def short_name(full):
@@ -267,13 +273,21 @@ def main():
     m = {s: manifests(s) for s in REPOS}
     techs = sorted(set(m['19.0']) | set(m['20.0']))
     jobs = [(s, t) for t in techs for s in REPOS if t in m[s]]
-    with ThreadPoolExecutor(16) as ex:
+    with ThreadPoolExecutor(8) as ex:
         res = dict(zip(jobs, ex.map(lambda j: listed(*j), jobs)))
 
-    cat, skipped = {}, []
+    cat, skipped, unknown = {}, [], []
     for t in techs:
         key = t.replace('_', '-')
         series = [s for s in REPOS if t in m[s]]
+        prev = old.get(key, {})
+        # A store that did not answer keeps the listing we confirmed last time.
+        for s in series:
+            if res[(s, t)][0] is None:
+                url = prev.get('storeUrls', {}).get(s, '')
+                res[(s, t)] = (bool(url), url)
+                if url:
+                    unknown.append(f'{s}/{t}')
         live = [s for s in series if res[(s, t)][0]]
         # Everything on a store branch is ready to sell: modules the store has not
         # scanned yet are kept with published: false (no store link) until it does.
@@ -362,7 +376,8 @@ def main():
     body = json.dumps(dict(sorted(cat.items())), indent=1, ensure_ascii=False)
     OUT.write_text(head + 'export const MODULE_CATALOG: Record<string, StoreModule> = ' + body + ';\n', encoding='utf-8')
     print(f'{len(cat)} entries, {sum(1 for v in cat.values() if v["published"])} published, '
-          f'{sum(1 for v in cat.values() if len(v["versions"]) > 1)} on both versions; not listed yet {skipped}', file=sys.stderr)
+          f'{sum(1 for v in cat.values() if len(v["versions"]) > 1)} on both versions; not listed yet {skipped}; '
+          f'store did not answer, kept last confirmed listing: {len(unknown)}', file=sys.stderr)
 
 
 if __name__ == '__main__':

@@ -36,6 +36,7 @@ SKIP_PREFIX = ('wt_real_estate_feeds', 'wt_real_estate_ai', 'wt_real_estate_what
 
 # Suite grouping for /products/. First match wins.
 SUITES = [
+    ('Basira AI Business Agent', r'^wt_agent'),
     ('Construction', r'^wt_construction_'),
     ('Real Estate', r'^wt_real_estate'),
     ('Restaurant', r'^(w4_resto_|wt_restaurant_management|wt_pos_kitchen_display|wt_odoo_pos_delivery|wt_pos_table_reservation)'),

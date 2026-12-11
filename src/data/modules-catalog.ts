@@ -2014,6 +2014,210 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   },
   "published": true
  },
+ "wt-agent": {
+  "technical": "wt_agent",
+  "name": "Basira",
+  "summary": "Ask your Odoo in English, Urdu, Roman Urdu or Arabic, by text or voice, and get exact answers from your own data with links to the records. No AI company needed: skills engine, confirm-before-write actions, audit trail, learning you approve and an optional language model of your choice.",
+  "intro": [
+   "Skill packs: wt_agent_account, wt_agent_sales, wt_agent_stock, wt_agent_purchase, wt_agent_hr. Free starter: wt_agent_lite (standalone; steps aside when this module is installed)."
+  ],
+  "sections": [
+   {
+    "heading": "Safe by design",
+    "bullets": [
+     "Every action is a draft first: nothing is written until the user presses Confirm",
+     "Drafts run under the user's own rights, never as superuser",
+     "Per-role skill switches and amount limits for actions",
+     "An audit trail of every question, answer, draft and confirmation that cannot be edited or deleted",
+     "Text inside records, emails and documents is treated as data: it can never start an action",
+     "An optional language model only rewords answers; it never computes a figure and never acts"
+    ]
+   },
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Chat panel from the top bar, on every screen",
+     "Six core skills: contact lookup, add a contact, my activities, schedule an activity, help, morning brief",
+     "Pure-Python understanding layer, no pip install; an optional ONNX embedding model if you add one",
+     "English, Urdu, Roman Urdu and Arabic questions and answers",
+     "Clarifying questions with choice buttons; dates like \"kal\", \"pichle hafte\", \"last quarter\"",
+     "Drafts and confirmation for every action, role switches and amount limits",
+     "Audit trail that cannot be changed or deleted",
+     "Learned names, quick question chips, missed-question queue with admin approval"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 249.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-agent-account": {
+  "technical": "wt_agent_account",
+  "name": "Basira Accounting Skills",
+  "summary": "Accounting skills for Basira: who owes us, cash and bank, a customer balance, bills to pay, profit, expenses, and payment reminders sent by email after confirmation.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Payment reminder by email (preview, confirm)",
+     "Record a customer payment",
+     "Record a supplier payment"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 49.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-agent-hr": {
+  "technical": "wt_agent_hr",
+  "name": "Basira HR Skills",
+  "summary": "HR skills for Basira: who is on leave, my leave balance, headcount, birthdays and work anniversaries, leaves waiting for approval, and a leave request drafted for you to confirm.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Headcount, joiners and leavers",
+     "Birthdays and work anniversaries",
+     "Leaves waiting for my approval",
+     "Leave request (draft, confirm)"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 49.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-agent-lite": {
+  "technical": "wt_agent_lite",
+  "name": "Basira Lite",
+  "summary": "Free: ask 15 everyday questions about sales, money owed, cash, stock and purchases in English or Roman Urdu, answered from your own data. Read-only, no AI service, no setup.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Depends only on base and web; questions for apps you do not have say so",
+     "Every figure from a database query under the asking user's rights",
+     "Steps aside when the full Basira (wt_agent) is installed, so there is never a second panel"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": null,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-agent-purchase": {
+  "technical": "wt_agent_purchase",
+  "name": "Basira Purchase Skills",
+  "summary": "Purchase skill for Basira: \"Order 100 bags of cement from Lucky\" becomes a request for quotation with the vendor price, created only after you confirm and within your role limit.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Create an RFQ (draft, confirm)",
+     "Vendor on-time performance"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 49.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-agent-sales": {
+  "technical": "wt_agent_sales",
+  "name": "Basira Sales Skills",
+  "summary": "Sales skills for Basira: sales for any period, top customers and products, comparisons, order status, open quotations, and new quotations drafted from one sentence and created on confirm.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Sales total for any period",
+     "Create a quotation (draft, confirm)"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 49.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-agent-stock": {
+  "technical": "wt_agent_stock",
+  "name": "Basira Stock Skills",
+  "summary": "Stock skills for Basira: how many of a product you have per warehouse, what is running low and which deliveries are due or late, asked in English, Urdu, Roman Urdu or Arabic.",
+  "intro": [],
+  "sections": [],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": 49.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
  "wt-agriculture-farm": {
   "technical": "wt_agriculture_farm",
   "name": "Farm Management",
@@ -12751,12 +12955,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Human Resources/Attendances",
   "suite": "HR and HRMS",
-  "version": "19.0.1.4.0",
+  "version": "19.0.1.5.0",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.4.1",
+  "latestVersion": "20.0.1.5.0",
   "price": 49.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_zkteco_adms/",

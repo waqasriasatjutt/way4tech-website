@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────
  * SERVICE DETAIL
  * Depth for each entry in SERVICES (src/data/site.ts), keyed by
- * the existing service slug. All 15 slugs are covered.
+ * the existing service slug. Every slug is covered.
  *
  * This file carries DELIVERY and PROCESS knowledge only: how an
  * engagement runs, what the client has to supply, what goes wrong,
@@ -54,6 +54,17 @@ export interface ServiceModuleLink {
   why: string;
 }
 
+export interface ServiceSection {
+  /** H2 for the block. */
+  title: string;
+  /** One or two short paragraphs. */
+  body: string[];
+  /** Optional list under the paragraphs. */
+  items?: string[];
+  /** Optional internal links shown under the block. */
+  links?: { href: string; label: string }[];
+}
+
 export interface ServiceDetail {
   /** <title>. Buying intent, not feature intent. */
   metaTitle: string;
@@ -85,6 +96,8 @@ export interface ServiceDetail {
   countryNote: string;
   /** Other SERVICES slugs worth reading next. */
   related: string[];
+  /** Extra blocks printed after "What is included": tiers, adjacent scope, tools. */
+  sections?: ServiceSection[];
 }
 
 export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
@@ -626,7 +639,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     ],
     countries: ["saudi-arabia", "uae", "qatar", "kuwait", "pakistan", "india", "united-kingdom", "united-states"],
     countryNote: "Support cover follows your working week and your reporting calendar. The country pages set out what a local instance has to keep current.",
-    related: ["odoo-saas-hosting", "odoo-audit", "odoo-migration", "hire-odoo-developer", "odoo-customization"],
+    related: ["odoo-saas-hosting", "odoo-audit", "odoo-migration", "odoo-server-management", "hire-odoo-developer"],
   },
 
   "hire-odoo-developer": {
@@ -985,7 +998,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     ],
     countries: ["saudi-arabia", "uae", "pakistan", "india", "united-kingdom", "germany", "united-states", "canada"],
     countryNote: "Accounting and payroll setup has to be re-validated after any version change. The country pages set out what applies in your market.",
-    related: ["odoo-audit", "odoo-implementation", "odoo-customization", "odoo-support", "odoo-consultancy"],
+    related: ["odoo-audit", "odoo-implementation", "odoo-customization", "odoo-support", "odoo-server-management"],
   },
 
   /* ───────────── STRATEGY ───────────── */
@@ -1232,6 +1245,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     intro: [
       "Two different jobs share this name. One is running your own Odoo instance properly: sized correctly, backed up in a way that has been tested, patched on a schedule and watched by something that wakes a human. The other is running a platform where you sell Odoo to your own customers, which adds tenant provisioning, isolation, per-tenant backup and a support model.",
       "We do both, and the discipline is the same. Backups are only real once restored. Isolation is only real once someone has tried to cross it. Capacity is only known once measured under your actual load rather than a benchmark.",
+      "Everything runs the way we run our own servers: one Docker stack per environment, a reverse proxy with automatic certificates, Cloudflare in front of every hostname, and Odoo 17 to 20 in Community or Enterprise. If you would rather own the server or the cloud account yourself and have us run it, that is a separate service, Odoo server management, with the same operating discipline.",
       "The exit path is part of the service, not a concession. You get a full database and filestore export whenever you ask, in a form another provider can take. A hosting arrangement you cannot leave is not a service, it is a hold.",
     ],
     phases: [
@@ -1323,17 +1337,21 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
       "Domain registration fees and third-party service subscriptions",
       "Network problems on your side, between your office and the internet",
     ],
-    pricingNote: "Hosting is a monthly fee by environment size, with backup retention and the response tier stated. Platform operators are priced on the fleet rather than per tenant. Migration onto the platform from an existing host is a one-off piece of work, quoted after we have seen what is there.",
+    pricingNote: "Hosting is a monthly fee by environment size, with backup retention and the response tier stated. A staging copy is priced as its own environment, smaller than production. Platform operators are priced on the fleet rather than per tenant. Migration onto the platform from an existing host is a one-off piece of work, quoted after we have seen what is there.",
     faqs: [
       { q: "What does the uptime commitment actually cover?", a: "The platform we operate: servers, database, application service and network. It does not cover your internet connection, a third-party API being down, or an outage caused by custom code deployed against our advice. Planned maintenance inside the agreed window is excluded and announced ahead of time." },
       { q: "How often are backups taken and tested?", a: "Encrypted backups run on a schedule and are held off the host with a retention period you choose. Restore drills are scheduled separately, timed and recorded, because an untested backup tells you nothing. The measured restore time is your real recovery time and it appears in the monthly report." },
       { q: "Can we get our data out?", a: "Yes, on request, as a full database and filestore export in a form another provider can take. That is in the agreement rather than at our discretion." },
       { q: "Do you host Odoo Community and Enterprise?", a: "Both. The hosting work is the same. The difference is licensing and which apps are available, and that is a decision worth taking with the consultancy service rather than at the hosting stage." },
       { q: "What do I need to run my own Odoo SaaS platform?", a: "Repeatable tenant provisioning, per-tenant backup and restore, a version policy so one customer cannot block the rest, monitoring across the fleet rather than per box, and a support model with defined response times. The technical part is the smaller half. The operating discipline is what decides whether it scales." },
+      { q: "Do you offer a 99.9% uptime SLA?", a: "We write an uptime target and a response tier into the agreement for the platform we operate, measure it with external monitoring and report it monthly. We do not quote a figure the design cannot back: a single server has maintenance windows and a single point of failure, and saying otherwise would be marketing. If you need higher availability, a standby server and database replication can be designed and priced, and the target goes up with them." },
+      { q: "Which plan do I need?", a: "Most single companies need a managed single instance with a staging copy. A business selling Odoo to its own customers needs the platform tier. If your IT policy says the server must sit in your own cloud account, you want server management instead of hosting. Size within each comes from users, data volume and attachments, not from a package name, so the first call is about your numbers." },
+      { q: "Can we keep our own copy of the backups?", a: "Yes. Backups are held off the server either way, and the free Local Backup Agent for Windows can pull every finished backup to a PC or NAS in your office through the Local Backup Agent Link module, checked on arrival. You then hold a restorable copy that does not depend on us." },
       { q: "Can you take over hosting we already have?", a: "Yes. It starts with a review of what is there, a tested restore before anything is moved, and a migration into a maintenance window. Where the current provider will not cooperate, it takes longer, because we reconstruct the picture ourselves rather than guess at it." },
     ],
     modules: [
       { slug: "wt-db-backup-cloud", why: "Scheduled encrypted backups held somewhere other than the host, with restores that have actually been run." },
+      { slug: "wt-backup-agent-link", why: "Lets a free Windows agent pull every finished backup into your own office, so a restorable copy exists that does not depend on the host." },
       { slug: "wt-debrand-odoo", why: "Platform operators selling under their own name need the branding replaced everywhere, not just on the login page." },
       { slug: "wt-theme-saas", why: "A platform needs a front door: pricing, plans and sign-up, without a separate website build." },
       { slug: "wt-audit-log", why: "Multi-tenant operations need a record of who changed what, particularly where your support staff can enter customer databases." },
@@ -1341,7 +1359,193 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     ],
     countries: ["saudi-arabia", "uae", "qatar", "pakistan", "india", "germany", "united-kingdom", "united-states"],
     countryNote: "Data residency and hosting region are often decided locally. The country pages carry what applies in each market.",
-    related: ["odoo-support", "odoo-consultancy", "odoo-migration", "odoo-audit", "odoo-implementation"],
+    related: ["odoo-server-management", "odoo-support", "odoo-migration", "odoo-audit", "odoo-consultancy"],
+    sections: [
+      {
+        title: "Three ways to host Odoo with us",
+        body: [
+          "The tiers differ in who owns the server and how many companies run on it. The operating work underneath is the same in all three: backups held off the server and restored on a schedule, patching through staging, monitoring that reaches a person, and an export whenever you ask.",
+        ],
+        items: [
+          "Managed single instance. One company, one production Odoo plus a staging copy, on a server we provide and run. Community or Enterprise, Odoo 17 to 20. Your Enterprise subscription stays in your name with Odoo S.A.",
+          "Managed SaaS platform. For a business selling Odoo to its own customers: tenant provisioning with its own database, domain and certificate, per-tenant backup and restore, suspension and deletion as defined operations. Built on the WT SaaS Odoo Kit, which we run on our own multi-tenant platform.",
+          "Your server, our management. You own the VPS or the cloud account and pay the provider directly; we run the server. This is the Odoo server management service, linked below.",
+        ],
+        links: [
+          { href: "/services/odoo-server-management/", label: "Odoo server management" },
+          { href: "/products/wt-saas-odoo-kit/", label: "WT SaaS Odoo Kit" },
+        ],
+      },
+      {
+        title: "Backups you can hold yourself",
+        body: [
+          "Backups run nightly for the database and the filestore together, with retention sized so they never fill the disk, and a copy held off the server. On top of that you can keep your own copy: Cloud Backup Pro makes the backups inside Odoo, and the free Local Backup Agent for Windows pulls each finished one to a PC or NAS in your office and checks it on arrival.",
+        ],
+        links: [
+          { href: "/products/wt-db-backup-cloud/", label: "Cloud Backup Pro" },
+          { href: "/backup/", label: "Free Local Backup Agent for Windows" },
+          { href: "/odoo-guides/odoo-backup-local-pc-nas/", label: "Guide: keep an Odoo backup on a local PC or NAS" },
+        ],
+      },
+      {
+        title: "Odoo.sh and Odoo Online",
+        body: [
+          "If you are on Odoo.sh there is no server for us to run, but there is still deployment work: branches, staging builds, submodules for third-party modules, a module version bump so an update actually applies, and SSH into a build to diagnose it. We do that work on Odoo.sh as part of support or development. On Odoo Online custom modules are not allowed, and the Local Backup Agent can still keep a data export in your office.",
+        ],
+      },
+    ],
+  },
+
+  "odoo-server-management": {
+    metaTitle: "Odoo Server Management: Managed Linux Servers for Odoo",
+    h1: "Odoo server management",
+    metaDescription: "Managed Odoo servers on a VPS you own: Docker, proxy and SSL, Postgres tuning, nightly backups with tested restores, patching, monitoring and incident response.",
+    lede: "You own the server and the cloud account. We run it the way we run our own fleet: backed up every night, patched through staging, watched, and locked down.",
+    intro: [
+      "Plenty of companies already have the server. Somebody set up a VPS for the Odoo go-live, or IT policy says the machine has to sit in the company's own cloud account, and since then nobody has really owned it. Backups may run, but nobody has restored one. The disk is creeping up. There is a test database from two years ago still answering on the internet. That is the gap this service fills: the server stays yours, and running it becomes our job.",
+      "We do this every day on our own infrastructure: more than twenty Ubuntu servers at several providers, carrying Odoo 17 to 20 in Community and Enterprise, a multi-tenant Odoo SaaS platform with around 85 tenant databases on it, and the Astro and Next.js sites and services that sit next to Odoo. The lessons on this page come from running those machines, including the ones learned the hard way.",
+      "The order of work does not change. Read before touching anything. Prove a restore before changing anything that matters. Lock the server down, then tune it to the load it actually carries, then keep it that way with monitoring, a patch schedule and a monthly report.",
+    ],
+    phases: [
+      {
+        name: "Takeover review",
+        goal: "Find out what is really on the server before anyone changes it.",
+        work: [
+          "Read-only inventory: containers and services, databases, scheduled jobs, open ports, who has keys or passwords",
+          "Backup check: what is backed up, where it goes, how long it is kept, and whether a restore has ever been done",
+          "Disk, memory and database growth over recent weeks, so capacity problems show before they arrive",
+          "DNS, proxy and certificate state for every hostname that points at the box",
+        ],
+        deliverable: "A written state of the server and a ranked list of risks, yours to keep whether or not you continue.",
+      },
+      {
+        name: "Hardening",
+        goal: "Close what should not be open, without breaking what must keep working.",
+        work: [
+          "SSH by key only, password login off, a named key per engineer so access can be removed one person at a time",
+          "Firewall down to what is needed, with web traffic coming through Cloudflare where that fits",
+          "Stray databases, old test copies and services nobody uses taken off the server",
+          "Secrets that were shared in chat or email rotated, and the integrations that use them checked afterwards",
+        ],
+        deliverable: "An access map: who and what can reach the server, and how.",
+      },
+      {
+        name: "Backups and a proven restore",
+        goal: "Be able to show recovery, not describe it.",
+        work: [
+          "Nightly database and filestore backups taken together, so a restore is consistent",
+          "Retention sized against the disk, because backups that fill the disk take the server down with them",
+          "An off-site copy, and optionally a copy in your own office through the Local Backup Agent",
+          "A restore to a scratch container, timed, with the result written down",
+        ],
+        deliverable: "A restore record with the measured time to get back. That number is your real recovery time.",
+      },
+      {
+        name: "Capacity and tuning",
+        goal: "Fit the server to the load it carries, not to a default config.",
+        work: [
+          "Odoo workers, memory limits and database connections set from measured usage, so heavy exports and imports finish instead of being killed",
+          "PostgreSQL memory and maintenance settings matched to the size of the machine",
+          "Reverse proxy checked for worker build-up after config reloads, which slowly eats memory",
+          "Log rotation everywhere, so logs never become the thing that fills the disk",
+        ],
+        deliverable: "A configuration with the reasoning written next to each setting, so the next person can follow it.",
+      },
+      {
+        name: "Ongoing operations",
+        goal: "Keep it healthy without waiting for a user to notice.",
+        work: [
+          "Monitoring on uptime, disk, memory, certificates and backup success, with alerts that reach a person",
+          "OS and container patches on a schedule, through staging first, then production",
+          "Code deployed by git, never by copying files onto the server, so the next update does not trip over a hand edit",
+          "On a server with several databases, every database that uses an updated module is upgraded in the same window",
+          "A monthly report: uptime, incidents, patches applied, backup results and the last restore test",
+        ],
+        deliverable: "A monthly operations report and a server that someone is accountable for.",
+      },
+    ],
+    clientProvides: [
+      "Administrative access through an SSH key we add for a named engineer, never a shared password",
+      "Access to the cloud or VPS console, or a named person who has it, for snapshots and resizing",
+      "Access to DNS for the domains involved, ideally through Cloudflare",
+      "What runs on the server and who depends on it, as far as you know it, including integrations",
+      "A maintenance window, and a contact who can approve changes and take an incident call",
+    ],
+    decisions: [
+      { title: "Your server or ours", body: "If you want the server in your own account, for procurement, data residency or an existing provider contract, this is the service. If you would rather not hold a server at all, managed hosting puts the same work on a server we provide." },
+      { title: "One server per app, or shared", body: "Odoo can share a server with a website or an API if memory limits are set so one cannot starve the other. An app with a different risk profile, or one that needs its own maintenance calendar, is better on its own machine." },
+      { title: "Keep Plesk or move to plain Docker", body: "If your team already works in Plesk, we run it as it is. If nobody uses the panel, Docker stacks behind a reverse proxy are easier to back up, rebuild and move, and that is what we recommend." },
+      { title: "How far back backups reach", body: "Longer retention costs disk and off-site storage. The right number is how far back you might realistically need to go, such as finding a deletion noticed three weeks later, not the largest number available." },
+    ],
+    failureModes: [
+      { title: "The disk fills with its own backups", body: "Nightly backups with no retention grow until the disk is full, and then Odoo starts answering with errors. Retention is set against the disk size and an alert fires well before the disk is full." },
+      { title: "Odoo workers killed by their memory limit", body: "A big export, feed or report runs past the worker memory limit, the worker is restarted halfway, and the result is an empty file with no error on screen. Limits are set from measured job sizes, and heavy jobs are moved to scheduled workers." },
+      { title: "Proxy workers piling up", body: "Every proxy config reload can leave old worker processes behind holding memory. Over weeks the server slows for no visible reason. Worker counts and memory are watched, and the proxy is restarted cleanly when they climb." },
+      { title: "Forgotten databases and services", body: "An old test database with a weak admin password, or a service someone tried once and left running, is a common way into a server. They are removed at takeover and the inventory is kept current after that." },
+      { title: "Files copied onto the server by hand", body: "A quick fix copied straight onto the box makes the next git update fail, or gets wiped by it. Every change goes in through git and through staging." },
+      { title: "Hostnames that skip the proxy", body: "A hostname left pointing straight at the server, while the rest go through Cloudflare, gets no protection and may not be reachable from some networks. New hostnames are proxied by default and checked when they are added." },
+    ],
+    outOfScope: [
+      "Odoo functional support and fixes to custom code, which belong to the support service",
+      "Odoo version upgrade projects, which are quoted as migrations",
+      "VPS, cloud, domain and Odoo subscription fees, paid by you to the provider",
+      "Office networks, Windows desktops and email hosting",
+      "Compliance certification of your organisation: we run the server, we do not certify the business",
+    ],
+    pricingNote: "Server management is a monthly fee per server, set by what runs on it (one Odoo, several databases, or a mixed stack) and the response tier you need. The takeover review is a one-off piece of work quoted before anything changes. Your provider bills you directly for the server itself, so there is no markup hidden in it.",
+    faqs: [
+      { q: "What is the difference between server management and your Odoo hosting?", a: "Who owns the server. With hosting we provide the server and run it. With server management the server is in your own cloud or VPS account, you pay the provider, and we run it. The operating work is the same in both: backups with tested restores, patching through staging, monitoring and a monthly report." },
+      { q: "Do you need root access?", a: "We need administrative access through an SSH key added for a named engineer. Password login is switched off as part of hardening. You keep owner access to the account and the server, and removing us is a matter of deleting a key." },
+      { q: "Which Linux and which providers do you work with?", a: "Ubuntu LTS is what we run on our own fleet and what we recommend. We work on mainstream VPS and cloud providers, and on servers with Plesk where that is already in place. Anything else is fine to discuss after the takeover review." },
+      { q: "Do you manage servers that are not running Odoo?", a: "Yes, as long as the apps run on Linux in containers or as services we can back up and restore the same way: Next.js and Astro sites, Node and Python APIs, static sites on Cloudflare Pages, and the other services that usually sit next to Odoo. We do not take on a stack we cannot back up and restore." },
+      { q: "What happens if the server is compromised?", a: "Incident response follows a fixed order: contain it so it stops spreading or costing you money, find how they got in, close that entry point, rebuild clean rather than trusting a cleaned server, restore data from a backup taken before the incident, and give you a written report of what happened and what changed." },
+      { q: "Can you manage Odoo on Odoo.sh?", a: "Odoo.sh is Odoo's own platform, so there is no server to manage there. We still do the deployment work on it: branches, staging builds, submodules for third-party modules, version bumps so updates apply, and SSH into builds to diagnose problems." },
+      { q: "Do you guarantee uptime?", a: "We agree an uptime target and a response tier, measure it with external monitoring and report it monthly. A single server has maintenance windows and a single point of failure, so we will not promise more than the design can back. Where you need more, a standby server and database replication can be added." },
+      { q: "Can you move our Odoo to a different server?", a: "Yes. The move is rehearsed first: a restore on the new server, checked, then a cut-over in a maintenance window with DNS switched and the certificate issued on the new host. The old server stays untouched until you sign off, so there is always a way back." },
+    ],
+    modules: [
+      { slug: "wt-db-backup-cloud", why: "Scheduled, encrypted database and filestore backups from inside Odoo to S3, SFTP, a NAS or a cloud drive, with retention and alerts when a night fails." },
+      { slug: "wt-backup-agent-link", why: "Lets the free Local Backup Agent for Windows pull each finished backup into your office, so a restorable copy exists that does not depend on the server." },
+      { slug: "wt-audit-log", why: "Server logs show who logged into the machine. This shows who changed what inside Odoo, which is usually the next question after an incident." },
+    ],
+    countries: [],
+    countryNote: "",
+    related: ["odoo-saas-hosting", "odoo-support", "odoo-migration", "odoo-audit", "odoo-consultancy"],
+    sections: [
+      {
+        title: "What we run on the server",
+        body: [
+          "The same stack we run on our own servers, so nothing on yours is an experiment. Where your server already uses something else that works, we keep it rather than rebuild for the sake of it.",
+        ],
+        items: [
+          "Ubuntu LTS, patched on a schedule through staging",
+          "One Docker compose stack per app, so each one can be backed up, restarted and moved on its own",
+          "Odoo 17, 18, 19 and 20, Community or Enterprise, single database or many",
+          "PostgreSQL tuned to the machine, with maintenance and backups handled",
+          "A reverse proxy (Nginx Proxy Manager or plain Nginx) with Let's Encrypt certificates renewed automatically",
+          "Cloudflare for DNS, proxy and SSL, and Cloudflare Pages for static sites",
+          "Plesk where it is already in use and the team relies on it",
+        ],
+      },
+      {
+        title: "Server management for apps other than Odoo",
+        body: [
+          "Odoo rarely runs alone. The company website, a customer portal, an API for a mobile app or a reporting service often sits on the same server or the one next to it, and nobody owns those either. We manage them under the same arrangement, with the same backups, patching and monitoring, rather than as a separate contract.",
+          "The condition is that the app runs on Linux in a container or as a service, and that we can back it up and prove a restore. Next.js and Astro sites, Node and Python services and static sites all fit. A stack we cannot restore is one we will tell you about rather than take on.",
+        ],
+      },
+      {
+        title: "Backups you can hold yourself",
+        body: [
+          "A backup that only exists on the server it protects is not much of a backup. Ours go off the server every night. You can also keep your own: Cloud Backup Pro makes the backups inside Odoo, and the free Local Backup Agent for Windows pulls each finished one to a PC or NAS in your office and checks it on arrival.",
+        ],
+        links: [
+          { href: "/backup/", label: "Free Local Backup Agent for Windows" },
+          { href: "/odoo-guides/odoo-automatic-database-backup/", label: "Guide: automatic Odoo database backup" },
+          { href: "/odoo-guides/odoo-backup-local-pc-nas/", label: "Guide: Odoo backup to a local PC or NAS" },
+        ],
+      },
+    ],
   },
 
   "odoo-audit": {
@@ -1460,7 +1664,7 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     ],
     countries: ["saudi-arabia", "uae", "qatar", "pakistan", "india", "united-kingdom", "united-states", "australia"],
     countryNote: "An audit checks that local accounting and payroll setup is current. The country pages set out what that means where you are.",
-    related: ["odoo-consultancy", "odoo-migration", "odoo-support", "odoo-customization", "odoo-saas-hosting"],
+    related: ["odoo-consultancy", "odoo-migration", "odoo-support", "odoo-server-management", "odoo-saas-hosting"],
   },
 
   /* ───────────── COMPLIANCE ───────────── */

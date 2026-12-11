@@ -135,7 +135,7 @@ export const HIGHLIGHTS = [
 ];
 
 /* ─────────────────────────────────────────────────────────────
- * SERVICES (15) - every major Odoo service you can sell
+ * SERVICES (17) - every major Odoo service you can sell
  * ───────────────────────────────────────────────────────────── */
 export const SERVICES = [
   { slug: 'odoo-implementation', title: 'Odoo Implementation', tagline: 'End-to-end Odoo deployment, from discovery to go-live.', icon: '🚀', category: 'Core',
@@ -165,9 +165,12 @@ export const SERVICES = [
   { slug: 'odoo-training', title: 'Odoo Training', tagline: 'Role-based training for users, admins, developers.', icon: '🎓', category: 'Talent',
     short: 'Structured training programs (end-user, administrator, and developer bootcamps) delivered on-site or remotely with hands-on labs and certification.',
     details: ['End-user training (sales, purchase, inventory, HR)','Admin training (security, users, backups)','Developer bootcamp (Python, OWL, XML)','Role-based curriculum','Hands-on lab exercises','Certification on completion','Video recordings of sessions','Post-training support channel'] },
-  { slug: 'odoo-saas-hosting', title: 'Odoo SaaS & Hosting', tagline: 'Multi-tenant Odoo hosting with 99.9% SLA.', icon: '☁️', category: 'Cloud',
-    short: 'Run your own Odoo SaaS platform or consume ours: multi-tenant, auto-scaling, automated backups, Cloudflare-proxied, 99.9% uptime SLA.',
-    details: ['Multi-tenant or single-tenant deployments','Auto-scaling infrastructure','Automated encrypted backups','Cloudflare DNS & DDoS protection','SSL auto-renewal (Let\'s Encrypt)','Disk/CPU/uptime monitoring','99.9% uptime SLA','Disaster recovery & geo-redundancy'] },
+  { slug: 'odoo-saas-hosting', title: 'Odoo SaaS & Hosting', tagline: 'Managed Odoo hosting, or your own multi-tenant Odoo SaaS platform.', icon: '☁️', category: 'Cloud',
+    short: 'Managed Odoo hosting on Docker behind Cloudflare, or a multi-tenant Odoo SaaS platform you sell under your own name. Nightly backups with tested restores, monitoring, patching through staging, and a full export whenever you ask.',
+    details: ['Single-tenant hosting for one company, or a multi-tenant platform for operators','Odoo 17 to 20, Community or Enterprise, one Docker stack per environment','Nightly database and filestore backups, kept off the server, restores drilled','A copy in your own office through the free Local Backup Agent','Cloudflare DNS, proxy and SSL on every hostname','Let\'s Encrypt certificates renewed automatically and watched anyway','Disk, memory, certificate and uptime monitoring with alerts to a person','Uptime target and response tier written into the agreement, reported monthly','Full database and filestore export on request: the exit path is in the contract'] },
+  { slug: 'odoo-server-management', title: 'Odoo Server Management', tagline: 'Your own Linux server, run properly: backups, patching, monitoring, security.', icon: '🗄️', category: 'Cloud',
+    short: 'Managed Linux servers for Odoo and the apps around it, on a VPS or cloud account you own. Docker stacks, reverse proxy and SSL, Postgres and worker tuning, nightly backups with tested restores, patching, monitoring and incident response.',
+    details: ['Takeover review first: what runs, what is exposed, what is actually backed up','SSH key-only access, firewall rules, stray databases and unused services removed','Docker compose stack per app, reverse proxy with automatic Let\'s Encrypt certificates','Cloudflare DNS, proxy and SSL mode set per hostname','Nightly database and filestore backups with retention sized to the disk, plus an off-site copy','Restore drills to a scratch container, timed and recorded','Odoo workers and memory limits set from your real load, PostgreSQL tuned to the box','OS and container patching through staging first, then production','Disk, memory, certificate and uptime monitoring with alerts to a person','Incident response: contain, find the entry point, close it, rebuild clean, report'] },
   { slug: 'odoo-audit', title: 'Odoo Health Audit', tagline: 'Deep technical + functional audit of your instance.', icon: '🔍', category: 'Strategy',
     short: 'A 2-week audit covering code quality, database health, security, workflow efficiency, and license compliance, with a 50-page written report.',
     details: ['Code quality & security review','Database performance analysis','Unused/legacy modules audit','Workflow efficiency review','License compliance check','Security hardening checklist','50+ page written report','Executive briefing session'] },

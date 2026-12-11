@@ -45,6 +45,7 @@ What the research showed:
 | odoo support services, odoo support and maintenance, odoo AMC | head | `/services/odoo-support/` |
 | odoo integration services, odoo api integration | head | `/services/odoo-integration/` |
 | odoo hosting, odoo cloud hosting, odoo saas | head | `/services/odoo-saas-hosting/` |
+| odoo server management, managed odoo server, odoo server administration, linux server management for odoo | long tail | `/services/odoo-server-management/` (client owns the server; hosting keeps "odoo hosting") |
 | odoo consultant, odoo consulting services | head | `/services/odoo-consultancy/` |
 | odoo training | head | `/services/odoo-training/` |
 | odoo health check, odoo audit, odoo rescue | long tail | `/services/odoo-audit/` |

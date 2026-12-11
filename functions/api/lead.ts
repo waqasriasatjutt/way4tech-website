@@ -436,6 +436,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       'Hire Odoo developer': '/services/hire-odoo-developer/',
       'Migration / upgrade': '/services/odoo-migration/',
       'Integration with existing systems': '/services/odoo-integration/',
+      'Hosting / server management': '/services/odoo-server-management/',
       'Product inquiry (specific module)': '/products/',
       'Other / consultation': '/services/',
     };

@@ -39,6 +39,16 @@ const outOfScope = strings(detail?.outOfScope);
 const decisions = pairs(detail?.decisions);
 const failureModes = pairs(detail?.failureModes);
 const included = strings((service as { details?: unknown }).details);
+const sections = Array.isArray(detail?.sections)
+  ? detail!.sections
+      .filter(x => x && typeof x.title === 'string' && x.title.trim())
+      .map(x => ({
+        title: x.title.trim(),
+        body: strings(x.body),
+        items: strings(x.items),
+        links: Array.isArray(x.links) ? x.links.filter(l => l && typeof l.href === 'string' && typeof l.label === 'string') : [],
+      }))
+  : [];
 
 const phases = Array.isArray(detail?.phases)
   ? detail!.phases
@@ -67,6 +77,7 @@ const ENGAGEMENT: Record<string, string> = {
   'odoo-support': 'Odoo support and AMC contracts, covering fixes, small changes, upgrades and an Odoo performance review when the database grows.',
   'odoo-audit': 'An Odoo health check on the database you already run: Odoo optimization for speed, customisation debt, upgrade readiness and what it would cost to fix.',
   'odoo-saas-hosting': 'Odoo cloud hosting, on premise on your own servers, or self hosted in your data centre. Backups, monitoring and patching either way.',
+  'odoo-server-management': 'Odoo server management and Linux server administration on a VPS or cloud account you own, with the same backups, patching and monitoring as our own fleet.',
   'hire-odoo-developer': 'Dedicated Odoo developers working to your backlog, in your timezone overlap, reporting the way your team already works.',
   'odoo-consultancy': 'Odoo consultants who will tell you when the answer is configuration, when it is a module, and when Odoo is the wrong fit.',
 };
@@ -227,6 +238,28 @@ if (faqs.length > 0) {
               </ul>
             </>
           )}
+
+          {sections.map(sec => (
+            <>
+              <h2 class="h3 mt-14">{sec.title}</h2>
+              {sec.body.map(p => <p class="mt-4 text-ink-700">{p}</p>)}
+              {sec.items.length > 0 && (
+                <ul class="mt-5 space-y-3">
+                  {sec.items.map(it => (
+                    <li class="flex gap-3">
+                      <span class="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-brand-400"></span>
+                      <span class="text-ink-700">{it}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {sec.links.length > 0 && (
+                <p class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                  {sec.links.map(l => <a href={l.href} class="font-semibold text-brand-600 hover:text-brand-700">{l.label} →</a>)}
+                </p>
+              )}
+            </>
+          ))}
 
           {phases.length > 0 && (
             <>

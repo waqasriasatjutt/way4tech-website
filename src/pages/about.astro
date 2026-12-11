@@ -1,124 +1,200 @@
 ---
-import Icon from '../components/Icon.astro';
 import Flag from '../components/Flag.astro';
 import Base from '~/layouts/Base.astro';
 import { breadcrumb } from '~/utils/schema';
-import { SITE, STATS, HIGHLIGHTS, COUNTRIES, APP_STORE, LIVE_DEMOS } from '~/data/site';
+import { SITE, COUNTRIES, APP_STORE, SERVICES } from '~/data/site';
 import { getCollection } from 'astro:content';
 import { getLiveGuides } from '~/lib/guides';
 import { SUITES } from '~/data/suites';
 import { COURSE_BASE } from '~/data/owl-course';
 import { DEMO_GROUPS } from '~/data/demos';
+import { MODULE_CATALOG } from '~/data/modules-catalog';
 
-/* The /demos/ directory, counted the way that page lists them. LIVE_DEMOS is
-   the shorter case-studies list, so linking its count to /demos/ undersold it. */
+/*
+ * About page.
+ *
+ * Rewritten in round 3. It had a slogan hero ("Engineers who ship. Support that
+ * stays."), two rows of stat cards that disagreed with each other (18 country
+ * guides in one, 21 everywhere else), and a sidebar repeating the home page's
+ * highlight cards. A buyer comparing Odoo firms opens About to find out who is
+ * behind the company, where they are and how an engagement runs. Every fact
+ * below is either in this repo (SITE, the Organization schema's founder) or
+ * counted at build time; nothing about team size, years or clients is stated
+ * because nothing in the repo proves it.
+ */
+
 const demoCount = new Set(DEMO_GROUPS.flatMap(g => g.items.map(i => i.host + '/' + (i.path || '')))).size;
-
-/* The free material, counted at build time so the numbers cannot drift. */
+const publishedCount = Object.values(MODULE_CATALOG).filter(m => m.published).length;
 const guides = await getLiveGuides();
 const pdfGuides = guides.filter(g => g.data.pdf).length;
 const lessons = (await getCollection('course')).filter(l => !l.data.draft).length;
+
 const proof = [
-  { v: String(guides.length), k: 'user guides', d: `${pdfGuides} with a full PDF`, href: '/odoo-guides/' },
+  { v: String(publishedCount), k: 'modules on the Odoo App Store', d: 'published under the author name Waqas Riasat', href: '/products/' },
   { v: String(demoCount), k: 'live demos', d: 'sample data loaded, logins on the page', href: '/demos/' },
-  { v: String(SUITES.length), k: 'industry suites', d: 'modules sold and documented together', href: '/suites/' },
-  { v: String(lessons), k: 'OWL course lessons', d: 'free, no sign up', href: `${COURSE_BASE}/` },
+  { v: String(guides.length), k: 'user guides', d: `${pdfGuides} with a full PDF`, href: '/odoo-guides/' },
+  { v: String(COUNTRIES.length), k: 'country guides', d: 'tax, payroll and e-invoicing notes', href: '/countries/' },
 ];
+
+const steps = [
+  { t: 'You write or message us', d: 'A reply within four business hours, often minutes on WhatsApp. The first reply comes from a developer, so a technical question gets a technical answer.' },
+  { t: 'A scoping conversation', d: 'Thirty to sixty minutes on what you run today, what is wrong with it and who touches it. If a published module already covers the need, you hear that first.' },
+  { t: 'A written scope and price', d: 'What is included, what is explicitly not, and what it costs. Where a fixed price would be a guess, we say so and propose a paid scoping step instead.' },
+  { t: 'Build, test, go live', d: 'Work happens on a staging copy of your database first. You test there, then it goes to production, with the code in a git history you can keep.' },
+];
+
+const models = [
+  { t: 'Fixed price', d: 'For work that can be written down before it starts: an implementation, a migration, a defined module.' },
+  { t: 'Time and materials', d: 'For a backlog or an integration nobody has built yet. Hours reported against what they were spent on; stop at the end of any week.' },
+  { t: 'Retained support', d: 'For a live system: an agreed response time and a monthly fee, with larger changes quoted separately.' },
+];
+
+const beliefs = [
+  { t: 'Extend Odoo, do not fight it.', d: 'Modules inherit Odoo\'s own models and views, so they survive the next version upgrade instead of breaking on it.' },
+  { t: 'Community first.', d: 'Most needs can be met on Odoo Community. We recommend Enterprise when it pays for itself, and say why.' },
+  { t: 'Compliance planned in discovery.', d: 'ZATCA, FBR, GST, MTD and WPS are scoped at the start, not bolted on a week before go-live.' },
+  { t: 'Nothing you cannot check.', d: 'Every module we sell has a public store listing, and the larger ones have a live demo and a user guide.' },
+];
+
+const coreServices = SERVICES.filter(s => s.category === 'Core').slice(0, 6);
 ---
 <Base
   structuredData={[
     breadcrumb([{ name: 'About', path: '/about/' }]),
     { '@context': 'https://schema.org', '@type': 'AboutPage', '@id': `${SITE.url}/about/#page`, url: `${SITE.url}/about/`, name: 'About Way4Tech', about: { '@id': `${SITE.url}/#organization` }, mainEntity: { '@id': `${SITE.url}/#organization` } },
-  ]} title="About Way4Tech: Independent Odoo Developers" description="Way4Tech is an independent Odoo implementation and custom module company based in Pakistan, with 200+ modules published on the Odoo App Store.">
-  <section class="relative overflow-hidden bg-ink-900 text-white">
-    <div class="absolute inset-0" style="background-image: radial-gradient(circle at 15% 10%, rgba(160,78,164,0.55) 0%, transparent 45%), radial-gradient(circle at 85% 90%, rgba(0,160,157,0.3) 0%, transparent 50%);"></div>
-    <div class="container-site relative py-20 sm:py-28">
-      <div class="max-w-3xl">
-        <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold backdrop-blur">
-          <span class="inline-block h-2 w-2 rounded-full bg-accent-400"></span> About {SITE.name}
+  ]} title="About Way4Tech: Independent Odoo Developers in Lahore" description={`Way4Tech is an independent Odoo implementation and module company in Lahore, Pakistan, founded by Odoo developer Waqas Riasat. ${publishedCount} modules on the Odoo App Store, ${demoCount} live demos.`}>
+  <section class="bg-ink-900 text-white">
+    <div class="container-site py-16 sm:py-24">
+      <nav class="text-sm text-ink-300" aria-label="Breadcrumb"><a href="/" class="hover:text-white">Home</a> / <span class="text-white">About</span></nav>
+      <div class="mt-6 grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <div class="eyebrow text-brand-300">About {SITE.name}</div>
+          <h1 class="h1 mt-4">An independent Odoo development company in {SITE.address.locality}, Pakistan</h1>
+          <p class="lede mt-6 text-ink-200">{SITE.name} works only on Odoo: implementation, custom modules, migrations, integrations, hosting and support, plus the {publishedCount} modules we publish on the Odoo App Store. The people who scope your project are the people who write its code.</p>
         </div>
-        <h1 class="h1 mt-6">Engineers who ship. <span class="bg-gradient-to-r from-brand-300 to-accent-300 bg-clip-text text-transparent">Support that stays.</span></h1>
-        <p class="lede mt-6 text-ink-200">{SITE.name} is an independent Odoo implementation and custom module company. We work only on Odoo: implementation, customisation, integrations, hosting and support, plus the modules we publish on the Odoo App Store.</p>
+        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 lg:col-span-4">
+          {proof.map(p => (
+            <a href={p.href} class="block bg-ink-900 p-5 hover:bg-ink-800">
+              <span class="block text-3xl font-bold tabular-nums text-white">{p.v}</span>
+              <span class="mt-1 block text-sm text-ink-200">{p.k}</span>
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   </section>
 
   <section class="section">
+    <div class="container-site grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 class="h3">Who is behind {SITE.name}</h2>
+        <p class="mt-4 text-ink-700">{SITE.name} was founded by <a href="/author/waqas-riasat/" class="font-semibold text-brand-700 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-600">Waqas Riasat</a>, an Odoo developer. The modules on the Odoo App Store are published under his name, the user guides and blog posts on this site carry his byline, and the code for a client project is written by the same people who joined the scoping call.</p>
+        <p class="mt-4 text-ink-700">That is the main difference from a larger Odoo firm: there is no sales layer between you and the developer. You can read our code before you hire us, because most of it is public on the <a href={APP_STORE.url} rel="noopener" class="text-brand-700 underline decoration-brand-200 underline-offset-4">Odoo App Store</a>, and you can open a <a href="/demos/" class="text-brand-700 underline decoration-brand-200 underline-offset-4">live demo</a> of almost every industry suite.</p>
+        <p class="mt-4 text-ink-700">We are not an official Odoo partner. If you need an Odoo Enterprise subscription you buy it from Odoo S.A., and we do the implementation and development around it. Most of our work runs on Odoo Community, Odoo Enterprise and Odoo.sh, for Odoo 19 and 20, with migrations from older versions.</p>
+        <div class="mt-6 flex flex-wrap gap-3 text-sm">
+          <a href="/author/waqas-riasat/" class="btn-secondary">Author page and published work</a>
+          <a href={SITE.social.linkedin} rel="noopener" target="_blank" class="btn-secondary">LinkedIn</a>
+          <a href={SITE.social.github} rel="noopener" target="_blank" class="btn-secondary">GitHub</a>
+        </div>
+      </div>
+      <aside class="lg:col-span-5">
+        <div class="rounded-2xl border border-ink-200 bg-ink-50 p-6">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-ink-500">Company facts</h2>
+          <dl class="mt-4 divide-y divide-ink-200 text-sm">
+            <div class="flex justify-between gap-4 py-2.5"><dt class="text-ink-500">Based in</dt><dd class="text-right font-medium text-ink-900">{SITE.address.locality}, {SITE.address.region}, Pakistan</dd></div>
+            <div class="flex justify-between gap-4 py-2.5"><dt class="text-ink-500">Founder</dt><dd class="text-right font-medium text-ink-900">Waqas Riasat</dd></div>
+            <div class="flex justify-between gap-4 py-2.5"><dt class="text-ink-500">Works on</dt><dd class="text-right font-medium text-ink-900">Odoo only</dd></div>
+            <div class="flex justify-between gap-4 py-2.5"><dt class="text-ink-500">Publishes for</dt><dd class="text-right font-medium text-ink-900">Odoo 19 and 20</dd></div>
+            <div class="flex justify-between gap-4 py-2.5"><dt class="text-ink-500">Delivery</dt><dd class="text-right font-medium text-ink-900">Remote, hours overlap the Gulf</dd></div>
+            <div class="flex justify-between gap-4 py-2.5"><dt class="text-ink-500">Odoo partner status</dt><dd class="text-right font-medium text-ink-900">Independent, not a partner</dd></div>
+            <div class="flex justify-between gap-4 py-2.5"><dt class="text-ink-500">Email</dt><dd class="text-right font-medium"><a class="text-brand-700 hover:underline" href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+            <div class="flex justify-between gap-4 py-2.5"><dt class="text-ink-500">Phone and WhatsApp</dt><dd class="text-right font-medium"><a class="text-brand-700 hover:underline" href={SITE.whatsapp} rel="noopener" target="_blank">{SITE.phone}</a></dd></div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section bg-ink-50 border-y border-ink-100">
     <div class="container-site">
-      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {STATS.map(s => (
-          <div class="card text-center">
-            <div class="text-4xl font-bold text-brand-700">{s.value}</div>
-            <div class="text-sm text-ink-600 mt-2">{s.label}</div>
-          </div>
+      <div class="max-w-2xl">
+        <div class="eyebrow">How an engagement works</div>
+        <h2 class="h2 mt-3">From first message to go-live</h2>
+      </div>
+      <ol class="mt-10 grid gap-px overflow-hidden rounded-2xl border border-ink-200 bg-ink-200 md:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s, i) => (
+          <li class="bg-white p-6">
+            <span class="text-sm font-bold tabular-nums text-brand-600">0{i + 1}</span>
+            <h3 class="mt-2 font-semibold text-ink-900">{s.t}</h3>
+            <p class="mt-2 text-sm text-ink-600">{s.d}</p>
+          </li>
         ))}
+      </ol>
+      <div class="mt-12 grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <h3 class="text-xl font-semibold text-ink-900">Three ways to buy</h3>
+          <p class="mt-2 text-sm text-ink-600">Decided by how settled the scope is, not by the size of the budget. More detail on the <a href="/services/" class="text-brand-700 underline decoration-brand-200 underline-offset-4">services page</a> and the <a href="/pricing/" class="text-brand-700 underline decoration-brand-200 underline-offset-4">pricing page</a>.</p>
+        </div>
+        <dl class="grid gap-6 sm:grid-cols-3 lg:col-span-8">
+          {models.map(m => (
+            <div class="border-l-2 border-brand-300 pl-4">
+              <dt class="font-semibold text-ink-900">{m.t}</dt>
+              <dd class="mt-1 text-sm text-ink-600">{m.d}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </div>
   </section>
 
-  <section class="section pt-0">
-    <div class="container-site">
-      <h2 class="h3">What you can check before you talk to us</h2>
-      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {proof.map(p => (
-          <a href={p.href} class="card group">
-            <div class="text-3xl font-bold text-ink-900">{p.v}</div>
-            <div class="mt-1 font-semibold text-ink-900 group-hover:text-brand-700">{p.k}</div>
-            <div class="mt-1 text-sm text-ink-600">{p.d}</div>
-          </a>
-        ))}
+  <section class="section">
+    <div class="container-site grid gap-12 lg:grid-cols-2">
+      <div>
+        <h2 class="h3">How we build</h2>
+        <ul class="mt-6 space-y-5">
+          {beliefs.map(b => (
+            <li class="border-l-2 border-ink-200 pl-4">
+              <strong class="block text-ink-900">{b.t}</strong>
+              <span class="mt-1 block text-ink-600">{b.d}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 class="h3">What we do</h2>
+        <ul class="mt-6 grid gap-2 sm:grid-cols-2">
+          {coreServices.map(s => (
+            <li><a href={`/services/${s.slug}/`} class="block rounded-lg border border-ink-200 px-4 py-3 hover:border-brand-300"><span class="block font-semibold text-ink-900">{s.title}</span><span class="block text-sm text-ink-600">{s.tagline}</span></a></li>
+          ))}
+        </ul>
+        <p class="mt-4 text-sm"><a href="/services/" class="font-semibold text-brand-700 hover:text-brand-800">All {SERVICES.length} services &rarr;</a> <span class="mx-2 text-ink-300">|</span> <a href="/suites/" class="font-semibold text-brand-700 hover:text-brand-800">{SUITES.length} industry suites &rarr;</a> <span class="mx-2 text-ink-300">|</span> <a href={`${COURSE_BASE}/`} class="font-semibold text-brand-700 hover:text-brand-800">Free OWL course, {lessons} lessons &rarr;</a></p>
       </div>
     </div>
   </section>
 
   <section class="section bg-ink-50 border-y border-ink-100">
     <div class="container-site">
-      <div class="grid gap-14 lg:grid-cols-3">
-        <div class="lg:col-span-2 prose prose-ink max-w-none">
-          <h2 class="h3">Our story</h2>
-          <p class="mt-4 text-ink-700">Way4Tech is run by Odoo developers. The same people who scope a project write its modules and support it in production, so nothing is lost between a sales team and a delivery team.</p>
-          <p class="mt-4 text-ink-700">Most of our work is for businesses in Pakistan, the UAE and Saudi Arabia: implementations on Odoo Community, Odoo Enterprise and Odoo.sh, custom modules, migrations between Odoo versions, and integrations with the local tax and payment systems.</p>
-          <p class="mt-4 text-ink-700">The easiest way to judge us is to look at the work. We have <a href={APP_STORE.url} rel="noopener">{APP_STORE.count} modules published on the Odoo App Store</a> under the author name Waqas Riasat, and <a href="/demos/">{demoCount} live demos</a> you can open today. The <a href="/products/">module catalogue</a> has a page for every published module, and the <a href="/author/waqas-riasat/">author page</a> shows the developer behind them.</p>
-          <p class="mt-4 text-ink-700">We are not an official Odoo partner. If you need an Odoo Enterprise subscription you buy it from Odoo S.A.; we do the implementation and development around it.</p>
+      <h2 class="h3">Where we work</h2>
+      <p class="mt-4 max-w-3xl text-ink-700">We are based in {SITE.address.locality} and deliver remotely, with working hours that overlap the Gulf. Each country guide covers the tax, e-invoicing and payroll detail for that market.</p>
+      <div class="mt-6 flex flex-wrap gap-2">
+        {COUNTRIES.map(c => (
+          <a href={`/countries/${c.slug}/`} class="chip bg-white ring-1 ring-ink-200 hover:text-brand-800"><Flag f={c.flag} class="mr-1.5" />{c.title}</a>
+        ))}
+      </div>
+    </div>
+  </section>
 
-          <h2 class="h3 mt-12">What we believe</h2>
-          <ul class="mt-6 space-y-4">
-            <li class="flex gap-3"><span class="text-brand-600 font-bold mt-1">→</span><div><strong class="text-ink-900">Extend Odoo - don't fight it.</strong><p class="text-ink-600 mt-1">We inherit from Odoo's base models. No parallel universes that break on every upgrade.</p></div></li>
-            <li class="flex gap-3"><span class="text-brand-600 font-bold mt-1">→</span><div><strong class="text-ink-900">Community-first thinking.</strong><p class="text-ink-600 mt-1">Most needs can be met on Odoo Community. We recommend Enterprise only when it genuinely pays off.</p></div></li>
-            <li class="flex gap-3"><span class="text-brand-600 font-bold mt-1">→</span><div><strong class="text-ink-900">Own the outcome.</strong><p class="text-ink-600 mt-1">If something we built breaks, we fix it. No finger-pointing.</p></div></li>
-            <li class="flex gap-3"><span class="text-brand-600 font-bold mt-1">→</span><div><strong class="text-ink-900">Compliance baked in.</strong><p class="text-ink-600 mt-1">ZATCA, FBR, GST, MTD, WPS - we ship with compliance, not despite it.</p></div></li>
-            <li class="flex gap-3"><span class="text-brand-600 font-bold mt-1">→</span><div><strong class="text-ink-900">Nothing you cannot check.</strong><p class="text-ink-600 mt-1">Every module we sell has a public store listing with screenshots, and the larger ones have a live demo.</p></div></li>
-          </ul>
-
-          <h2 class="h3 mt-12">Where we work</h2>
-          <p class="mt-4 text-ink-700">We are based in Pakistan and deliver remotely, with working hours that overlap the Gulf. The country guides below cover the tax, e-invoicing and payroll detail for each market we write about.</p>
-          <div class="mt-6 flex flex-wrap gap-2 not-prose">
-            {COUNTRIES.map(c => (
-              <a href={`/countries/${c.slug}/`} class="chip hover:bg-brand-100 hover:text-brand-800"><Flag f={c.flag} class="mr-1.5" />{c.title}</a>
-            ))}
-          </div>
+  <section class="section">
+    <div class="container-site">
+      <div class="flex flex-col gap-6 rounded-2xl bg-ink-900 p-8 text-white sm:p-12 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-2xl">
+          <h2 class="text-2xl font-bold sm:text-3xl">Talk to the developer, not a sales team</h2>
+          <p class="mt-3 text-ink-200">Tell us what you run today and what you want Odoo to do. You get a written scope and price, and you decide with the document in hand.</p>
         </div>
-
-        <aside class="lg:col-span-1">
-          <div class="sticky top-24 space-y-6">
-            <div class="rounded-2xl bg-odoo-gradient p-6 text-white">
-              <h3 class="text-sm font-semibold">{APP_STORE.count} modules on the Odoo App Store</h3>
-              <p class="mt-2 text-sm text-brand-100">Published for Odoo 19 and 20. <a href={APP_STORE.url} class="underline" rel="noopener">See the listing</a>.</p>
-            </div>
-            {HIGHLIGHTS.map(h => (
-              <div class="card">
-                <span class="icon-tile"><Icon e={h.icon} class="h-5 w-5" /></span>
-                <h3 class="mt-2 font-semibold">{h.title}</h3>
-                <p class="mt-1 text-sm text-ink-600">{h.desc}</p>
-              </div>
-            ))}
-            <div class="rounded-2xl border border-ink-200 bg-white p-6">
-              <h3 class="text-sm font-semibold">Get in touch</h3>
-              <p class="mt-2 text-sm text-ink-600">Ready to scope a project?</p>
-              <a href="/contact/" class="btn-primary w-full mt-5">Contact us</a>
-            </div>
-          </div>
-        </aside>
+        <div class="flex flex-wrap gap-3">
+          <a href="/contact/?source=about" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Start a conversation</a>
+          <a href="/demos/" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Open a live demo</a>
+        </div>
       </div>
     </div>
   </section>

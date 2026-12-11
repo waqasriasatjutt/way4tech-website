@@ -121,7 +121,7 @@ export const LIVE_DEMOS: LiveDemo[] = [
 export const STATS = [
   { value: APP_STORE.count, label: 'Modules on the Odoo App Store' },
   { value: '19 + 20', label: 'Odoo versions we publish for' },
-  { value: '18',      label: 'Country localisation guides' },
+  { value: '21',      label: 'Country localisation guides' },
   { value: String(DEMO_COUNT), label: 'Live demo systems' },
 ];
 
@@ -131,7 +131,7 @@ export const HIGHLIGHTS = [
   { icon: '🖥️', title: 'Live demos', desc: 'Garage, salon, facility, transport, travel and more, running on real Odoo.' },
   { icon: '🔧', title: '200+ published modules', desc: 'Listed on the Odoo App Store, each with its own page and screenshots.' },
   { icon: '🛡️', title: 'Support and hosting', desc: 'Monitoring, backups and security patching on your server or ours.' },
-  { icon: '💬', title: 'Arabic · English · Urdu', desc: 'Multilingual project teams end-to-end.' },
+  { icon: '💬', title: 'Arabic · English · Urdu', desc: 'Project communication in Arabic, English and Urdu.' },
 ];
 
 /* ─────────────────────────────────────────────────────────────

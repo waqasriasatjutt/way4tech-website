@@ -2019,7 +2019,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "name": "Basira",
   "summary": "Ask your Odoo in English, Urdu, Roman Urdu or Arabic, by text or voice, and get exact answers from your own data with links to the records. No AI company needed: skills engine, confirm-before-write actions, audit trail, learning you approve and an optional language model of your choice.",
   "intro": [
-   "Skill packs: wt_agent_account, wt_agent_sales, wt_agent_stock, wt_agent_purchase, wt_agent_hr. Free starter: wt_agent_lite (standalone; steps aside when this module is installed)."
+   "Skill packs: wt_agent_account, wt_agent_sales, wt_agent_stock, wt_agent_purchase, wt_agent_hr, wt_agent_crm, wt_agent_pos, wt_agent_mrp, wt_agent_project. Free starter: wt_agent_lite (standalone; steps aside when this module is installed)."
   ],
   "sections": [
    {
@@ -2049,12 +2049,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.0.0",
+  "version": "20.0.1.1.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
-  "price": 249.0,
+  "latestVersion": "20.0.1.1.0",
+  "price": 99.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2077,12 +2077,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.0.0",
+  "version": "20.0.1.1.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
-  "price": 49.0,
+  "latestVersion": "20.0.1.1.0",
+  "price": 29.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2106,12 +2106,127 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.0.0",
+  "version": "20.0.1.1.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
-  "price": 49.0,
+  "latestVersion": "20.0.1.1.0",
+  "price": 29.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-agent-crm": {
+  "technical": "wt_agent_crm",
+  "name": "Basira CRM Skills",
+  "summary": "CRM skills for Basira: pipeline by stage, won and lost deals with reasons, leads going cold, a new lead and a deal follow-up drafted for you to confirm.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Pipeline by stage with expected and weighted value",
+     "Won and lost deals, win rate and lost reasons",
+     "Stale opportunities",
+     "Create a lead (draft, confirm)",
+     "Follow-up on a deal (draft, confirm)"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.1.1.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.1.0",
+  "price": 29.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-agent-pos": {
+  "technical": "wt_agent_pos",
+  "name": "Basira POS Skills",
+  "summary": "Point of Sale skills for Basira: today's POS sales, sales by session and by cashier, and the best-selling items.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "POS sales for any day or period, by session",
+     "Sales by cashier",
+     "Top selling items"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.1.1.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.1.0",
+  "price": 29.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-agent-mrp": {
+  "technical": "wt_agent_mrp",
+  "name": "Basira Manufacturing Skills",
+  "summary": "Manufacturing skills for Basira: open manufacturing orders by status, late orders, and components short for open orders.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Open manufacturing orders",
+     "Late manufacturing orders",
+     "Component shortages"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.1.1.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.1.0",
+  "price": 29.0,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
+ "wt-agent-project": {
+  "technical": "wt_agent_project",
+  "name": "Basira Project Skills",
+  "summary": "Project skills for Basira: overdue tasks, my open tasks, hours logged by person and project, and a new task drafted for you to confirm.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Overdue tasks",
+     "My project tasks",
+     "Hours logged (with Timesheets)",
+     "Create a task (draft, confirm)"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.1.1.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.1.0",
+  "price": 29.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2134,11 +2249,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.0.0",
+  "version": "20.0.1.1.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
+  "latestVersion": "20.0.1.1.0",
   "price": null,
   "currency": "USD",
   "storeUrl": "",
@@ -2161,12 +2276,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.0.0",
+  "version": "20.0.1.1.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
-  "price": 49.0,
+  "latestVersion": "20.0.1.1.0",
+  "price": 29.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2188,12 +2303,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.0.0",
+  "version": "20.0.1.1.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
-  "price": 49.0,
+  "latestVersion": "20.0.1.1.0",
+  "price": 29.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2207,12 +2322,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "sections": [],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.0.0",
+  "version": "20.0.1.1.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.0",
-  "price": 49.0,
+  "latestVersion": "20.0.1.1.0",
+  "price": 29.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},

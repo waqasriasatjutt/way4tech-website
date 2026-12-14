@@ -2054,7 +2054,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0"
   ],
   "latestVersion": "20.0.1.1.0",
-  "price": 99.0,
+  "price": 49.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2082,7 +2082,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0"
   ],
   "latestVersion": "20.0.1.1.0",
-  "price": 29.0,
+  "price": 19.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2111,7 +2111,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0"
   ],
   "latestVersion": "20.0.1.1.0",
-  "price": 29.0,
+  "price": 19.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2141,7 +2141,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0"
   ],
   "latestVersion": "20.0.1.1.0",
-  "price": 29.0,
+  "price": 19.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2169,7 +2169,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0"
   ],
   "latestVersion": "20.0.1.1.0",
-  "price": 29.0,
+  "price": 19.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2197,7 +2197,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0"
   ],
   "latestVersion": "20.0.1.1.0",
-  "price": 29.0,
+  "price": 19.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2226,7 +2226,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0"
   ],
   "latestVersion": "20.0.1.1.0",
-  "price": 29.0,
+  "price": 19.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2281,7 +2281,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0"
   ],
   "latestVersion": "20.0.1.1.0",
-  "price": 29.0,
+  "price": 19.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2308,7 +2308,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0"
   ],
   "latestVersion": "20.0.1.1.0",
-  "price": 29.0,
+  "price": 19.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},
@@ -2327,7 +2327,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "20.0"
   ],
   "latestVersion": "20.0.1.1.0",
-  "price": 29.0,
+  "price": 19.0,
   "currency": "USD",
   "storeUrl": "",
   "storeUrls": {},

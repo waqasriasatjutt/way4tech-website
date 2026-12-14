@@ -614,6 +614,8 @@ export const SUITES: Suite[] = [
       shot('/odoo-guides/odoo-distribution-management/m01-dashboard.webp', 'Distribution dashboard in Odoo with sales today, visits, deliveries pending and collections', 'The distribution dashboard.', 1600, 1000),
     ],
     related: [
+      { label: 'Van sales software: all features and prices', href: '/van-sales-software/' },
+      { label: 'How to choose van sales software', href: '/van-sales-software/how-to-choose/' },
       { label: 'Van Sales Enterprise in detail', href: '/products/wt-sale-distributor-enterprise/' },
       { label: 'Distribution management guide', href: '/odoo-guides/odoo-distribution-management/' },
       { label: 'Van sales and route sales', href: '/odoo-guides/odoo-van-sales/' },

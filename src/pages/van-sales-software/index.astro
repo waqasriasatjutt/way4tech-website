@@ -1,0 +1,452 @@
+---
+import Base from '~/layouts/Base.astro';
+import RelatedGuides from '~/components/guides/RelatedGuides.astro';
+import { SITE, whatsappHref } from '~/data/site';
+import { breadcrumb } from '~/utils/schema';
+import { FEATURE_GROUPS, VAN_LIMITS, VAN_TIERS, usd } from '~/data/van-sales';
+
+/*
+ * /van-sales-software/ - the product page for the generic search.
+ *
+ * Why this page exists: every distribution page on the site was titled for
+ * "Odoo van sales". Buyers mostly search without the word Odoo: "van sales
+ * software", "van sales app", "route sales software", "DSD software", "order
+ * taking app for distributors". This page answers that intent, says plainly
+ * that the product runs on Odoo Community, and hands over to the suite, the
+ * store listings, the guides and the demo.
+ *
+ * Feature text and prices come from ~/data/van-sales.ts (prices from the store
+ * catalogue). No competitor prices, no ratings, no invented customer counts.
+ */
+
+const canonical = `${SITE.url}/van-sales-software/`;
+const top = VAN_TIERS[VAN_TIERS.length - 1];
+const DEMO = 'https://distributor-demo.way4tech.com/';
+const STORE = 'https://apps.odoo.com/apps/modules/20.0/wt_sale_distributor_enterprise/';
+
+const DAY = [
+  { t: 'Morning load', d: 'The van is loaded from a suggested load sheet built from pre-orders and expected sales, within its weight and volume.' },
+  { t: 'Next shop', d: 'The phone shows the next shop on the route with a short brief: usual order, money owed, missing items, offers.' },
+  { t: 'Sell or take the order', d: 'Van sale with invoice and receipt on the spot, or an order for tomorrow\'s delivery. Promotions and credit rules apply as typed.' },
+  { t: 'Collect', d: 'Cash, cheque or bank against the right invoices. A blocked or cash-only shop cannot slip through, even offline.' },
+  { t: 'Finish day', d: 'Count stock and cash by note and coin, hand over, and the manager verifies. Shortages land on the right person.' },
+  { t: 'Next morning', d: 'Managers read the DSR, missed shops are already on the tele-sales call list, and the depot reorder plan is ready.' },
+];
+
+const INDUSTRIES = [
+  { t: 'FMCG and consumer goods', d: 'Snacks, confectionery, grocery, household and personal care, with brands, principals, schemes and perfect store checks.' },
+  { t: 'Beverages and soft drinks', d: 'Returnable crates and bottles with deposits, coolers placed at shops and checked on every visit.' },
+  { t: 'Bottled water and LPG', d: 'Bottles and cylinders as returnable containers with a deposit ledger per customer and standing orders.' },
+  { t: 'Bakery, dairy and frozen', d: 'Expiry dates oldest first on the van, near-expiry alerts and unsold goods taken back each day.' },
+  { t: 'Tobacco and impulse goods', d: 'Tight cash control, risk bands per shop and van settlement every night.' },
+  { t: 'Spares, electrical and hardware', d: 'Sizes and colours on one card, barcode scanning and a trade counter for walk-in buyers.' },
+  { t: 'Cash and carry wholesale', d: 'The warehouse counter with a scanner and cash drawer next to the vans, in the same stock and books.' },
+  { t: 'Pharma and health products', d: 'Lots and expiry are covered. Licence checks per pharmacy and cold chain logs are not, so check the limits below.' },
+];
+
+const COUNTRIES = [
+  'Saudi Arabia (ZATCA QR on receipts)', 'United Arab Emirates', 'Kuwait, Qatar, Oman and Bahrain', 'Pakistan (Urdu on the phone)',
+  'Egypt and Jordan', 'Lebanon', 'Tunisia, Morocco and Algeria (French)', 'Turkey', 'Indonesia', 'Nigeria, Kenya and Ghana',
+  'Latin America (Spanish and Portuguese)', 'Europe and North America',
+];
+
+const COMPARE_ROWS = [
+  { k: 'How you pay', us: `${usd(top.total)} once for the whole product, every later feature included`, saas: 'Per user per month, so the bill grows with every rep you hire', store: 'Once, but often split into several paid add-ons' },
+  { k: 'Where the data lives', us: 'Your own Odoo database, on your server or any host', saas: 'The vendor\'s cloud', store: 'Your Odoo database' },
+  { k: 'Accounting and stock', us: 'Same database: every sale, payment and stock move is a real Odoo record', saas: 'A separate system, joined to your ERP by an integration', store: 'Same database' },
+  { k: 'Odoo licence needed', us: 'Odoo Community is enough, no Odoo Enterprise subscription', saas: 'Not Odoo based', store: 'Varies; some need Odoo Enterprise apps' },
+  { k: 'Working offline', us: 'Every role, every main action, with a server check on sync', saas: 'Varies by vendor and plan', store: 'Often online only, or offline for orders only' },
+  { k: 'Source code', us: 'Included with the purchase', saas: 'Not available', store: 'Included' },
+];
+
+const FAQS = [
+  {
+    q: 'What is van sales software?',
+    a: 'Van sales software runs the day of a salesman who sells straight from a stocked vehicle: loading the van, visiting shops on a route, selling and printing an invoice on the spot, collecting cash and settling stock and money at night. Good van sales software also covers pre-sales (taking orders for later delivery), delivery, credit control and the reports a distribution manager needs, because most distributors run all of these at once.',
+  },
+  {
+    q: 'What is the difference between van sales, pre-sales and DSD?',
+    a: 'In van sales the rep sells and delivers from the same van in one visit. In pre-sales an order taker books the order and a delivery van brings it later. Direct store delivery (DSD) is the umbrella term manufacturers and distributors use for delivering to shops themselves instead of through a wholesaler, with either model. This product runs all three, in the same phone app, and many customers mix them by route.',
+  },
+  {
+    q: 'Does the van sales app work without internet?',
+    a: 'Yes. Orders, van sales, deliveries, collections, returns, new shops, store checks and surveys are saved on the phone and sent once when the signal returns. Credit bands and stock on the van are checked on the phone offline, and the server checks everything again when the data arrives, so a phone cannot create a sale the rules would have refused.',
+  },
+  {
+    q: 'Which phones and printers does it support?',
+    a: 'Any Android phone (with an APK) and iPhone through the browser, installed to the home screen. SUNMI handhelds with a built-in printer, Bluetooth thermal printers for 58 mm and 80 mm receipts, and the camera or a scanner for barcodes.',
+  },
+  {
+    q: 'How much does it cost?',
+    a: `${VAN_TIERS.map(t => `${t.name}: ${usd(t.total)}`).join('; ')}. These are one-time prices on the Odoo App Store, dependencies included, with no fee per user, per van or per month, and the source code included. Hosting and Odoo setup are separate; we quote setup on scope.`,
+  },
+  {
+    q: 'Do I need Odoo Enterprise?',
+    a: 'No. Everything runs on Odoo Community, which has no user licence fee. Map, approvals, offline and the other features that would normally need an Odoo Enterprise app are built into this product. It also installs on Odoo Enterprise if you already have it.',
+  },
+  {
+    q: 'Which Odoo versions are supported?',
+    a: 'Odoo 20 has the full product described on this page. Odoo 19 has the base app, Van Sales and an earlier Enterprise release without the industry features, the languages and the easy setup round.',
+  },
+  {
+    q: 'Can it print tax-compliant receipts?',
+    a: 'For Saudi Arabia, yes: the ZATCA QR code on receipts, credit notes and invoices with gapless numbers per van. For Pakistan FBR, Kenya eTIMS, Egypt ETA and Tunisia TEIF the connection is prepared but each authority has to issue credentials and certify it before anything is sent; we say so rather than sell it as done.',
+  },
+  {
+    q: 'How does it stop cash and stock leakage?',
+    a: 'Each van is its own stock location and each payment is linked to an invoice and the person who collected it. At night the seller counts stock and cash by denomination, the manager recounts, and any shortage is booked against the seller. Settle before selling can stop a van that did not close yesterday from selling today. A trust score flags fake GPS, impossible speed and reused photos.',
+  },
+  {
+    q: 'Can shops order by themselves?',
+    a: 'Yes. Each shop can get a link to its own order page with its usual order, its prices, current offers and its balance and statement. Standing orders can create the order the day before the visit.',
+  },
+  {
+    q: 'How long does it take to go live?',
+    a: 'A distributor with clean product and customer lists can be selling on day one with the setup assistant: country, logo, products and shops from Excel, routes, staff, vans and the printer. Beyond that, the time goes on price lists, schemes, opening balances and training rather than on the software.',
+  },
+  {
+    q: 'Can I try it before buying?',
+    a: 'Yes. The live demo runs the full Odoo 20 product with sample routes, shops and vans, and a second company with the industry features switched on. Open it on a phone to try the field app.',
+  },
+];
+
+const schema = [
+  breadcrumb([{ name: 'Van sales software', path: '/van-sales-software/' }]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    '@id': `${canonical}#software`,
+    name: 'Van Sales Enterprise',
+    alternateName: ['Way4Tech Van Sales', 'Van Sales and Field Sales Enterprise for Odoo'],
+    description: 'Van sales and route sales software for distributors on Odoo: offline phone app for order takers, van sellers and drivers, van stock and settlement, cash and credit control, promotions, principals, GPS tracking and a shop self-order app.',
+    applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'Van sales and distribution management',
+    operatingSystem: 'Android, iOS (browser install), Web',
+    softwareVersion: '20.0',
+    inLanguage: ['en', 'ar', 'ur', 'fr', 'es', 'pt', 'tr', 'id', 'de'],
+    url: canonical,
+    image: `${SITE.url}/suites/distribution/phone-next-shop.webp`,
+    screenshot: [
+      `${SITE.url}/suites/distribution/phone-next-shop.webp`,
+      `${SITE.url}/suites/distribution/setup-assistant.webp`,
+      `${SITE.url}/suites/distribution/phone-tax-receipt-qr.webp`,
+    ],
+    featureList: FEATURE_GROUPS.map(g => g.title),
+    offers: VAN_TIERS.map(t => ({
+      '@type': 'Offer',
+      name: t.name,
+      price: t.total.toFixed(2),
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      url: `https://apps.odoo.com/apps/modules/20.0/${t.key.replace(/-/g, '_')}/`,
+    })),
+    publisher: { '@id': `${SITE.url}/#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+
+const SHOTS = [
+  { src: '/suites/distribution/phone-next-shop.webp', alt: 'Van sales app on a phone showing the next shop with a Start visit button and the route list', cap: 'The next shop on top.' },
+  { src: '/suites/distribution/phone-confirm-sale.webp', alt: 'Big confirm screen on the phone showing the shop and amount before a van sale is saved', cap: 'Confirm before money moves.' },
+  { src: '/suites/distribution/phone-tax-receipt-qr.webp', alt: 'Thermal receipt from a van sale with the seller VAT number and a ZATCA QR code', cap: 'Receipt with a tax QR code.' },
+  { src: '/suites/distribution/phone-arabic-home.webp', alt: 'Van sales app home screen in Arabic with a right to left layout', cap: 'Arabic, right to left.' },
+];
+---
+<Base
+  title="Van Sales Software and App for Distributors"
+  description={`Van sales software with an offline app: van stock, cash collection, credit control, promotions, GPS and settlement. ${usd(top.total)} once, no per-user fee.`}
+  canonical={canonical}
+  structuredData={schema}
+>
+  <section class="relative overflow-hidden bg-ink-900 text-white">
+    <div class="absolute inset-0" style="background-image: radial-gradient(circle at 15% 10%, rgba(160,78,164,0.5) 0%, transparent 45%), radial-gradient(circle at 85% 90%, rgba(0,160,157,0.28) 0%, transparent 50%);"></div>
+    <div class="container-site relative py-14 sm:py-20">
+      <nav class="text-sm text-brand-200">
+        <a href="/" class="hover:text-white">Home</a>
+        {' / '}<a href="/suites/distribution/" class="hover:text-white">Distribution</a>
+        {' / '}<span class="text-white">Van sales software</span>
+      </nav>
+      <div class="mt-6 grid gap-10 lg:grid-cols-5 lg:items-center">
+        <div class="lg:col-span-3">
+          <div class="eyebrow text-brand-300">Van sales, route sales and DSD</div>
+          <h1 class="h1 mt-4">Van sales software for distributors, with an app that works offline</h1>
+          <p class="lede mt-5 text-brand-100">
+            Load the van, sell and print the invoice at the shop, collect the cash and settle at night, on any
+            phone and without signal. Order taking, delivery, credit control, promotions, principals and GPS
+            tracking are in the same product, inside your own accounts and stock on Odoo.
+          </p>
+          <ul class="mt-6 grid gap-2 text-sm text-brand-100 sm:grid-cols-2">
+            <li>&#10003; {usd(top.total)} once, no fee per user or per van</li>
+            <li>&#10003; Runs on Odoo Community, no Enterprise licence</li>
+            <li>&#10003; Android, iPhone and SUNMI, nine languages</li>
+            <li>&#10003; Source code included, your server</li>
+          </ul>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href={DEMO} target="_blank" rel="noopener" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Open the live demo</a>
+            <a href="/contact/?source=van-sales-software" class="btn-secondary !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">Get a setup quote</a>
+            <a href="#features" class="btn-secondary !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">All features</a>
+          </div>
+        </div>
+        <div class="lg:col-span-2">
+          <div class="grid grid-cols-2 gap-3">
+            {SHOTS.map(s => (
+              <figure class="overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/15">
+                <img src={s.src} alt={s.alt} width="390" height="844" loading="eager" decoding="async" class="h-auto w-full" />
+                <figcaption class="px-2 py-1.5 text-xs text-brand-100">{s.cap}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="max-w-3xl">
+        <div class="eyebrow">A day on the route</div>
+        <h2 class="h2 mt-3">What the software runs, from morning load to cash handover</h2>
+        <p class="lede mt-4">
+          Van sales loses money in the gaps between steps: stock that leaves the depot without a record, credit
+          given to a shop that should pay cash, cash that arrives short. Each step below is one screen, and each
+          one leaves a record the next step checks.
+        </p>
+      </div>
+      <ol class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {DAY.map((s, i) => (
+          <li class="rounded-2xl border border-ink-200 bg-white p-6">
+            <div class="text-sm font-semibold text-brand-600">Step {i + 1}</div>
+            <h3 class="mt-1 font-semibold">{s.t}</h3>
+            <p class="mt-2 text-sm text-ink-700">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="features" class="section bg-ink-50">
+    <div class="container-site">
+      <div class="max-w-3xl">
+        <div class="eyebrow">Features</div>
+        <h2 class="h2 mt-3">Everything in Van Sales Enterprise</h2>
+        <p class="lede mt-4">
+          One module and one price. Nothing below is a paid extra, and features added in later releases are free to
+          existing buyers. Jump to a group:
+        </p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          {FEATURE_GROUPS.map(g => (
+            <a href={`#${g.id}`} class="rounded-full bg-white px-3 py-1 text-sm text-ink-700 ring-1 ring-ink-200 hover:ring-brand-300">{g.title}</a>
+          ))}
+        </div>
+      </div>
+      <div class="mt-10 grid gap-6 lg:grid-cols-2">
+        {FEATURE_GROUPS.map(g => (
+          <div id={g.id} class="scroll-mt-24 rounded-2xl border border-ink-200 bg-white p-6">
+            <h3 class="text-lg font-semibold">{g.title}</h3>
+            <p class="mt-2 text-sm text-ink-600">{g.lede}</p>
+            <ul class="mt-4 space-y-2">
+              {g.items.map(i => (
+                <li class="flex gap-2 text-sm text-ink-700"><span class="text-brand-600">&#10003;</span><span>{i}</span></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="mt-8 text-sm text-ink-600">
+        Each feature is described screen by screen in the
+        {' '}<a class="font-semibold text-brand-700 underline" href="/odoo-guides/odoo-distribution-management/">distribution management guide</a>
+        {' '}and the <a class="font-semibold text-brand-700 underline" href="/downloads/guides/odoo-distribution-management.pdf">PDF manual</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="max-w-3xl">
+        <div class="eyebrow">Who uses it</div>
+        <h2 class="h2 mt-3">Van sales software for your trade</h2>
+        <p class="lede mt-4">
+          The same product for every trade. Four industry switches (returnable containers, expiry dates, shop
+          equipment and tax receipts) add only the screens a trade needs and stay out of the way for the rest.
+        </p>
+      </div>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {INDUSTRIES.map(i => (
+          <div class="rounded-2xl border border-ink-200 bg-white p-5">
+            <h3 class="font-semibold">{i.t}</h3>
+            <p class="mt-2 text-sm text-ink-700">{i.d}</p>
+          </div>
+        ))}
+      </div>
+      <div class="mt-8 flex flex-wrap gap-4 text-sm">
+        <a class="font-semibold text-brand-700 underline" href="/odoo-guides/odoo-water-delivery-management/">Water delivery guide</a>
+        <a class="font-semibold text-brand-700 underline" href="/odoo-guides/odoo-trade-counter-cash-and-carry/">Trade counter and cash and carry</a>
+        <a class="font-semibold text-brand-700 underline" href="/odoo-guides/odoo-trade-promotions-principal-claims/">Trade promotions and principal claims</a>
+        <a class="font-semibold text-brand-700 underline" href="/solutions/distribution-fmcg/">FMCG distribution on Odoo</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-ink-50">
+    <div class="container-site">
+      <div class="grid gap-10 lg:grid-cols-3">
+        <div>
+          <div class="eyebrow">Countries and languages</div>
+          <h2 class="h2 mt-3">Van sales software for the Middle East, Pakistan, Africa and beyond</h2>
+          <p class="lede mt-4">
+            Set the country and the app takes its weekend, units, currency, cash notes and tax display from it.
+            Several companies in different countries can share one database.
+          </p>
+        </div>
+        <div class="lg:col-span-2">
+          <div class="grid gap-3 sm:grid-cols-2">
+            {COUNTRIES.map(c => (
+              <div class="rounded-xl bg-white p-3 text-sm text-ink-700 ring-1 ring-ink-200">{c}</div>
+            ))}
+          </div>
+          <p class="mt-5 text-sm text-ink-600">
+            Phone app languages: English, Arabic, Urdu, French, Spanish, Portuguese, Turkish, Indonesian and German.
+            The back office follows Odoo's own translations.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section">
+    <div class="container-site">
+      <div class="max-w-3xl">
+        <div class="eyebrow">Price</div>
+        <h2 class="h2 mt-3">Pay once, not per rep per month</h2>
+        <p class="lede mt-4">
+          Prices on the Odoo App Store, dependencies included. No fee per user, per van or per year, and the
+          source code is yours. A distributor that grows from 10 to 60 reps pays the same.
+        </p>
+      </div>
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        {VAN_TIERS.map((t, i) => (
+          <div class={`flex flex-col rounded-2xl border bg-white p-6 ${i === VAN_TIERS.length - 1 ? 'border-brand-400 ring-2 ring-brand-200' : 'border-ink-200'}`}>
+            <h3 class="text-lg font-semibold">{t.name}</h3>
+            <div class="mt-3 text-3xl font-bold text-ink-900">{usd(t.total)}</div>
+            <div class="text-xs text-ink-500">one time</div>
+            <p class="mt-4 flex-1 text-sm text-ink-700">{t.fits}</p>
+            <a href={`/products/${t.key}/`} class="mt-5 text-sm font-semibold text-brand-600 hover:text-brand-700">What is in it &rarr;</a>
+          </div>
+        ))}
+      </div>
+      <p class="mt-6 text-sm text-ink-600">
+        Need help to set it up, import your price lists and train the team? We quote setup after a short call.
+        {' '}<a href="/contact/?source=van-sales-software-pricing" class="font-semibold text-brand-700 underline">Ask for a quote</a>
+        {' '}or buy directly on the <a href={STORE} target="_blank" rel="noopener" class="font-semibold text-brand-700 underline">Odoo App Store</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section bg-ink-50">
+    <div class="container-site">
+      <div class="max-w-3xl">
+        <div class="eyebrow">How it compares</div>
+        <h2 class="h2 mt-3">Against subscription field sales platforms and other van sales apps</h2>
+        <p class="lede mt-4">
+          We make this product, so read the table with that in mind. The other columns describe each kind of
+          product in general; individual vendors differ, and the
+          {' '}<a href="/van-sales-software/how-to-choose/" class="font-semibold text-brand-700 underline">buyer's guide</a>{' '}
+          names them and lists what each one is known for.
+        </p>
+      </div>
+      <div class="mt-10 overflow-x-auto rounded-2xl ring-1 ring-ink-200">
+        <table class="min-w-full bg-white text-left text-sm">
+          <thead class="bg-ink-100 text-ink-800">
+            <tr>
+              <th scope="col" class="p-4 font-semibold"></th>
+              <th scope="col" class="p-4 font-semibold text-brand-700">Way4Tech Van Sales</th>
+              <th scope="col" class="p-4 font-semibold">Subscription SFA or DMS platforms</th>
+              <th scope="col" class="p-4 font-semibold">Other van sales apps on the Odoo App Store</th>
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARE_ROWS.map(r => (
+              <tr class="border-t border-ink-100 align-top">
+                <th scope="row" class="p-4 font-semibold text-ink-800">{r.k}</th>
+                <td class="p-4 text-ink-800">{r.us}</td>
+                <td class="p-4 text-ink-600">{r.saas}</td>
+                <td class="p-4 text-ink-600">{r.store}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="grid gap-10 lg:grid-cols-3">
+        <div>
+          <div class="eyebrow">Limits</div>
+          <h2 class="h2 mt-3">What it does not do today</h2>
+          <p class="lede mt-4">
+            Better to read this here than find it after buying. If one of these is a must for you, tell us: several
+            are on the roadmap.
+          </p>
+        </div>
+        <ul class="space-y-3 lg:col-span-2">
+          {VAN_LIMITS.map(l => (
+            <li class="flex gap-3 rounded-xl bg-ink-50 p-4 text-sm text-ink-700 ring-1 ring-ink-200"><span class="text-ink-500">&#8211;</span><span>{l}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-ink-50">
+    <div class="container-site">
+      <div class="grid gap-10 lg:grid-cols-3">
+        <div>
+          <div class="eyebrow">Questions</div>
+          <h2 class="h2 mt-3">Van sales software FAQ</h2>
+          <p class="lede mt-4">
+            Something else? <a href="/contact/?source=van-sales-software" class="text-brand-600 underline">Ask us</a>
+            {' '}or read the <a href="/van-sales-software/how-to-choose/" class="text-brand-600 underline">buyer's checklist</a>.
+          </p>
+        </div>
+        <div class="space-y-3 lg:col-span-2">
+          {FAQS.map(f => (
+            <details class="group rounded-xl border border-ink-200 bg-white open:border-brand-200 open:bg-brand-50/30">
+              <summary class="flex cursor-pointer items-center justify-between gap-4 p-5 font-semibold">
+                <span>{f.q}</span>
+                <span class="text-brand-600 transition group-open:rotate-45">+</span>
+              </summary>
+              <p class="px-5 pb-5 text-ink-700">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="relative overflow-hidden rounded-3xl bg-odoo-gradient p-10 text-white sm:p-16">
+        <div class="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent-400/30 blur-3xl"></div>
+        <div class="relative max-w-2xl">
+          <h2 class="h2 text-white">See your own route on it before you decide.</h2>
+          <p class="lede mt-4 text-brand-100">
+            Open the demo on a phone, switch it to airplane mode and make a van sale, then reconnect. Or send us
+            your product list and one route, and we will show you your own day on a call.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href={DEMO} target="_blank" rel="noopener" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Open the live demo</a>
+            <a href="/contact/?source=van-sales-software" class="btn-secondary !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">Book a call</a>
+            <a href={whatsappHref(Astro.url.pathname)} target="_blank" rel="noopener" class="btn-secondary !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">WhatsApp us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <RelatedGuides />
+</Base>

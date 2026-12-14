@@ -1,0 +1,309 @@
+---
+import Base from '~/layouts/Base.astro';
+import RelatedGuides from '~/components/guides/RelatedGuides.astro';
+import { SITE } from '~/data/site';
+import { breadcrumb } from '~/utils/schema';
+import { VAN_LIMITS, VAN_TIERS, usd } from '~/data/van-sales';
+
+/*
+ * /van-sales-software/how-to-choose/ - buyer's guide.
+ *
+ * Catches "best van sales software", "van sales software comparison" and
+ * "<vendor> alternative". The vendor list repeats only what each vendor says
+ * about itself on its own public page, as read on CHECKED below. It carries
+ * no prices and no ratings for anyone else (same rule as /compare/), and the
+ * links are nofollow. When the list is re-checked, update CHECKED.
+ */
+
+const canonical = `${SITE.url}/van-sales-software/how-to-choose/`;
+const CHECKED = '26 November 2026';
+const top = VAN_TIERS[VAN_TIERS.length - 1];
+
+const CHECKLIST = [
+  {
+    t: 'Offline, for real',
+    q: [
+      'Can a van seller sell, print, collect and take returns with no signal at all, or only take orders?',
+      'Are credit limits and van stock still enforced when offline, or only when the phone reconnects?',
+      'When two phones sync the same customer, what wins, and can a record be saved twice?',
+    ],
+  },
+  {
+    t: 'Money control',
+    q: [
+      'Is every payment tied to specific invoices and to the person who collected it?',
+      'Is there an end of day with stock and cash counted by denomination, and a manager recount?',
+      'Can a shop be cash only, or blocked, by a rule rather than by memory?',
+      'What happens to cheques that bounce and promises that are broken?',
+    ],
+  },
+  {
+    t: 'Stock on the van',
+    q: [
+      'Is the van its own stock location in the same inventory as the depot?',
+      'Can goods come back into the van with a reason and a credit note, kept apart from sellable stock?',
+      'Can it suggest tomorrow\'s load and keep it within the van\'s weight and volume?',
+    ],
+  },
+  {
+    t: 'Prices and promotions',
+    q: [
+      'Are your real price lists used on the phone, per customer?',
+      'Does the phone apply schemes (free goods, slabs, bundles) the same way the office does?',
+      'Can you see what each promotion cost and claim the principal\'s share back?',
+    ],
+  },
+  {
+    t: 'Accounting and tax',
+    q: [
+      'Are sales, payments and stock moves real records in your accounting, or exported into it later?',
+      'Does the receipt meet your country\'s tax rules today, and who certified it?',
+      'Can several companies or currencies share one system?',
+    ],
+  },
+  {
+    t: 'People and proof',
+    q: [
+      'Does each role (order taker, van seller, driver, counter, manager) get its own simple screen?',
+      'Is there proof of the visit: GPS, photos, and a check for fake location?',
+      'Are targets, commission and KPIs calculated from the same records, not from a spreadsheet?',
+    ],
+  },
+  {
+    t: 'Ownership and cost',
+    q: [
+      'What does it cost at 10 reps, and at 60? Is the price per user, per month, or once?',
+      'Where does the data live, and can you take it with you?',
+      'Can you get the source code, or change the product yourself?',
+      'Who sets it up, imports your data and trains the team, and for how much?',
+    ],
+  },
+];
+
+const DEMO_TEST = [
+  'Put the phone in airplane mode.',
+  'Sell from the van to a shop with a promotion and print the receipt.',
+  'Collect part payment against two old invoices.',
+  'Try to sell on credit to a shop over its limit.',
+  'Take back a damaged item.',
+  'Reconnect, and check the invoice, the stock on the van and the cash expected at night all agree.',
+];
+
+const VENDORS = [
+  { group: 'Subscription field sales and distribution platforms', items: [
+    { n: 'Bizom', u: 'https://bizom.com/', k: 'Distributor management and sales force automation, van sales, a retailer ordering app, a WhatsApp ordering bot, image recognition for merchandising and AI agents.' },
+    { n: 'FieldAssist', u: 'https://www.fieldassist.com/', k: 'Sales force automation, distributor management, van sales, a B2B retailer app, retailer loyalty, perfect store and trade promotion management.' },
+    { n: 'BeatRoute', u: 'https://beatroute.io/', k: 'Sales force automation and distributor management with stock and credit checks, a retailer app and AI agents for ordering.' },
+    { n: 'Ivy Mobility', u: 'https://www.ivymobility.com/', k: 'Retail execution and route-to-market for large consumer goods companies, with van load suggestions and route optimisation.' },
+    { n: 'Salesforce Consumer Goods Cloud', u: 'https://www.salesforce.com/consumer-goods/', k: 'Visit planning, retail execution and trade promotion management on the Salesforce platform.' },
+    { n: 'Pepperi', u: 'https://www.pepperi.com/', k: 'Route accounting and direct store delivery with offline use, van stock, return authorisations and price hierarchies.' },
+    { n: 'SimplyDepo', u: 'https://www.simplydepo.com/', k: 'iOS and Android field sales with photo audits, route optimisation, offline use and a B2B portal.' },
+    { n: 'Repsly', u: 'https://www.repsly.com/', k: 'Retail execution with forms, photo galleries and optional shelf recognition.' },
+  ] },
+  { group: 'Other van sales apps on the Odoo App Store', items: [
+    { n: 'VanGo', u: 'https://apps.odoo.com/apps/modules/19.0/sc_base_vango', k: 'A Flutter Android app with GPS proof of visit and route compliance.' },
+    { n: 'Arure Distribution Management', u: 'https://apps.odoo.com/apps/modules/19.0/distribution_field_app', k: 'A field app with an offline queue, mock-GPS detection, day close and a pharma add-on.' },
+    { n: 'OdooStation FieldOpt', u: 'https://apps.odoo.com/apps/modules/20.0/os_customer_zones', k: 'A Flutter Android app with lots and expiry, a customer portal, an asset register and e-invoicing.' },
+    { n: 'CodeTrade Van Sales', u: 'https://apps.odoo.com/apps/modules/20.0/van_sales_route_codetrade', k: 'Weekly and fortnightly journey plans, suggested load templates and settlement.' },
+    { n: 'BambooForge Field Sales', u: 'https://apps.odoo.com/apps/modules/19.0/bambooforge_field_sales', k: 'Beat frequency, surveys, stamped photos and a large offline product cache.' },
+    { n: 'Sibyl FMCG Distribution', u: 'https://apps.odoo.com/apps/modules/19.0/sibyl_fmcg', k: 'An offline app with primary and secondary sales and a distributor stock ledger.' },
+  ] },
+];
+
+const FAQS = [
+  {
+    q: 'What is the best van sales software?',
+    a: 'The one that passes the airplane-mode test above with your own products, prices and promotions, and whose cost still makes sense at the number of reps you will have in three years. For a large consumer goods manufacturer with image recognition on its wish list, a subscription platform is often the better fit. For a distributor that wants van sales inside its own accounts and stock, with a one-time price, an Odoo based product usually is.',
+  },
+  {
+    q: 'Should I choose a subscription platform or software I own?',
+    a: 'Subscription platforms cost little to start and grow with every user you add; they also keep your data on their cloud and sit beside your accounting, joined by an integration. Owned software costs more on day one and nothing per rep afterwards, and keeps sales, stock and money in one database. Work out the cost for your fleet size over three years, then add the cost of the integration and the reconciling it causes.',
+  },
+  {
+    q: 'What should a van sales app do offline?',
+    a: 'At least: sell from the van with a receipt, take orders, collect money, take returns and add a new shop, while still enforcing credit rules and van stock. Then send everything once when the signal returns, without saving anything twice. Many apps do only order taking offline.',
+  },
+  {
+    q: 'Is Odoo good for van sales?',
+    a: 'Odoo itself has no van sales app: its standard sales, stock and accounting have no van stock settlement, field app or route planning. Van sales on Odoo comes from add-on modules such as ours, which use Odoo\'s own sales orders, stock locations, invoices and payments, so everything lands in the accounts without an integration.',
+  },
+];
+
+const schema = [
+  breadcrumb([
+    { name: 'Van sales software', path: '/van-sales-software/' },
+    { name: 'How to choose', path: '/van-sales-software/how-to-choose/' },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'How to choose van sales software: a buyer\'s checklist',
+    description: 'A checklist for choosing van sales and route sales software: offline, money control, van stock, promotions, accounting, proof of visit and total cost, with a ten-minute demo test.',
+    url: canonical,
+    mainEntityOfPage: canonical,
+    inLanguage: 'en',
+    image: `${SITE.url}/suites/distribution/phone-next-shop.webp`,
+    datePublished: '2026-12-14',
+    dateModified: '2026-12-14',
+    author: { '@id': `${SITE.url}/author/waqas-riasat/#person` },
+    publisher: { '@id': `${SITE.url}/#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base
+  title="How to Choose Van Sales Software: Buyer's Checklist"
+  description="How to choose van sales software: 23 questions on offline use, cash, van stock, promotions, tax and cost, a 10-minute demo test and the main vendors."
+  canonical={canonical}
+  structuredData={schema}
+>
+  <section class="relative overflow-hidden bg-ink-900 text-white">
+    <div class="absolute inset-0" style="background-image: radial-gradient(circle at 15% 10%, rgba(160,78,164,0.5) 0%, transparent 45%), radial-gradient(circle at 85% 90%, rgba(0,160,157,0.28) 0%, transparent 50%);"></div>
+    <div class="container-site relative py-14 sm:py-20">
+      <nav class="text-sm text-brand-200">
+        <a href="/" class="hover:text-white">Home</a>
+        {' / '}<a href="/van-sales-software/" class="hover:text-white">Van sales software</a>
+        {' / '}<span class="text-white">How to choose</span>
+      </nav>
+      <div class="mt-6 max-w-3xl">
+        <div class="eyebrow text-brand-300">Buyer's guide</div>
+        <h1 class="h1 mt-4">How to choose van sales software</h1>
+        <p class="lede mt-5 text-brand-100">
+          Every van sales product demos well on a good connection with a clean product list. The differences show
+          up offline, at the end of the day when cash and stock have to agree, and in the bill once you have forty
+          reps. This checklist is built around those three moments. We sell one of the products on the list, and
+          say so where it matters.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="max-w-3xl">
+        <div class="eyebrow">Checklist</div>
+        <h2 class="h2 mt-3">The questions to ask every vendor</h2>
+        <p class="lede mt-4">Ask for a yes or no, and then ask to see it.</p>
+      </div>
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        {CHECKLIST.map(c => (
+          <div class="rounded-2xl border border-ink-200 bg-white p-6">
+            <h3 class="text-lg font-semibold">{c.t}</h3>
+            <ul class="mt-4 space-y-2">
+              {c.q.map(q => (<li class="flex gap-2 text-sm text-ink-700"><span class="text-brand-600">?</span><span>{q}</span></li>))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-ink-50">
+    <div class="container-site">
+      <div class="grid gap-10 lg:grid-cols-2">
+        <div>
+          <div class="eyebrow">The demo test</div>
+          <h2 class="h2 mt-3">Ten minutes that tell you more than the brochure</h2>
+          <p class="lede mt-4">
+            Run this on every shortlisted product, on a phone, with the vendor watching. If the numbers do not agree
+            at the end, the product will cost you money every night.
+          </p>
+        </div>
+        <ol class="space-y-3">
+          {DEMO_TEST.map((d, i) => (
+            <li class="flex gap-3 rounded-xl bg-white p-4 text-sm text-ink-700 ring-1 ring-ink-200">
+              <span class="font-semibold text-brand-600">{i + 1}</span><span>{d}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="max-w-3xl">
+        <div class="eyebrow">The vendors</div>
+        <h2 class="h2 mt-3">Van sales and field sales software to look at</h2>
+        <p class="lede mt-4">
+          What each vendor says it is known for, from its own public page as read on {CHECKED}. We have not tested
+          the others, we do not rate them, and their prices change by region and plan, so ask each for a written
+          quote at your fleet size.
+        </p>
+      </div>
+      <div class="mt-10 space-y-10">
+        {VENDORS.map(g => (
+          <div>
+            <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-500">{g.group}</h3>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {g.items.map(v => (
+                <div class="rounded-2xl border border-ink-200 bg-white p-5">
+                  <a href={v.u} target="_blank" rel="nofollow noopener" class="font-semibold text-ink-900 hover:text-brand-700">{v.n}</a>
+                  <p class="mt-2 text-sm text-ink-600">{v.k}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        <div>
+          <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-500">Ours</h3>
+          <div class="mt-4 rounded-2xl border border-brand-300 bg-brand-50/40 p-6">
+            <a href="/van-sales-software/" class="text-lg font-semibold text-brand-700 hover:underline">Way4Tech Van Sales Enterprise</a>
+            <p class="mt-2 text-sm text-ink-700">
+              Van sales, pre-sales, delivery and a trade counter on Odoo Community, with one offline phone app for
+              every role, van settlement, credit risk bands, promotions and principal claims, GPS and visit proof, a
+              shop self-order app, returnables, expiry and tax receipts, in nine languages. {usd(top.total)} once,
+              source code included.
+            </p>
+            <p class="mt-4 text-sm font-semibold text-ink-800">Where another product may suit you better:</p>
+            <ul class="mt-2 space-y-1.5">
+              {VAN_LIMITS.map(l => (<li class="flex gap-2 text-sm text-ink-600"><span>&#8211;</span><span>{l}</span></li>))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-ink-50">
+    <div class="container-site">
+      <div class="grid gap-10 lg:grid-cols-3">
+        <div>
+          <div class="eyebrow">Questions</div>
+          <h2 class="h2 mt-3">Choosing van sales software</h2>
+        </div>
+        <div class="space-y-3 lg:col-span-2">
+          {FAQS.map(f => (
+            <details class="group rounded-xl border border-ink-200 bg-white open:border-brand-200 open:bg-brand-50/30">
+              <summary class="flex cursor-pointer items-center justify-between gap-4 p-5 font-semibold">
+                <span>{f.q}</span>
+                <span class="text-brand-600 transition group-open:rotate-45">+</span>
+              </summary>
+              <p class="px-5 pb-5 text-ink-700">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="relative overflow-hidden rounded-3xl bg-odoo-gradient p-10 text-white sm:p-16">
+        <div class="relative max-w-2xl">
+          <h2 class="h2 text-white">Run the demo test on ours.</h2>
+          <p class="lede mt-4 text-brand-100">The live demo is open. Use a phone, go offline, and check the numbers at the end.</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="https://distributor-demo.way4tech.com/" target="_blank" rel="noopener" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Open the live demo</a>
+            <a href="/van-sales-software/" class="btn-secondary !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">All features and prices</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <RelatedGuides />
+</Base>

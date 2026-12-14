@@ -27,7 +27,7 @@ const VAN_SALES_DEMO = {
 
 const ENTERPRISE_NOTE = {
   title: 'On Odoo 20? Van Sales Enterprise includes this module',
-  body: 'Van Sales Enterprise 20.0.9 is one module at one price with the base app and Van Sales included. It adds the offline phone app, GPS tracking, multi-company, Arabic and the industry features, and runs on Odoo 20 Community.',
+  body: 'Van Sales Enterprise for Odoo 20 is one module at one price with the base app and Van Sales included. It adds the offline phone app, GPS tracking, multi-company, Arabic and the industry features, and runs on Odoo 20 Community.',
   href: '/products/wt-sale-distributor-enterprise/',
   label: 'See Van Sales Enterprise',
 };

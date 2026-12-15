@@ -35,9 +35,30 @@ const ENTERPRISE_NOTE = {
 export const PRODUCT_EXTRAS: Record<string, ProductExtra> = {
   'wt-sale-distributor-enterprise': {
     whatsNew: {
-      title: 'What is new in 20.0.11',
+      title: 'What is new in 20.0.12',
       intro: 'One price, everything included. The base app and Van Sales come with it, it runs on Odoo 20 Community, and Odoo Enterprise is not needed. Below is what changed in the Odoo 20 build since 20.0.5.',
       items: [
+        { version: '20.0.12', title: 'Supervisors, delivery trips, a principal portal and WhatsApp', body: [
+          'Supervisors and area managers: give each team a leader who sees only his team\'s orders, visits, deliveries and money on the same phone app. An area manager switches between teams with one tap.',
+          'Approvals routed by amount: small requests go to the supervisor, bigger ones to the area manager and the rest to the office. A request nobody answers moves up after a few hours, 4 by default. Ride-along notes rate shelf, selling and money with three faces.',
+          'Delivery trips: plan tomorrow\'s trucks in one click by weight, volume and number of drops, with what did not fit listed and why. Stops in driving order with arrival times, morning or afternoon delivery chosen by the shop in its app, a load sheet PDF, and the driver works the trip on the phone, also without signal.',
+          'Principal portal at /principal: each brand owner gets a private login to its own sales, stock, promotions, claims and shelf counts. Never another brand, never your cost or margin, and shop names hidden unless you share them.',
+          'Shelf counts are kept, shown at the next visit and turned into shop sell-out; with two weeks of counts the suggested order can follow them. Bought vs sold per principal is in the free purchase bridge.',
+          'WhatsApp Business notices to shops (order confirmed, out for delivery, delivered, payment received, statement, overdue) and reply buttons: Reorder my usual, My balance, Talk to my rep. Needs your own Meta WhatsApp Business account, templates approved by Meta and Meta\'s fee per message. Test mode by default.',
+          'REST API with a hashed key per integration, scopes, rate limits, allowed addresses, expiry and a call log, an OpenAPI file and a docs page, and signed webhooks for orders, deliveries, payments, visits and trips.',
+          'Shop licence check: no sale to a shop whose licence is missing or ended, on every channel, offline included. Cold chain: the driver confirms the cold box and the temperature on delivery.',
+          'Every new feature has its own switch per company and is off until you turn it on.',
+        ], shots: [
+          s('/suites/distribution/phone-supervisor-team.webp', 'Supervisor home on the phone with sales, collections, drops and visits for his team of two only', 'A supervisor sees his team.', 390, 844, true),
+          s('/suites/distribution/phone-ride-along.webp', 'Ride-along note on the phone rating a rep on shelf, selling and collecting money with three faces', 'Ride-along note for a rep.', 390, 844, true),
+          s('/suites/distribution/delivery-trip.webp', 'Delivery trip form in Odoo with truck, driver, how full by weight, volume and drops, and stops with delivery windows and arrival times', 'A planned delivery trip.', 1000, 600),
+          s('/suites/distribution/phone-driver-trips.webp', 'Driver home on the phone with a planned trip card showing the truck, start time, drops and a Start trip button', 'The driver starts his trip.', 390, 844, true),
+          s('/suites/distribution/phone-principal-portal.webp', 'Principal portal on a phone with a brand owner scorecard: sales to shops, shops buying, days of stock and promotion spend', 'Principal portal scorecard.', 390, 844, true),
+          s('/suites/distribution/phone-shelf-count.webp', 'Suggested order on the phone with a Shelf box on each line and the last shelf count with its date', 'Shelf counts kept per visit.', 390, 844, true),
+          s('/suites/distribution/whatsapp-messages.webp', 'WhatsApp messages list in Odoo in test mode with order, delivery and statement notices per shop and the reason when one was not sent', 'WhatsApp notices in test mode.', 1000, 600),
+          s('/suites/distribution/phone-licence-whatsapp.webp', 'Shop screen on the phone blocking the sale because the licence ended, with Update licence and a WhatsApp yes or no choice', 'Licence check and WhatsApp opt-in.', 390, 844, true),
+          s('/suites/distribution/api-docs.webp', 'Built-in Van Sales API documentation page with scopes, error codes and endpoints', 'The built-in API docs page.', 1000, 700),
+        ] },
         { version: '20.0.11', title: 'Offers without signal, sell more, voice orders and pay by phone', body: [
           'One set of offer rules for the office and the phone: the driver sees the same offers and the same total the invoice will show, even without signal. Cartons count in units toward an offer.',
           'An offline van sale with an offer and cash is never refused: if the office total comes out lower, the extra cash is kept as the shop\'s credit, with one plain reason that managers see before closing the van day.',
@@ -108,8 +129,8 @@ export const PRODUCT_EXTRAS: Record<string, ProductExtra> = {
     sectionsReplace: {
       'Who It Is For': [
         'Good fit today: FMCG and consumer goods distributors, food and beverage, wholesale distribution, van sales and pre-sales companies, and cash and carry with a trade counter.',
-        'Built in on Odoo 20, switch on when needed: dairy and fresh routes, beverages with returnable crates, water and gas delivery, ice cream with freezers at shops, and countries that need tax receipts with a QR code.',
-        'Not a fit today: Pharma distribution and building materials such as cement. They need batch and licence controls or truck and weight planning that are not part of this product.',
+        'Built in on Odoo 20, switch on when needed: dairy and fresh routes, beverages with returnable crates, water and gas delivery, ice cream with freezers at shops, chilled goods with a temperature check on delivery, shops that need a valid licence, and countries that need tax receipts with a QR code.',
+        'Check with us first: pharma distribution and building materials such as cement. Odoo 20 has expiry dates, a shop licence check and delivery trips planned by truck weight, but the product is built around shop routes, so try your own rules and loads on the demo.',
         'Good to know: Buying from your suppliers is Odoo Purchase, and the free Demand to Purchase bridge drafts the purchase orders from what you sell. On Odoo 19 the module is at 19.0.5; the industry features and the other changes above are in the Odoo 20 build.',
       ],
     },
@@ -117,6 +138,19 @@ export const PRODUCT_EXTRAS: Record<string, ProductExtra> = {
   'wt-sale-distributor': { note: ENTERPRISE_NOTE, demo: VAN_SALES_DEMO },
   'wt-sale-distributor-van': { note: ENTERPRISE_NOTE, demo: VAN_SALES_DEMO },
   'wt-sale-distributor-purchase': {
+    whatsNew: {
+      title: 'What is new in 20.0.1.3',
+      intro: 'Free with Van Sales Enterprise on Odoo 20, released with Enterprise 20.0.12.',
+      items: [
+        { version: '20.0.1.3', title: 'Bought vs sold', body: [
+          'What you received from each principal next to what you sold to shops, month by month, per brand and product.',
+          'Bought and sold quantity and value, the stock change, and the share of what was bought that was sold.',
+          'In Purchase, Reporting, Bought vs Sold as a pivot, graph or list, and a Bought vs Sold button on the principal\'s contact.',
+        ], shots: [
+          s('/suites/distribution/bought-vs-sold.webp', 'Bought vs Sold pivot in Odoo Purchase with bought quantity, sold quantity, sold of bought percent and sold value per principal', 'Bought vs sold per principal.', 1000, 600),
+        ] },
+      ],
+    },
     note: {
       title: 'Free with Van Sales Enterprise',
       body: 'This bridge installs by itself when Van Sales Enterprise and Odoo Purchase are both on the database.',

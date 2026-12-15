@@ -25,7 +25,7 @@ const DEMO = 'https://distributor-demo.way4tech.com/';
 const STORE = 'https://apps.odoo.com/apps/modules/20.0/wt_sale_distributor_enterprise/';
 
 const DAY = [
-  { t: 'Morning load', d: 'The van is loaded from a suggested load sheet built from pre-orders and expected sales, within its weight and volume.' },
+  { t: 'Morning load', d: 'The van is loaded from a suggested load sheet built from pre-orders and expected sales, within its weight and volume. Delivery trucks leave on planned trips, filled by weight, volume and drops.' },
   { t: 'Next shop', d: 'The phone shows the next shop on the route with a short brief: usual order, money owed, missing items, offers.' },
   { t: 'Sell or take the order', d: 'Van sale with invoice and receipt on the spot, or an order for tomorrow\'s delivery, typed or said out loud. Offers and credit rules apply on the phone, with or without signal, the same way the invoice will.' },
   { t: 'Collect', d: 'Cash, cheque or bank against the right invoices, or a pay by phone link. A blocked or cash-only shop cannot slip through, even offline.' },
@@ -41,7 +41,7 @@ const INDUSTRIES = [
   { t: 'Tobacco and impulse goods', d: 'Tight cash control, risk bands per shop and van settlement every night.' },
   { t: 'Spares, electrical and hardware', d: 'Sizes and colours on one card, barcode scanning and a trade counter for walk-in buyers.' },
   { t: 'Cash and carry wholesale', d: 'The warehouse counter with a scanner and cash drawer next to the vans, in the same stock and books.' },
-  { t: 'Pharma and health products', d: 'Lots and expiry are covered. Licence checks per pharmacy and cold chain logs are not, so check the limits below.' },
+  { t: 'Pharma and health products', d: 'Lots and expiry, a licence check per pharmacy that stops sales once it ends, and a cold box temperature check on delivery. Check your own rules against the demo.' },
 ];
 
 const COUNTRIES = [
@@ -113,6 +113,26 @@ const FAQS = [
     a: 'Yes, when pay by phone is switched on. The rep shows a QR code or sends a link from the van, or the shop taps Pay now in its shop app. Payment goes through a provider you already use in Odoo, connected by a free bridge module. The invoice is marked paid only when the provider confirms, and the amount shows on the day settlement apart from the van cash. Local wallets such as JazzCash or Easypaisa work only if you have a provider module for them in Odoo.',
   },
   {
+    q: 'Can it send WhatsApp messages to shops?',
+    a: 'Yes, when WhatsApp is switched on. Shops that said yes get order confirmed, out for delivery, delivered and payment received notices, a monthly statement and overdue reminders from your own number. They can reply with buttons: Reorder my usual (a draft order for the rep), My balance or Talk to my rep. It uses the WhatsApp Business Cloud API, so you need your own Meta WhatsApp Business account, message templates approved by Meta, and you pay Meta\'s fee per message. Test mode keeps every message without sending it.',
+  },
+  {
+    q: 'Can our principals see their own figures?',
+    a: 'Yes, with the principal portal switched on. Each brand owner gets a private login at /principal with its own sales, stock, promotions, claims, shelf counts and bought vs sold. A principal never sees another brand, and never your cost or margin. Shop names are hidden unless you choose to share them; by default a principal sees a code, the shop type and the area.',
+  },
+  {
+    q: 'Can supervisors manage their own team?',
+    a: 'Yes. Give each team a supervisor and group teams under an area manager. A supervisor sees only his team\'s orders, visits, deliveries and money on the phone, and approvals go to him or to the area manager by amount, moving up if nobody answers within a few hours. Supervisors can also leave a ride-along note for a rep. The live map and the route profit screens still show the whole company today.',
+  },
+  {
+    q: 'Can it plan delivery trucks?',
+    a: 'Yes, with delivery trips switched on. One click fills tomorrow\'s trucks by weight, volume and number of drops, lists what did not fit and why, puts each trip in driving order with an arrival time per stop, and prints a load sheet. Shops can ask for a morning or afternoon delivery in their order app. The driver works the trip on the phone, with or without signal. Arrival times are estimates from distance and average speed, not live traffic.',
+  },
+  {
+    q: 'Is there an API for our ERP or e-shop?',
+    a: 'Yes. A REST API, switched on by an administrator, gives each integration its own key with scopes, a calls per minute limit, allowed addresses and an expiry date, and logs every call. It reads shops, products, prices, stock, orders, invoices, payments and visits and accepts orders with safe retries, always at your own prices. An OpenAPI file and a docs page come with it. Signed webhooks can tell your other systems about orders, deliveries, payments, visits and trips.',
+  },
+  {
     q: 'How long does it take to go live?',
     a: 'A distributor with clean product and customer lists can be selling on day one with the setup assistant: country, logo, products and shops from Excel, routes, staff, vans and the printer. Beyond that, the time goes on price lists, schemes, opening balances and training rather than on the software.',
   },
@@ -130,11 +150,11 @@ const schema = [
     '@id': `${canonical}#software`,
     name: 'Van Sales Enterprise',
     alternateName: ['Way4Tech Van Sales', 'Van Sales and Field Sales Enterprise for Odoo'],
-    description: 'Van sales and route sales software for distributors on Odoo: offline phone app for order takers, van sellers and drivers, van stock and settlement, cash and credit control, promotions that work offline, voice orders, pay by phone, principals, GPS tracking and a shop self-order app.',
+    description: 'Van sales and route sales software for distributors on Odoo: offline phone app for order takers, van sellers and drivers, van stock and settlement, cash and credit control, promotions that work offline, voice orders, pay by phone, principals with their own portal, supervisors and teams, delivery trips, WhatsApp notices, an API, GPS tracking and a shop self-order app.',
     applicationCategory: 'BusinessApplication',
     applicationSubCategory: 'Van sales and distribution management',
     operatingSystem: 'Android, iOS (browser install), Web',
-    softwareVersion: '20.0.11',
+    softwareVersion: '20.0.12',
     inLanguage: ['en', 'ar', 'ur', 'fr', 'es', 'pt', 'tr', 'id', 'de'],
     url: canonical,
     image: `${SITE.url}/suites/distribution/phone-next-shop.webp`,
@@ -144,6 +164,9 @@ const schema = [
       `${SITE.url}/suites/distribution/phone-tax-receipt-qr.webp`,
       `${SITE.url}/suites/distribution/phone-offer-offline.webp`,
       `${SITE.url}/suites/distribution/phone-voice-order.webp`,
+      `${SITE.url}/suites/distribution/phone-supervisor-team.webp`,
+      `${SITE.url}/suites/distribution/delivery-trip.webp`,
+      `${SITE.url}/suites/distribution/whatsapp-messages.webp`,
     ],
     featureList: FEATURE_GROUPS.map(g => g.title),
     offers: VAN_TIERS.map(t => ({
@@ -168,6 +191,20 @@ const SHOTS = [
   { src: '/suites/distribution/phone-confirm-sale.webp', alt: 'Big confirm screen on the phone showing the shop and amount before a van sale is saved', cap: 'Confirm before money moves.' },
   { src: '/suites/distribution/phone-tax-receipt-qr.webp', alt: 'Thermal receipt from a van sale with the seller VAT number and a ZATCA QR code', cap: 'Receipt with a tax QR code.' },
   { src: '/suites/distribution/phone-arabic-home.webp', alt: 'Van sales app home screen in Arabic with a right to left layout', cap: 'Arabic, right to left.' },
+];
+
+const R12_SHOTS = [
+  { src: '/suites/distribution/phone-supervisor-team.webp', alt: 'Supervisor home on the phone with sales, collections, drops and visits for his team of two only', cap: 'A supervisor sees his team.' },
+  { src: '/suites/distribution/phone-ride-along.webp', alt: 'Ride-along note on the phone rating a rep on shelf, selling and collecting money with three faces', cap: 'Ride-along note for a rep.' },
+  { src: '/suites/distribution/phone-driver-trips.webp', alt: 'Driver home on the phone with a planned trip card showing the truck, start time, drops and a Start trip button', cap: 'The driver starts his trip.' },
+  { src: '/suites/distribution/phone-principal-portal.webp', alt: 'Principal portal on a phone with a brand owner scorecard: sales to shops, shops buying, days of stock and promotion spend', cap: 'Principal portal scorecard.' },
+  { src: '/suites/distribution/phone-shelf-count.webp', alt: 'Suggested order on the phone with a Shelf box on each line and the last shelf count with its date', cap: 'Shelf counts kept per visit.' },
+  { src: '/suites/distribution/phone-licence-whatsapp.webp', alt: 'Shop screen on the phone blocking the sale because the licence ended, with Update licence and a WhatsApp yes or no choice', cap: 'Licence check and WhatsApp opt-in.' },
+];
+
+const R12_WIDE = [
+  { src: '/suites/distribution/delivery-trip.webp', alt: 'Delivery trip form in Odoo with truck, driver, how full by weight, volume and drops, and stops with delivery windows and arrival times', cap: 'A planned delivery trip.' },
+  { src: '/suites/distribution/whatsapp-messages.webp', alt: 'WhatsApp messages list in Odoo in test mode with order, delivery and statement notices per shop and the reason when one was not sent', cap: 'WhatsApp notices in test mode.' },
 ];
 
 const NEW_SHOTS = [
@@ -290,10 +327,45 @@ const NEW_SHOTS = [
   <section id="new" class="section">
     <div class="container-site">
       <div class="max-w-3xl">
+        <div class="eyebrow">New in 20.0.12</div>
+        <h2 class="h2 mt-3">Supervisors, delivery trips, a principal portal and WhatsApp</h2>
+        <p class="lede mt-4">
+          The latest release, free for existing buyers. Every feature in it has its own switch per company and is off
+          until you turn it on. WhatsApp needs your own Meta WhatsApp Business account, templates approved by Meta and
+          Meta's fee per message.
+        </p>
+      </div>
+      <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {R12_SHOTS.map(s => (
+          <figure class="overflow-hidden rounded-2xl bg-white ring-1 ring-ink-200">
+            <img src={s.src} alt={s.alt} width="390" height="844" loading="lazy" decoding="async" class="h-auto w-full" />
+            <figcaption class="px-2 py-2 text-xs text-ink-700">{s.cap}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        {R12_WIDE.map(s => (
+          <figure class="overflow-hidden rounded-2xl bg-white ring-1 ring-ink-200">
+            <img src={s.src} alt={s.alt} width="1000" height="600" loading="lazy" decoding="async" class="h-auto w-full" />
+            <figcaption class="px-3 py-2 text-xs text-ink-700">{s.cap}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="mt-6 text-sm text-ink-600">
+        Also in 20.0.12: bought vs sold per principal in the free purchase bridge, a REST API with signed webhooks,
+        a shop licence check that works offline, and a cold box temperature check on delivery. See
+        {' '}<a href="#features" class="font-semibold text-brand-700 underline">all features</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section pt-0">
+    <div class="container-site">
+      <div class="max-w-3xl">
         <div class="eyebrow">New in 20.0.11</div>
         <h2 class="h2 mt-3">Offers without signal, voice orders and pay by phone</h2>
         <p class="lede mt-4">
-          The December release, free for existing buyers. Each feature has its own switch per company and stays off
+          The release before, also free for existing buyers. Each feature has its own switch per company and stays off
           until you turn it on; offers without signal are on from the start.
         </p>
       </div>

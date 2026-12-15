@@ -35,9 +35,32 @@ const ENTERPRISE_NOTE = {
 export const PRODUCT_EXTRAS: Record<string, ProductExtra> = {
   'wt-sale-distributor-enterprise': {
     whatsNew: {
-      title: 'What is new in 20.0.9',
+      title: 'What is new in 20.0.11',
       intro: 'One price, everything included. The base app and Van Sales come with it, it runs on Odoo 20 Community, and Odoo Enterprise is not needed. Below is what changed in the Odoo 20 build since 20.0.5.',
       items: [
+        { version: '20.0.11', title: 'Offers without signal, sell more, voice orders and pay by phone', body: [
+          'One set of offer rules for the office and the phone: the driver sees the same offers and the same total the invoice will show, even without signal. Cartons count in units toward an offer.',
+          'An offline van sale with an offer and cash is never refused: if the office total comes out lower, the extra cash is kept as the shop\'s credit, with one plain reason that managers see before closing the van day.',
+          'Offer approvals by a manager, and offers given only to some channels: van, order taker, counter, shop app, call list or office.',
+          'A smarter suggested order: offers the shop can reach, what similar shops buy, stock to clear and items it missed last time, each with a short why. Lost sales are recorded, and out of stock the phone offers up to 3 substitutes.',
+          'Shop app: returns with photos, problem reports and order tracking in four steps.',
+          'Pay by phone with a link or QR code, through a payment provider you already use in Odoo and the free payment bridge. Marked paid only when the provider confirms.',
+          'Voice orders: the rep says the order and checks the list before it goes in the cart. Works with the phone\'s own speech recognition and no AI; an optional AI connector with your own key is off by default.',
+          'Each new feature has its own switch per company and stays off until you turn it on. Offers without signal are on from the start.',
+        ], shots: [
+          s('/suites/distribution/phone-offer-offline.webp', 'Van sale on the phone with a 5% offer applied to 12 juices and a hint to add more for the next offer step', 'Offers worked out on the phone.', 390, 844, true),
+          s('/suites/distribution/phone-offer-changed.webp', 'Check what changed screen on the phone: the office worked out the offer differently and the extra cash was kept as the shop credit', 'Extra cash kept as shop credit.', 390, 844, true),
+          s('/suites/distribution/offer-differences.webp', 'Offer Differences list in Odoo with the order, customer, van, reason and the totals on the phone and in the office', 'Offer differences for the manager.', 1100, 660),
+          s('/suites/distribution/phone-substitutes.webp', 'Not enough stock sheet on the phone offering two similar products instead, or ordering only what the warehouse has', 'Substitutes when stock is short.', 390, 844, true),
+          s('/suites/distribution/phone-voice-order.webp', 'Voice order check list on the phone with each spoken line matched to a product, quantity and carton or units', 'A voice order to check.', 390, 844, true),
+          s('/suites/distribution/phone-pay-by-phone.webp', 'Pay by phone sheet with the amount, a QR code for the shop to scan and a Send on WhatsApp button, in test mode', 'Pay by phone with a QR code.', 390, 844, true),
+          s('/suites/distribution/phone-shop-tracking.webp', 'Shop app account page with balance, overdue amount and each order tracked in four steps', 'Order tracking in the shop app.', 390, 844, true),
+        ] },
+        { version: '20.0.10', title: 'Ready for large fleets', body: [
+          'Each phone and each offline record carries its own id, so nothing is saved twice, and the server checks that a user may act on a shop, van or order before it accepts a change.',
+          'The catalogue is built once per price list, so a large range loads fast.',
+          'The phone app comes in English and eight more languages: Arabic, Urdu, French, Spanish, Portuguese, Turkish, Indonesian and German.',
+        ] },
         { version: '20.0.9', title: 'Easy to set up and easy to use', body: [
           'Setup assistant: country, logo, products and shops from Excel, routes made from your areas, staff with their job, vans, cash and the receipt printer.',
           'Health check with one-click fixes, and sign-in on the phone by scanning a QR code.',

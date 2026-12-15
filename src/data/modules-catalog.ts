@@ -10614,7 +10614,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.10.0.0",
+  "latestVersion": "20.0.11.0.0",
   "price": 4599.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_sale_distributor_enterprise/",

@@ -5,6 +5,9 @@
  * Every feature below was checked against the source code of the Odoo 20
  * release (Van Sales Enterprise 20.0.10, audit of 2026-12-03 in
  * Documents/van_sales_addons_plan/audit_2026_12/01_feature_inventory.md).
+ * The 20.0.11 lines (offers offline, sell more, shop app help, pay by phone,
+ * voice orders) follow the release reports R2_* and R4_voice_report.md in the
+ * same folder.
  * Do not add a line here for something that is planned: the honest limits
  * list is where planned work is mentioned, as not available.
  *
@@ -38,7 +41,7 @@ export const VAN_TIERS = [
     key: 'wt-sale-distributor-enterprise',
     name: 'Van Sales Enterprise',
     total: VAN_PRICES.base + VAN_PRICES.van + VAN_PRICES.enterprise,
-    fits: 'Everything on this page: the offline phone app for every role, settlement, credit control, promotions, principals, GPS, the shop app and the industry features.',
+    fits: 'Everything on this page: the offline phone app for every role, settlement, credit control, promotions that work offline, principals, GPS, the shop app, pay by phone, voice orders and the industry features.',
   },
 ];
 
@@ -64,6 +67,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       'Eight colour themes in light and dark, or your company colours. Larger text for users who need it.',
       'Help on every screen, tips that point at the button, read aloud, a big confirm before money or stock moves, and undo where it is safe.',
       'Sign in by scanning a QR code from the back office. No typing of server addresses.',
+      'Voice orders (switch per company): hold the microphone and say "5 carton Coke, 2 Pepsi". The phone\'s own speech recognition and a word matcher do the work, no AI needed. English, Urdu, Roman Urdu, Arabic and French numbers, cartons, packs and dozens, and your local product names.',
+      'Every voice order is shown as a list to check before anything goes in the cart. No signal? Type the order in the same box and the phone still reads it. Prices, offers, credit limits and stock apply as for any order.',
     ],
   },
   {
@@ -99,6 +104,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       'Catalogue with your price lists, stock, taxes, cartons and units, brand filters and pictures.',
       'Products with sizes and colours chosen from one card, with a quantity per size.',
       'Suggested order per shop with the reason in plain words, for example "sells about 3 a week, next visit in 7 days, 4 ordered not delivered yet".',
+      'Sell more (switch per company): the suggested order also offers products similar shops buy, stock to clear, items the shop missed last time and the next step of an offer, each with one short sentence on why. The rep ticks, changes or says no thanks, and a line refused twice stops coming back.',
+      'Lost sales recorded per product when the van or warehouse runs short. Out of stock, the phone offers up to 3 substitutes from your substitute lists or the same brand and size, and a refusal is kept so you see what to stock.',
       'Delivery app: the route\'s deliveries with signature or photo proof, part delivery, skip with a reason, goods returned and payment at the door.',
       'Warehouse counter for walk-in and credit customers with a barcode scanner, returns, refunds and a cash drawer count at close.',
     ],
@@ -114,6 +121,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       'Bands that the phone enforces even offline: credit, collect first, cash only or blocked. Over the limit needs a manager approval for that one sale.',
       'New shops added on the phone are cash only until a manager approves them, with owner details, ID and licence photos and the GPS pin.',
       'Debt ageing chips on the phone, a collection planner ordered by overdue and risk, and customer statements as PDF or 58/80 mm print.',
+      'Pay by phone (switch per company): a link or QR code from the van or the shop app, paid through a payment provider you already use in Odoo with the free payment bridge. The invoice is marked paid only when the provider confirms, and the money shows on the day settlement apart from the van cash.',
     ],
   },
   {
@@ -121,6 +129,10 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     title: 'Promotions, schemes and claims',
     lede: 'Trade schemes that the phone applies the same way the office does, with the cost known per line.',
     items: [
+      'One set of offer rules for the office and the phone, so the driver sees the offers and the total the invoice will show, even without signal.',
+      'Cartons count in units: a carton of 24 counts as 24 toward a "buy 12" offer. While selling, the phone shows the next step, such as "Add 2 more for 5% off".',
+      'An offline van sale with an offer and cash is never refused. If the office total comes out lower, the sale is made, the extra cash is kept as the shop\'s credit, and the difference has one plain reason that managers see before closing the van day.',
+      'New or changed offers can need a manager\'s approval, in the back office or on the phone, and an offer can be given only to some channels: van, order taker, counter, shop app, call list or office.',
       'Buy X get Y (the free product can differ), quantity slabs, amount slabs and bundle prices, pooled across a mix of products.',
       'Exclusive or stackable schemes with a priority, aimed at customer tags, territories, routes or price lists.',
       'Budgets per scheme or principal with alerts at 80% and 100%, and an automatic stop when the budget is used.',
@@ -168,6 +180,9 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       'Their usual order with the reason, offers, a minimum order amount and their own prices.',
       'Standing orders made the day before the visit, which the shop can pause.',
       'Balance, overdue amount, open invoices, last orders and a statement PDF, with the rep\'s call and WhatsApp buttons.',
+      'Order tracking in four steps (received, confirmed, on the van, delivered) with about how many stops are before the shop today.',
+      'Returns asked from the shop with up to 3 photos, which the route rep sees on the stop, and problem reports for missing, damaged or wrong goods that go to the right person as a to do.',
+      'Pay now on each open invoice, when pay by phone is switched on.',
     ],
   },
   {
@@ -199,6 +214,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       'Multi-company end to end: separate vans, routes, cash and customers per company, checked on every screen and every sync.',
       'A country preset for the weekend, kilometres or miles, kilograms or pounds and prices with or without tax, and cash denominations for 61 currencies.',
       'Built and tested for fleets of 200 vans, with more than 1,000 automated tests on each release.',
+      'Every new feature has its own switch per company and stays off until you turn it on, so a new release does not change a working day by surprise.',
       'Setup assistant (country, logo, products and shops from Excel, routes, staff, vans, receipt printer), a health check with one-click fixes, and settings a distribution manager can change without being an administrator.',
     ],
   },
@@ -208,9 +224,9 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
 export const VAN_LIMITS = [
   'No app in the Apple App Store. On iPhone it installs from the browser to the home screen; on Android there is also an APK.',
   'WhatsApp is click to chat and shared links, not the WhatsApp Business API. Shops cannot place an order by chatting.',
-  'The shop app shows what is owed but does not take online payment yet.',
+  'Pay by phone works through a payment provider set up in your Odoo. Local wallets such as JazzCash or Easypaisa need a provider module for them; the free payment bridge does not add one.',
   'No delivery trip planning that assigns orders to trucks by weight. Load capacity is checked on the van load only, so cement and steel distributors are not a fit.',
   'No portal where a principal logs in to see its own figures. The scorecard is printed or emailed.',
   'Tax receipts are live for Saudi Arabia (ZATCA QR). Pakistan FBR, Kenya eTIMS, Egypt ETA and Tunisia TEIF are prepared but need credentials and certification from each authority before they send anything.',
-  'No image recognition of shelves and no AI assistant. Suggestions, risk and trust scores are plain rules you can read.',
+  'No image recognition of shelves. Suggestions, risk and trust scores are plain rules you can read. AI is used only by the optional voice order connector, with your own key or your own server, and it is off by default. A local AI on a plain processor without a graphics card is too slow for the phone.',
 ];

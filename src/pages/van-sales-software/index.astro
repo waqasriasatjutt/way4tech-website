@@ -27,8 +27,8 @@ const STORE = 'https://apps.odoo.com/apps/modules/20.0/wt_sale_distributor_enter
 const DAY = [
   { t: 'Morning load', d: 'The van is loaded from a suggested load sheet built from pre-orders and expected sales, within its weight and volume.' },
   { t: 'Next shop', d: 'The phone shows the next shop on the route with a short brief: usual order, money owed, missing items, offers.' },
-  { t: 'Sell or take the order', d: 'Van sale with invoice and receipt on the spot, or an order for tomorrow\'s delivery. Promotions and credit rules apply as typed.' },
-  { t: 'Collect', d: 'Cash, cheque or bank against the right invoices. A blocked or cash-only shop cannot slip through, even offline.' },
+  { t: 'Sell or take the order', d: 'Van sale with invoice and receipt on the spot, or an order for tomorrow\'s delivery, typed or said out loud. Offers and credit rules apply on the phone, with or without signal, the same way the invoice will.' },
+  { t: 'Collect', d: 'Cash, cheque or bank against the right invoices, or a pay by phone link. A blocked or cash-only shop cannot slip through, even offline.' },
   { t: 'Finish day', d: 'Count stock and cash by note and coin, hand over, and the manager verifies. Shortages land on the right person.' },
   { t: 'Next morning', d: 'Managers read the DSR, missed shops are already on the tele-sales call list, and the depot reorder plan is ready.' },
 ];
@@ -70,7 +70,7 @@ const FAQS = [
   },
   {
     q: 'Does the van sales app work without internet?',
-    a: 'Yes. Orders, van sales, deliveries, collections, returns, new shops, store checks and surveys are saved on the phone and sent once when the signal returns. Credit bands and stock on the van are checked on the phone offline, and the server checks everything again when the data arrives, so a phone cannot create a sale the rules would have refused.',
+    a: 'Yes. Orders, van sales, deliveries, collections, returns, new shops, store checks and surveys are saved on the phone and sent once when the signal returns. Credit bands and stock on the van are checked on the phone offline, and the server checks everything again when the data arrives, so a phone cannot create a sale the rules would have refused. Offers, free goods and the cash to collect are worked out on the phone with the same rules as the office. If the office total comes out lower when the sale arrives, the sale is still made and the extra cash is kept as the shop\'s credit, with the reason shown to the driver and the manager.',
   },
   {
     q: 'Which phones and printers does it support?',
@@ -98,7 +98,19 @@ const FAQS = [
   },
   {
     q: 'Can shops order by themselves?',
-    a: 'Yes. Each shop can get a link to its own order page with its usual order, its prices, current offers and its balance and statement. Standing orders can create the order the day before the visit.',
+    a: 'Yes. Each shop can get a link to its own order page with its usual order, its prices, current offers and its balance and statement. Standing orders can create the order the day before the visit. Shops can also follow each order in four steps, ask for a return with photos, report a problem and, when pay by phone is on, pay open invoices from the same page.',
+  },
+  {
+    q: 'Can reps take an order by voice?',
+    a: 'Yes, when voice orders are switched on. The rep holds the microphone and says the order, for example "5 carton Coke, 2 Pepsi", in English, Urdu, Roman Urdu, Arabic or French. The phone\'s own speech recognition and a word matcher turn it into a list the rep checks before anything goes in the cart. It knows cartons and your local product names. Without signal the rep can type the same order and the phone still reads it.',
+  },
+  {
+    q: 'Does it use AI?',
+    a: 'Not unless you want it to. Voice orders, suggestions and scores work without AI. An optional connector, off by default, can ask an AI model about words the phone cannot place, and it can only pick from your own products. You bring your own key (Groq, OpenAI, Anthropic or Google Gemini) or run a local model with Ollama, LM Studio or llama.cpp. A local model needs a graphics card or Apple silicon: on a plain processor one order took 150 seconds or more in our tests, which is too slow for a rep at a shop.',
+  },
+  {
+    q: 'Can shops pay by phone?',
+    a: 'Yes, when pay by phone is switched on. The rep shows a QR code or sends a link from the van, or the shop taps Pay now in its shop app. Payment goes through a provider you already use in Odoo, connected by a free bridge module. The invoice is marked paid only when the provider confirms, and the amount shows on the day settlement apart from the van cash. Local wallets such as JazzCash or Easypaisa work only if you have a provider module for them in Odoo.',
   },
   {
     q: 'How long does it take to go live?',
@@ -118,11 +130,11 @@ const schema = [
     '@id': `${canonical}#software`,
     name: 'Van Sales Enterprise',
     alternateName: ['Way4Tech Van Sales', 'Van Sales and Field Sales Enterprise for Odoo'],
-    description: 'Van sales and route sales software for distributors on Odoo: offline phone app for order takers, van sellers and drivers, van stock and settlement, cash and credit control, promotions, principals, GPS tracking and a shop self-order app.',
+    description: 'Van sales and route sales software for distributors on Odoo: offline phone app for order takers, van sellers and drivers, van stock and settlement, cash and credit control, promotions that work offline, voice orders, pay by phone, principals, GPS tracking and a shop self-order app.',
     applicationCategory: 'BusinessApplication',
     applicationSubCategory: 'Van sales and distribution management',
     operatingSystem: 'Android, iOS (browser install), Web',
-    softwareVersion: '20.0',
+    softwareVersion: '20.0.11',
     inLanguage: ['en', 'ar', 'ur', 'fr', 'es', 'pt', 'tr', 'id', 'de'],
     url: canonical,
     image: `${SITE.url}/suites/distribution/phone-next-shop.webp`,
@@ -130,6 +142,8 @@ const schema = [
       `${SITE.url}/suites/distribution/phone-next-shop.webp`,
       `${SITE.url}/suites/distribution/setup-assistant.webp`,
       `${SITE.url}/suites/distribution/phone-tax-receipt-qr.webp`,
+      `${SITE.url}/suites/distribution/phone-offer-offline.webp`,
+      `${SITE.url}/suites/distribution/phone-voice-order.webp`,
     ],
     featureList: FEATURE_GROUPS.map(g => g.title),
     offers: VAN_TIERS.map(t => ({
@@ -154,6 +168,15 @@ const SHOTS = [
   { src: '/suites/distribution/phone-confirm-sale.webp', alt: 'Big confirm screen on the phone showing the shop and amount before a van sale is saved', cap: 'Confirm before money moves.' },
   { src: '/suites/distribution/phone-tax-receipt-qr.webp', alt: 'Thermal receipt from a van sale with the seller VAT number and a ZATCA QR code', cap: 'Receipt with a tax QR code.' },
   { src: '/suites/distribution/phone-arabic-home.webp', alt: 'Van sales app home screen in Arabic with a right to left layout', cap: 'Arabic, right to left.' },
+];
+
+const NEW_SHOTS = [
+  { src: '/suites/distribution/phone-offer-offline.webp', alt: 'Van sale on the phone with a 5% offer applied to 12 juices and a hint to add more for the next offer step', cap: 'Offers worked out on the phone.' },
+  { src: '/suites/distribution/phone-offer-changed.webp', alt: 'Check what changed screen on the phone: the office worked out the offer differently and the extra cash was kept as the shop credit', cap: 'Extra cash kept as shop credit.' },
+  { src: '/suites/distribution/phone-substitutes.webp', alt: 'Not enough stock sheet on the phone offering two similar products instead, or ordering only what the warehouse has', cap: 'Substitutes when stock is short.' },
+  { src: '/suites/distribution/phone-voice-order.webp', alt: 'Voice order check list on the phone with each spoken line matched to a product, quantity and carton or units', cap: 'A voice order to check.' },
+  { src: '/suites/distribution/phone-pay-by-phone.webp', alt: 'Pay by phone sheet with the amount, a QR code for the shop to scan and a Send on WhatsApp button, in test mode', cap: 'Pay by phone with a QR code.' },
+  { src: '/suites/distribution/phone-shop-tracking.webp', alt: 'Shop app account page with balance, overdue amount and each order tracked in four steps', cap: 'Order tracking in the shop app.' },
 ];
 ---
 <Base
@@ -261,6 +284,27 @@ const SHOTS = [
         {' '}<a class="font-semibold text-brand-700 underline" href="/odoo-guides/odoo-distribution-management/">distribution management guide</a>
         {' '}and the <a class="font-semibold text-brand-700 underline" href="/downloads/guides/odoo-distribution-management.pdf">PDF manual</a>.
       </p>
+    </div>
+  </section>
+
+  <section id="new" class="section">
+    <div class="container-site">
+      <div class="max-w-3xl">
+        <div class="eyebrow">New in 20.0.11</div>
+        <h2 class="h2 mt-3">Offers without signal, voice orders and pay by phone</h2>
+        <p class="lede mt-4">
+          The December release, free for existing buyers. Each feature has its own switch per company and stays off
+          until you turn it on; offers without signal are on from the start.
+        </p>
+      </div>
+      <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {NEW_SHOTS.map(s => (
+          <figure class="overflow-hidden rounded-2xl bg-white ring-1 ring-ink-200">
+            <img src={s.src} alt={s.alt} width="390" height="844" loading="lazy" decoding="async" class="h-auto w-full" />
+            <figcaption class="px-2 py-2 text-xs text-ink-700">{s.cap}</figcaption>
+          </figure>
+        ))}
+      </div>
     </div>
   </section>
 

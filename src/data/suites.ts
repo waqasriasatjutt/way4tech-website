@@ -552,7 +552,7 @@ export const SUITES: Suite[] = [
     description: 'Van sales and distribution for Odoo 19 and 20: order taker and delivery apps, van stock, cash collection, and Van Sales Enterprise for Odoo 20 with one price for everything, multi-company, Arabic and industry features.',
     h1: 'Distribution and van sales software on Odoo',
     lede: 'For distributors and FMCG companies that sell on routes: salesmen take orders at the shop, drivers deliver and collect cash, and managers see it all by route. Van Sales Enterprise for Odoo 20 puts all of it in one module at one price.',
-    badge: 'New: Enterprise 20.0.10 for Odoo 20',
+    badge: 'New: Enterprise 20.0.11 for Odoo 20',
     intro: [
       'Van Sales and Field Sales Management gives you two mobile apps and a back office. The Order Taker app runs the day: routes and stops, check-in at the shop, the catalogue with prices and stock, and an order or a reason for no order. The Delivery app handles full or partial delivery with back orders, a customer signature, cash or bank collection and returns from the field.',
       'Van Sales adds vans with their own stock location, loading and unloading, and selling straight from the van with delivery, invoice and cash in one step. Van Sales Enterprise includes both of them and adds one phone app for every role that keeps working without signal, live GPS tracking and route replay, suggested orders, credit risk bands, route order, promotions and free goods, incentives, principals and claims, and a manager cockpit on the phone.',
@@ -560,16 +560,24 @@ export const SUITES: Suite[] = [
       'Route selling fails on small things: a salesman who cannot see what the shop already owes, a driver who delivers half a load with nowhere to put the rest, cash that reaches the office a day behind the paperwork. Each of those has somewhere to go here.',
     ],
     modules: [
-      { key: 'wt-sale-distributor-enterprise', role: 'Everything in one module: the base app and Van Sales are included. Offline phone app, GPS tracking, suggested orders, credit control, promotions, principals and claims, multi-company, Arabic and the industry features. The Odoo 20 build is 20.0.10.' },
+      { key: 'wt-sale-distributor-enterprise', role: 'Everything in one module: the base app and Van Sales are included. Offline phone app, GPS tracking, suggested orders, credit control, promotions, principals and claims, multi-company, Arabic and the industry features, plus offers that work offline, voice orders and pay by phone. The Odoo 20 build is 20.0.11.' },
       { key: 'wt-sale-distributor', role: 'The base app on its own: Order Taker and Delivery apps, routes and beat plans, proof of delivery, cash collection and reports.' },
       { key: 'wt-sale-distributor-van', role: 'Vans with their own stock, loading and unloading, selling from the van, returns and thermal receipts. Needs the base module and Odoo Fleet.' },
       { key: 'wt-sale-distributor-purchase', role: 'Free bridge between Enterprise and Odoo Purchase: a reorder plan per depot from what you sell, then draft purchase orders per vendor.' },
     ],
     whatsNew: {
       title: 'What is new in Van Sales Enterprise for Odoo 20',
-      intro: 'Five releases since 20.0.5, all part of the same module and the same price.',
+      intro: 'Six releases since 20.0.5, all part of the same module and the same price.',
       href: '/products/wt-sale-distributor-enterprise/',
       items: [
+        { version: '20.0.11', title: 'Offers without signal, sell more, voice orders and pay by phone', body: 'One set of offer rules on the phone and in the office, so offers and totals are right with no signal, cartons count in units toward an offer, and extra cash from an offline sale is kept as the shop\'s credit instead of being refused. Offer approvals and offers per sales channel. A smarter suggested order with a reason on every line, lost sales, and up to 3 substitutes when stock runs short. In the shop app: returns with photos, problem reports and order tracking. Pay by phone with a link or QR code through a payment provider you use in Odoo, and voice orders that work without AI. Every new feature has its own switch and is off until you turn it on.', shots: [
+          shot('/suites/distribution/phone-offer-offline.webp', 'Van sale on the phone with a 5% offer applied to 12 juices and a hint to add more for the next offer step', 'Offers worked out on the phone.', 390, 844, true),
+          shot('/suites/distribution/phone-offer-changed.webp', 'Check what changed screen on the phone: the office worked out the offer differently and the extra cash was kept as the shop credit', 'Extra cash kept as shop credit.', 390, 844, true),
+          shot('/suites/distribution/phone-substitutes.webp', 'Not enough stock sheet on the phone offering two similar products instead, or ordering only what the warehouse has', 'Substitutes when stock is short.', 390, 844, true),
+          shot('/suites/distribution/phone-voice-order.webp', 'Voice order check list on the phone with each spoken line matched to a product, quantity and carton or units', 'A voice order to check.', 390, 844, true),
+          shot('/suites/distribution/phone-pay-by-phone.webp', 'Pay by phone sheet with the amount, a QR code for the shop to scan and a Send on WhatsApp button, in test mode', 'Pay by phone with a QR code.', 390, 844, true),
+          shot('/suites/distribution/phone-shop-tracking.webp', 'Shop app account page with balance, overdue amount and each order tracked in four steps', 'Order tracking in the shop app.', 390, 844, true),
+        ] },
         { version: '20.0.10', title: 'Ready for large fleets', body: 'Hardened for teams running 200 vans: each phone and each offline record carries its own id so nothing is saved twice, the server checks that a user may act on a shop, van or order before it accepts a change, a phone with the wrong clock cannot stamp a visit in the future, and the catalogue is built once per price list so a large range loads fast. In the field app: one money format everywhere, order takers can take goods back, a shift left open since yesterday says so, and empty report screens point at the step that fills them. The phone app comes in English and eight more languages: Arabic, Urdu, French, Spanish, Portuguese, Turkish, Indonesian and German.' },
         { version: '20.0.9', title: 'Easy to set up', body: 'A setup assistant (country, logo, products and shops from Excel, routes, staff, vans, receipt printer), a health check with one-click fixes, sign-in on the phone by scanning a QR code, and settings a distribution manager can change without being an administrator. Help on every screen, a "?" on the phone, tips, read aloud, a big confirm button, undo and sounds.', shots: [
           shot('/suites/distribution/setup-assistant.webp', 'Setup assistant in Odoo with steps for country, logo, products and shops from Excel, routes, staff, vans and the receipt printer', 'The setup assistant.', 1440, 900),
@@ -624,7 +632,7 @@ export const SUITES: Suite[] = [
     faqs: [
       { q: 'Which module do I start with?', a: 'On Odoo 20 most distributors take Van Sales Enterprise: one module, one price, with the base app and Van Sales included. If you only need order taking and delivery, the base app works on its own, and Van Sales adds stock on the van.' },
       { q: 'Do I need Odoo Enterprise?', a: 'No. Van Sales Enterprise runs on Odoo 20 Community. It needs Sales, Inventory, Accounting and Fleet, which are all in Community.' },
-      { q: 'Do the field apps work offline?', a: 'Yes, with Enterprise. Sales, orders, deliveries, collections, returns and new shops are kept on the phone and sent when the signal is back.' },
+      { q: 'Do the field apps work offline?', a: 'Yes, with Enterprise. Sales, orders, deliveries, collections, returns and new shops are kept on the phone and sent when the signal is back. On Odoo 20, offers and the cash to collect are worked out on the phone too, with the same rules as the office.' },
       { q: 'Does it work for more than one company or country?', a: 'Yes. Every setting is per company, staff can switch company on the phone, money follows each company\'s currency, and the phone app works in Arabic with a right to left layout as well as English.' },
       { q: 'We sell drinks in crates, or milk and bread. Is that covered?', a: 'Yes, on Odoo 20. Returnable crates and bottles with deposits, and fresh goods with expiry dates and oldest first, are built in. Switch on the ones you need in Settings.' },
       { q: 'Can it print tax receipts with a QR code?', a: 'Yes. Tax receipts for your country are built in, for example the Saudi ZATCA QR on the receipt, with receipt numbers per van.' },

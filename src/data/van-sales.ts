@@ -10,6 +10,11 @@
  * same folder. The 20.0.12 lines (WhatsApp, principal portal, shelf counts,
  * bought vs sold, supervisors and teams, delivery trips, API and webhooks, shop
  * licence, cold chain) follow R3_integrator_report.md and R3_a/b/c_report.md.
+ * The 20.0.13 lines (photo orders, local names offline, shops that order by
+ * themselves, WhatsApp orders, faster entry, ideas, ask your data, MCP, shelf
+ * photo hint) follow R4_integrator_report.md and R4_a/b/c_report.md. Any AI
+ * wording must stay with the honest line in VAN_LIMITS: optional, off by
+ * default, no AI fees from us, the customer's own key or local model.
  * Do not add a line here for something that is planned: the honest limits
  * list is where planned work is mentioned, as not available.
  *
@@ -43,7 +48,7 @@ export const VAN_TIERS = [
     key: 'wt-sale-distributor-enterprise',
     name: 'Van Sales Enterprise',
     total: VAN_PRICES.base + VAN_PRICES.van + VAN_PRICES.enterprise,
-    fits: 'Everything on this page: the offline phone app for every role, settlement, credit control, promotions that work offline, principals with their own portal, supervisors and teams, delivery trips, GPS, the shop app, pay by phone, voice orders, WhatsApp notices, an API and the industry features.',
+    fits: 'Everything on this page: the offline phone app for every role, settlement, credit control, promotions that work offline, principals with their own portal, supervisors and teams, delivery trips, GPS, the shop app, shops that order by themselves, pay by phone, voice and photo orders, WhatsApp notices and orders, ideas for managers, an API and the industry features.',
   },
 ];
 
@@ -71,6 +76,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       'Sign in by scanning a QR code from the back office. No typing of server addresses.',
       'Voice orders (switch per company): hold the microphone and say "5 carton Coke, 2 Pepsi". The phone\'s own speech recognition and a word matcher do the work, no AI needed. English, Urdu, Roman Urdu, Arabic and French numbers, cartons, packs and dozens, and your local product names.',
       'Every voice order is shown as a list to check before anything goes in the cart. No signal? Type the order in the same box and the phone still reads it. Prices, offers, credit limits and stock apply as for any order.',
+      'Your word list of local product names (koka kola, doodh) travels with "Save today for offline", so voice and typed orders know them on a phone that has not been online that day.',
     ],
   },
   {
@@ -107,6 +113,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       'Products with sizes and colours chosen from one card, with a quantity per size.',
       'Suggested order per shop with the reason in plain words, for example "sells about 3 a week, next visit in 7 days, 4 ordered not delivered yet".',
       'Sell more (switch per company): the suggested order also offers products similar shops buy, stock to clear, items the shop missed last time and the next step of an offer, each with one short sentence on why. The rep ticks, changes or says no thanks, and a line refused twice stops coming back.',
+      'Faster order entry, no AI (switch per company): Same as last time puts the shop\'s last order in the cart, a big number pad with the shop\'s usual quantities, usual products first, and burst scanning item after item. Each order records how it was entered and how long it took.',
       'Lost sales recorded per product when the van or warehouse runs short. Out of stock, the phone offers up to 3 substitutes from your substitute lists or the same brand and size, and a refusal is kept so you see what to stock.',
       'Delivery app: the route\'s deliveries with signature or photo proof, part delivery, skip with a reason, goods returned and payment at the door.',
       'Cold chain (switch per company): the driver confirms the cold box and the temperature on delivery, and a reading out of range raises an alert for the office.',
@@ -192,6 +199,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       'Supervisors and area managers (switch per company): give each team a leader who sees only his team\'s orders, visits, deliveries and money on the same phone app. An area manager switches between teams with one tap.',
       'Approvals routed by amount: small requests go to the supervisor, bigger ones to the area manager and the rest to the office. A request nobody answers moves up after a few hours, 4 by default.',
       'Ride-along notes: the supervisor rides with a rep, rates shelf, selling and money with three faces, and the rep gets the note on the phone.',
+      'Ideas for managers (switch per company): six night jobs look for shops slipping away, van load changes, unusual discounts, returns or cash, who to chase for money, a one-line brief per shop for tomorrow and data to tidy. Each idea gives its reason from your own numbers, and nothing changes until a manager taps Do it. Not now asks why, and the same idea does not come back. They work without AI; with AI set up, AI only rewords the reason.',
     ],
   },
   {
@@ -205,6 +213,10 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       'Order tracking in four steps (received, confirmed, on the van, delivered) with about how many stops are before the shop today.',
       'Returns asked from the shop with up to 3 photos, which the route rep sees on the stop, and problem reports for missing, damaged or wrong goods that go to the right person as a to do.',
       'Pay now on each open invoice, when pay by phone is switched on.',
+      'Shops that order by themselves (switch per company): mark a route, a shop or one stop. The rep stops visiting, and the van only comes when there is a delivery.',
+      'A self-order confirms by itself only when it passes credit, stock, the shop licence, your price and offer rules and a check for an order much bigger than usual. Anything else waits for the rep or supervisor with the reason written on the order.',
+      'Cut-off times per company or route set the delivery day, and the shop app shows it. A WhatsApp reminder can go out before the cut-off with Send my usual and Not today buttons, through a Meta utility template on your own account.',
+      'After the cut-off, next-day delivery trips for those routes are drafted by themselves. A person releases them.',
     ],
   },
   {
@@ -229,7 +241,22 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       'WhatsApp needs your own Meta WhatsApp Business account, message templates approved by Meta, and Meta\'s fee per message, which Meta bills to you. A free bridge lets it share one number with our WhatsApp Connector.',
       'REST API with its own key per integration: scopes, calls per minute, allowed addresses, an expiry date and a call log. Only a hash of each key is stored, and only administrators can make one.',
       'Read shops, products, prices, stock, orders, invoices, payments and visits, and send orders with safe retries. Your price list always wins, and no answer contains your cost or margin. An OpenAPI file and a docs page are built in.',
+      'MCP server (switch per company) so an AI assistant such as Claude or ChatGPT can read the same reports, shops, stock and orders with a REST API key. With a draft scope it can make draft orders, notes and ideas; it never confirms anything.',
       'Signed webhooks to your ERP, BI tool or n8n for orders, deliveries, payments, visits and trips, with retries and a pause after repeated failures.',
+    ],
+  },
+  {
+    id: 'ai',
+    title: 'AI helpers, optional',
+    lede: 'Off by default, and everything else on this page works without them. You use your own AI key or a local model; we charge no AI fees. AI only proposes: nothing is confirmed without a person or the rule checks.',
+    items: [
+      'Photo of an order list (switch per company): the rep photographs the shop\'s written or printed list. The server reads it in the background with a vision AI model while the rep keeps working, and our own matcher finds the products, cartons and local names.',
+      'Every line read from a photo is shown in amber to check, and nothing enters the cart until the rep taps Add to order. Without AI or without signal, the photo stays beside an empty list and the rep picks the products by hand.',
+      'Suggested local names (switch per company): at night, AI suggests how shops write each product in Urdu, Arabic and Roman Urdu. A manager approves them before they are used.',
+      'Orders by WhatsApp text or voice note: our matcher reads the lines first and AI is asked only about lines it does not know. The shop gets the order back as a list, nothing is ordered until it taps Yes, send it, and by default a person still checks it.',
+      'Ask your data: type a question such as "sales this month by rep" in English, Urdu, Roman Urdu, Arabic or French. It is answered from 12 fixed reports, run with the user\'s own access, so a supervisor sees only his team. No free SQL.',
+      'Shelf photo hint: at night a vision AI looks at store check photos for your brands, rough facings and empty space. It is a hint for the manager, never a score.',
+      'AI works with your own key (Groq, Google Gemini, OpenAI and others) or a local Ollama on a machine with a graphics card or Apple silicon. An administrator can cap the number of AI calls a month.',
     ],
   },
   {
@@ -250,7 +277,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     items: [
       'Multi-company end to end: separate vans, routes, cash and customers per company, checked on every screen and every sync.',
       'A country preset for the weekend, kilometres or miles, kilograms or pounds and prices with or without tax, and cash denominations for 61 currencies.',
-      'Built and tested for fleets of 200 vans, with more than 1,200 automated tests on each release.',
+      'Built and tested for fleets of 200 vans, with more than 1,300 automated tests on each release.',
       'Every new feature has its own switch per company and stays off until you turn it on, so a new release does not change a working day by surprise.',
       'Setup assistant (country, logo, products and shops from Excel, routes, staff, vans, receipt printer), a health check with one-click fixes, and settings a distribution manager can change without being an administrator.',
     ],
@@ -260,10 +287,14 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
 /** Not in the product today. Shown on both pages so nobody buys on a guess. */
 export const VAN_LIMITS = [
   'No app in the Apple App Store. On iPhone it installs from the browser to the home screen; on Android there is also an APK.',
-  'WhatsApp messages need your own Meta WhatsApp Business account, templates approved by Meta and Meta\'s fee per message. Until the account is saved, nothing is sent. It is tested in test mode; the live connection is made with each customer\'s own Meta account. Shops reorder with a button; a typed message is not read as an order.',
+  'WhatsApp messages need your own Meta WhatsApp Business account, templates approved by Meta and Meta\'s fee per message. Until the account is saved, nothing is sent. It is tested in test mode; the live connection is made with each customer\'s own Meta account. Reading orders typed or spoken on WhatsApp is off by default, and an order is placed only after the shop taps Yes, send it.',
   'Pay by phone works through a payment provider set up in your Odoo. Local wallets such as JazzCash or Easypaisa need a provider module for them; the free payment bridge does not add one.',
   'Arrival times on delivery trips are worked out from straight-line distance, a road factor and an average speed, not from live traffic.',
   'A supervisor sees only his team on the phone, but the live map and the route profit and collection screens still show the whole company.',
   'Tax receipts are live for Saudi Arabia (ZATCA QR). Pakistan FBR, Kenya eTIMS, Egypt ETA and Tunisia TEIF are prepared but need credentials and certification from each authority before they send anything.',
-  'No image recognition of shelves. Suggestions, risk and trust scores are plain rules you can read. AI is used only by the optional voice order connector, with your own key or your own server, and it is off by default. A local AI on a plain processor without a graphics card is too slow for the phone.',
+  'AI is optional and off by default, and we charge no AI fees. It uses your own key (Groq, Google Gemini, OpenAI and others) or a local Ollama on a machine with a graphics card or Apple silicon; a local model on a plain processor without one is too slow. AI only proposes: nothing is confirmed without a person or the rule checks, and everything works with AI off and offline. Suggestions, risk and trust scores are plain rules you can read.',
+  'Photo orders need a vision AI model and a signal to send the photo. How well a list is read depends on the model and the writing: printed lists read better than handwriting, and Urdu handwriting most often needs fixing, which is why every line waits for the rep.',
+  'The shelf photo hint shows brands seen, rough facings and empty space. It cannot tell exact products, sizes, counts, shelf position or prices.',
+  'Ask your data answers only what its 12 fixed reports cover. Ideas are made once a night, not during the day.',
+  'Without WhatsApp, the reminder before the cut-off is only the line in the shop app; there is no push notification.',
 ];

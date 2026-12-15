@@ -30,7 +30,7 @@ const DAY = [
   { t: 'Sell or take the order', d: 'Van sale with invoice and receipt on the spot, or an order for tomorrow\'s delivery, typed or said out loud. Offers and credit rules apply on the phone, with or without signal, the same way the invoice will.' },
   { t: 'Collect', d: 'Cash, cheque or bank against the right invoices, or a pay by phone link. A blocked or cash-only shop cannot slip through, even offline.' },
   { t: 'Finish day', d: 'Count stock and cash by note and coin, hand over, and the manager verifies. Shortages land on the right person.' },
-  { t: 'Next morning', d: 'Managers read the DSR, missed shops are already on the tele-sales call list, and the depot reorder plan is ready.' },
+  { t: 'Next morning', d: 'Managers read the DSR, missed shops are already on the tele-sales call list, and the depot reorder plan is ready. With ideas switched on, the night\'s suggestions wait for a Do it or Not now.' },
 ];
 
 const INDUSTRIES = [
@@ -101,12 +101,20 @@ const FAQS = [
     a: 'Yes. Each shop can get a link to its own order page with its usual order, its prices, current offers and its balance and statement. Standing orders can create the order the day before the visit. Shops can also follow each order in four steps, ask for a return with photos, report a problem and, when pay by phone is on, pay open invoices from the same page.',
   },
   {
+    q: 'Can some shops order without a rep visiting?',
+    a: 'Yes, with self-order shops switched on. Mark a route, a shop or one stop as ordering by itself: the rep stops visiting and the van only comes to deliver. The shop orders in its shop app or on WhatsApp before a cut-off time that sets the delivery day, and can get a WhatsApp reminder before it. A self-order confirms by itself only when it passes credit, stock, the shop licence, your price and offer rules and a check for an order much bigger than usual; anything else waits for a person with the reason on the order. Next-day trips for those routes are drafted after the cut-off, and a person releases them.',
+  },
+  {
     q: 'Can reps take an order by voice?',
     a: 'Yes, when voice orders are switched on. The rep holds the microphone and says the order, for example "5 carton Coke, 2 Pepsi", in English, Urdu, Roman Urdu, Arabic or French. The phone\'s own speech recognition and a word matcher turn it into a list the rep checks before anything goes in the cart. It knows cartons and your local product names. Without signal the rep can type the same order and the phone still reads it.',
   },
   {
     q: 'Does it use AI?',
-    a: 'Not unless you want it to. Voice orders, suggestions and scores work without AI. An optional connector, off by default, can ask an AI model about words the phone cannot place, and it can only pick from your own products. You bring your own key (Groq, OpenAI, Anthropic or Google Gemini) or run a local model with Ollama, LM Studio or llama.cpp. A local model needs a graphics card or Apple silicon: on a plain processor one order took 150 seconds or more in our tests, which is too slow for a rep at a shop.',
+    a: 'Only if you switch it on. AI is optional and off by default, and we charge no AI fees. Voice orders, faster order entry, self-ordering shops, ideas for managers, suggestions and scores all work without AI, offline included. If you want photo orders, AI reading of WhatsApp orders, reworded ideas or the shelf photo hint, you use your own key (Groq, Google Gemini, OpenAI and others) or a local model with Ollama on a machine with a graphics card or Apple silicon. A local model on a plain processor is too slow: one order took 150 seconds or more in our tests. AI only proposes. Nothing is confirmed without a person or the rule checks, and an administrator can cap the number of AI calls a month.',
+  },
+  {
+    q: 'Can it read a photo of a shop\'s order list?',
+    a: 'Yes, with photo orders switched on and a vision AI model set up. The rep photographs the written or printed list and keeps working while the server reads it. Our own matcher finds the products, cartons and local names, every line is shown in amber to check, and nothing goes into the cart until the rep taps Add to order. Printed lists read better than handwriting. Without AI or without signal, the photo stays beside an empty list and the rep picks the products by hand.',
   },
   {
     q: 'Can shops pay by phone?',
@@ -133,6 +141,10 @@ const FAQS = [
     a: 'Yes. A REST API, switched on by an administrator, gives each integration its own key with scopes, a calls per minute limit, allowed addresses and an expiry date, and logs every call. It reads shops, products, prices, stock, orders, invoices, payments and visits and accepts orders with safe retries, always at your own prices. An OpenAPI file and a docs page come with it. Signed webhooks can tell your other systems about orders, deliveries, payments, visits and trips.',
   },
   {
+    q: 'Can we ask questions about our data, or connect an AI assistant?',
+    a: 'Yes, both are switches. Ask your data takes a question such as "sales this month by rep" in English, Urdu, Roman Urdu, Arabic or French and answers it from 12 fixed reports, with the user\'s own access, so a supervisor sees only his team; there is no free SQL. The MCP server lets an AI assistant such as Claude or ChatGPT read the same reports, shops, stock and orders with a REST API key. With a draft scope it can make draft orders and notes, and it never confirms anything.',
+  },
+  {
     q: 'How long does it take to go live?',
     a: 'A distributor with clean product and customer lists can be selling on day one with the setup assistant: country, logo, products and shops from Excel, routes, staff, vans and the printer. Beyond that, the time goes on price lists, schemes, opening balances and training rather than on the software.',
   },
@@ -150,11 +162,11 @@ const schema = [
     '@id': `${canonical}#software`,
     name: 'Van Sales Enterprise',
     alternateName: ['Way4Tech Van Sales', 'Van Sales and Field Sales Enterprise for Odoo'],
-    description: 'Van sales and route sales software for distributors on Odoo: offline phone app for order takers, van sellers and drivers, van stock and settlement, cash and credit control, promotions that work offline, voice orders, pay by phone, principals with their own portal, supervisors and teams, delivery trips, WhatsApp notices, an API, GPS tracking and a shop self-order app.',
+    description: 'Van sales and route sales software for distributors on Odoo: offline phone app for order takers, van sellers and drivers, van stock and settlement, cash and credit control, promotions that work offline, voice and photo orders, pay by phone, principals with their own portal, supervisors and teams, delivery trips, WhatsApp notices and orders, shops that order by themselves, ideas for managers, an API and MCP server, GPS tracking and a shop self-order app.',
     applicationCategory: 'BusinessApplication',
     applicationSubCategory: 'Van sales and distribution management',
     operatingSystem: 'Android, iOS (browser install), Web',
-    softwareVersion: '20.0.12',
+    softwareVersion: '20.0.13',
     inLanguage: ['en', 'ar', 'ur', 'fr', 'es', 'pt', 'tr', 'id', 'de'],
     url: canonical,
     image: `${SITE.url}/suites/distribution/phone-next-shop.webp`,
@@ -167,6 +179,9 @@ const schema = [
       `${SITE.url}/suites/distribution/phone-supervisor-team.webp`,
       `${SITE.url}/suites/distribution/delivery-trip.webp`,
       `${SITE.url}/suites/distribution/whatsapp-messages.webp`,
+      `${SITE.url}/suites/distribution/phone-photo-order.webp`,
+      `${SITE.url}/suites/distribution/phone-ideas.webp`,
+      `${SITE.url}/suites/distribution/ideas-inbox.webp`,
     ],
     featureList: FEATURE_GROUPS.map(g => g.title),
     offers: VAN_TIERS.map(t => ({
@@ -191,6 +206,22 @@ const SHOTS = [
   { src: '/suites/distribution/phone-confirm-sale.webp', alt: 'Big confirm screen on the phone showing the shop and amount before a van sale is saved', cap: 'Confirm before money moves.' },
   { src: '/suites/distribution/phone-tax-receipt-qr.webp', alt: 'Thermal receipt from a van sale with the seller VAT number and a ZATCA QR code', cap: 'Receipt with a tax QR code.' },
   { src: '/suites/distribution/phone-arabic-home.webp', alt: 'Van sales app home screen in Arabic with a right to left layout', cap: 'Arabic, right to left.' },
+];
+
+const R13_SHOTS = [
+  { src: '/suites/distribution/phone-photo-order.webp', alt: 'Check the order sheet on the phone with the photo of a handwritten list beside the lines read from it, each waiting in amber for the rep, and an Add to order button', cap: 'A photo order to check.' },
+  { src: '/suites/distribution/phone-photo-no-ai.webp', alt: 'Check the order sheet without AI: the photo of the list stays beside an empty list and the rep adds the products by hand', cap: 'No AI: pick by hand.' },
+  { src: '/suites/distribution/phone-self-order-stops.webp', alt: 'Route stops on the phone with a shop marked Orders by itself next to its order and balance', cap: 'Shops that order by themselves.' },
+  { src: '/suites/distribution/phone-shop-app-cutoff.webp', alt: 'Shop app with the next delivery day set by the cut-off time above the usual order', cap: 'Cut-off and delivery day.' },
+  { src: '/suites/distribution/phone-ideas.webp', alt: 'Ideas for today on a supervisor phone: van load changes and who to chase for money, each with Do it and Not now buttons', cap: 'Ideas with Do it or Not now.' },
+  { src: '/suites/distribution/phone-ask-your-data.webp', alt: 'Ask your data on the phone: a Roman Urdu question about last week collections answered with a table per rep and the report it used', cap: 'Ask your data in Roman Urdu.' },
+];
+
+const R13_WIDE = [
+  { src: '/suites/distribution/whatsapp-order-read-back.webp', alt: 'WhatsApp messages in Odoo where a shop typed an order and got it back as a list with Yes, send it, Change and Talk to my rep buttons', cap: 'A WhatsApp order read back to the shop.' },
+  { src: '/suites/distribution/shop-order-to-check.webp', alt: 'Shop order to check in Odoo with the reasons it waits: short stock and read from a WhatsApp message, a person checks it', cap: 'A self-order waiting with its reason.' },
+  { src: '/suites/distribution/ideas-inbox.webp', alt: 'Ideas board in Odoo grouped by van load changes, odd numbers, who to chase for money and tidy-up, each idea with its numbers', cap: 'Ideas for managers, with the numbers.' },
+  { src: '/suites/distribution/shelf-photo-hint.webp', alt: 'Shelf photo check in Odoo: brands seen, rough facings and empty space read from a store check photo, marked as a hint and not a score', cap: 'Shelf photo hint, never a score.' },
 ];
 
 const R12_SHOTS = [
@@ -327,10 +358,64 @@ const NEW_SHOTS = [
   <section id="new" class="section">
     <div class="container-site">
       <div class="max-w-3xl">
+        <div class="eyebrow">New in 20.0.13</div>
+        <h2 class="h2 mt-3">Photo orders, shops that order by themselves, and ideas for managers</h2>
+        <p class="lede mt-4">
+          The latest release, free for existing buyers. Every feature in it is off until you turn it on. Most of it
+          needs no AI at all: shops that order by themselves, faster order entry, ideas for managers and ask your data
+          work without it.
+        </p>
+      </div>
+      <div class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {R13_SHOTS.map(s => (
+          <figure class="overflow-hidden rounded-2xl bg-white ring-1 ring-ink-200">
+            <img src={s.src} alt={s.alt} width="390" height="844" loading="lazy" decoding="async" class="h-auto w-full" />
+            <figcaption class="px-2 py-2 text-xs text-ink-700">{s.cap}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        {R13_WIDE.map(s => (
+          <figure class="overflow-hidden rounded-2xl bg-white ring-1 ring-ink-200">
+            <img src={s.src} alt={s.alt} width="1000" height="600" loading="lazy" decoding="async" class="h-auto w-full" />
+            <figcaption class="px-3 py-2 text-xs text-ink-700">{s.cap}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <ul class="space-y-2 text-sm text-ink-700">
+          <li><strong>Photo orders.</strong> The rep photographs the shop's order list. The server reads it in the background with a vision AI model, our matcher finds the products, and every line waits in amber for the rep. Nothing enters the cart until Add to order. Without AI the photo sits beside an empty list for hand-picking.</li>
+          <li><strong>Local names offline.</strong> Your word list of local product names works on a phone with no signal. At night, AI can suggest Urdu, Arabic and Roman Urdu spellings that a manager approves.</li>
+          <li><strong>Shops that order by themselves.</strong> Self-order routes, an auto-confirm check for credit, stock, licence, offer rules and orders much bigger than usual, cut-off times, WhatsApp reorder reminders through a Meta utility template, and next-day trips drafted for a person to release.</li>
+          <li><strong>WhatsApp orders.</strong> Text or voice notes are read by our matcher first, with AI only for unknown lines. Nothing is ordered until the shop taps Yes, send it, and a person checks it by default.</li>
+        </ul>
+        <ul class="space-y-2 text-sm text-ink-700">
+          <li><strong>Faster entry.</strong> Same as last time, a big number pad, usual products first and burst scanning.</li>
+          <li><strong>Ideas for managers.</strong> Six night jobs: shops slipping away, van loads, unusual numbers, collections, a morning brief and tidy-up. Each idea has a plain reason from your numbers, and the manager taps Do it or Not now. They work without AI; AI only rewords.</li>
+          <li><strong>Ask your data and MCP.</strong> Questions answered from 12 fixed reports with the user's own access, so a supervisor sees only his team. An MCP server lets an AI assistant such as Claude or ChatGPT read the same reports with a REST API key; it can make drafts and never confirms.</li>
+          <li><strong>Shelf photo hint.</strong> A vision AI looks at store check photos for your brands, rough facings and empty space. A hint, never a score.</li>
+        </ul>
+      </div>
+      <div class="mt-8 rounded-2xl border border-brand-200 bg-brand-50 p-6">
+        <h3 class="font-semibold">About AI, plainly</h3>
+        <p class="mt-2 text-sm text-ink-700">
+          AI is optional and off by default, and we charge no AI fees. It uses your own key (Groq, Google Gemini,
+          OpenAI and others) or a local Ollama on a machine with a graphics card or Apple silicon; a local model on a
+          plain processor is too slow. AI only proposes: nothing is confirmed without a person or the rule checks.
+          Everything works with AI off, and offline. How well a photo is read depends on the model and the writing,
+          so every line is checked by the rep.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pt-0">
+    <div class="container-site">
+      <div class="max-w-3xl">
         <div class="eyebrow">New in 20.0.12</div>
         <h2 class="h2 mt-3">Supervisors, delivery trips, a principal portal and WhatsApp</h2>
         <p class="lede mt-4">
-          The latest release, free for existing buyers. Every feature in it has its own switch per company and is off
+          The release before, free for existing buyers. Every feature in it has its own switch per company and is off
           until you turn it on. WhatsApp needs your own Meta WhatsApp Business account, templates approved by Meta and
           Meta's fee per message.
         </p>
@@ -365,7 +450,7 @@ const NEW_SHOTS = [
         <div class="eyebrow">New in 20.0.11</div>
         <h2 class="h2 mt-3">Offers without signal, voice orders and pay by phone</h2>
         <p class="lede mt-4">
-          The release before, also free for existing buyers. Each feature has its own switch per company and stays off
+          An earlier release, also free for existing buyers. Each feature has its own switch per company and stays off
           until you turn it on; offers without signal are on from the start.
         </p>
       </div>

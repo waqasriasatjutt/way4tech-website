@@ -35,9 +35,32 @@ const ENTERPRISE_NOTE = {
 export const PRODUCT_EXTRAS: Record<string, ProductExtra> = {
   'wt-sale-distributor-enterprise': {
     whatsNew: {
-      title: 'What is new in 20.0.12',
+      title: 'What is new in 20.0.13',
       intro: 'One price, everything included. The base app and Van Sales come with it, it runs on Odoo 20 Community, and Odoo Enterprise is not needed. Below is what changed in the Odoo 20 build since 20.0.5.',
       items: [
+        { version: '20.0.13', title: 'Photo orders, shops that order by themselves, and ideas for managers', body: [
+          'Photo orders: the rep photographs the shop\'s order list and keeps working while the server reads it in the background with a vision AI model. Our own matcher finds the products, every line waits in amber for the rep, and nothing enters the cart until Add to order. Without AI the photo sits beside an empty list for hand-picking.',
+          'Local product names work offline with "Save today for offline". At night, AI can suggest Urdu, Arabic and Roman Urdu spellings, used only after a manager approves them.',
+          'Shops that order by themselves: mark a route, shop or stop and the rep stops visiting. A self-order confirms by itself only after credit, stock, licence, offer rules and a bigger than usual check; anything else waits for a person with the reason on the order. Cut-off times set the delivery day, a WhatsApp reorder reminder goes out through a Meta utility template, and next-day trips are drafted for a person to release.',
+          'WhatsApp text and voice orders: our matcher reads them first and AI is asked only about unknown lines. The shop gets the list back, nothing is ordered until it taps Yes, send it, and by default a person still checks it.',
+          'Faster entry without AI: same as last time, a big number pad, usual products first and burst scanning.',
+          'Ideas for managers: six night jobs (shops slipping away, van loads, unusual numbers, collections, a morning brief and tidy-up), each with a plain reason from your numbers. The manager taps Do it or Not now. They work without AI; AI only rewords.',
+          'Ask your data: questions answered from 12 fixed reports with the user\'s own access, so a supervisor sees only his team. No free SQL. An MCP server lets an AI assistant such as Claude or ChatGPT read the same reports with a REST API key; it can make drafts and never confirms.',
+          'Shelf photo hint: a vision AI looks at store check photos for your brands, rough facings and empty space. A hint, never a score.',
+          'About AI: optional and off by default, and we charge no AI fees. It uses your own key (Groq, Google Gemini, OpenAI and others) or a local Ollama on a machine with a graphics card or Apple silicon; a local model on a plain processor is too slow. AI only proposes, nothing is confirmed without a person or the rule checks, and everything works with AI off and offline.',
+        ], shots: [
+          s('/suites/distribution/phone-photo-order.webp', 'Check the order sheet on the phone with the photo of a handwritten list beside the lines read from it, each waiting in amber for the rep, and an Add to order button', 'A photo order to check.', 390, 844, true),
+          s('/suites/distribution/phone-photo-no-ai.webp', 'Check the order sheet without AI: the photo of the list stays beside an empty list and the rep adds the products by hand', 'No AI: pick by hand.', 390, 844, true),
+          s('/suites/distribution/phone-number-pad.webp', 'Big number pad on the phone with the shop usual quantities as quick picks and a Unit or Carton switch', 'The big number pad.', 390, 844, true),
+          s('/suites/distribution/phone-self-order-stops.webp', 'Route stops on the phone with a shop marked Orders by itself next to its order and balance', 'Shops that order by themselves.', 390, 844, true),
+          s('/suites/distribution/phone-shop-app-cutoff.webp', 'Shop app with the next delivery day set by the cut-off time above the usual order', 'Cut-off and delivery day.', 390, 844, true),
+          s('/suites/distribution/phone-ideas.webp', 'Ideas for today on a supervisor phone: van load changes and who to chase for money, each with Do it and Not now buttons', 'Ideas with Do it or Not now.', 390, 844, true),
+          s('/suites/distribution/phone-ask-your-data.webp', 'Ask your data on the phone: a Roman Urdu question about last week collections answered with a table per rep and the report it used', 'Ask your data in Roman Urdu.', 390, 844, true),
+          s('/suites/distribution/whatsapp-order-read-back.webp', 'WhatsApp messages in Odoo where a shop typed an order and got it back as a list with Yes, send it, Change and Talk to my rep buttons', 'A WhatsApp order read back to the shop.', 1000, 600),
+          s('/suites/distribution/shop-order-to-check.webp', 'Shop order to check in Odoo with the reasons it waits: short stock and read from a WhatsApp message, a person checks it', 'A self-order waiting with its reason.', 1000, 600),
+          s('/suites/distribution/ideas-inbox.webp', 'Ideas board in Odoo grouped by van load changes, odd numbers, who to chase for money and tidy-up, each idea with its numbers', 'Ideas for managers, with the numbers.', 1000, 600),
+          s('/suites/distribution/shelf-photo-hint.webp', 'Shelf photo check in Odoo: brands seen, rough facings and empty space read from a store check photo, marked as a hint and not a score', 'Shelf photo hint, never a score.', 1000, 600),
+        ] },
         { version: '20.0.12', title: 'Supervisors, delivery trips, a principal portal and WhatsApp', body: [
           'Supervisors and area managers: give each team a leader who sees only his team\'s orders, visits, deliveries and money on the same phone app. An area manager switches between teams with one tap.',
           'Approvals routed by amount: small requests go to the supervisor, bigger ones to the area manager and the rest to the office. A request nobody answers moves up after a few hours, 4 by default. Ride-along notes rate shelf, selling and money with three faces.',

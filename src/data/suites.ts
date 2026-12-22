@@ -529,6 +529,7 @@ export const SUITES: Suite[] = [
       { label: 'Odoo HRMS overview', href: '/odoo-guides/odoo-hrms/' },
       { label: 'Run payroll on Odoo Community', href: '/odoo-guides/run-payroll-odoo-community/' },
       { label: 'Ask Odoo who is on leave: Basira AI agent', href: '/odoo-ai/' },
+      { label: 'Odoo payroll in Pakistan: tax slabs, EOBI and PESSI', href: '/countries/pakistan/payroll/' },
     ],
     faqs: [
       { q: 'Do I need Odoo Enterprise for payroll?', a: 'No. The payroll engine, payroll accounting and the bank files run on Odoo Community. Enterprise works too.' },
@@ -838,6 +839,7 @@ export const SUITES: Suite[] = [
       { q: 'We build to order and never sell the same item twice. Does it help?', a: 'That is what Fabrication is for: the customer\'s sizes drive a cut list, the sheet weight and cost price the quotation line, the drawing is approved before release, and each job gets its own bill of materials and manufacturing order.' },
     ],
     modulePages: ['manufacturing'],
+    solution: 'manufacturing-industry',
   },
   {
     slug: 'facility-management',
@@ -1197,7 +1199,7 @@ export const SUITES: Suite[] = [
       { q: 'Does it cover the library and the hostel?', a: 'Library issue and return, hostel rooms and allocation, and canteen wallets are in the Enterprise add-on, which needs School Management and Academic Reports.' },
       { q: 'Is there a public school website?', a: 'The School and Education theme publishes it, so the prospectus and the admission enquiry sit on the same system the office works in.' },
     ],
-    solution: 'school-management',
+    solution: ['school-management', 'university-college'],
   },
   {
     slug: 'hotel',
@@ -1585,6 +1587,7 @@ export const SUITES: Suite[] = [
     ],
     related: [
       { label: 'All integrations we build', href: '/integrations/' },
+      { label: 'Shopify and Odoo integration', href: '/integrations/shopify/' },
       { label: 'Shopify connector setup guide', href: '/odoo-guides/odoo-shopify-connector/' },
       { label: 'n8n and Odoo automation', href: '/odoo-guides/n8n-odoo-automation/' },
       { label: 'Odoo AI integration service', href: '/services/odoo-ai-integration/' },

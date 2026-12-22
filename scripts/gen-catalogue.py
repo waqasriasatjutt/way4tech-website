@@ -54,6 +54,7 @@ SUITES = [
     ('Turkish Localization', r'^wt_tr_'),
     ('Hardware and Desktop Apps', r'^(wt_weighbridge|wt_queue_system|wt_caller_id|wt_doc_capture|wt_pos_bridge|wt_tally_connector|wt_migration_|wt_label_designer|w4_direct_print|wt_direct_print|w4_pos_print|wt_print_suite|wt_backup_agent)'),
     ('Accounting and Finance', r'^(wt_accounting_pro|wt_account_asset|wt_budget_control|wt_dynamic_financial|wt_bank_statement|wt_late_payment|wt_fbr_)'),
+    ('3D eCommerce and AR', r'^(w4_3d_core|w4_product_3d|w4_product_customizer|w4_store_3d_suite|w4_virtual_tryon|theme_w4_)'),
     ('Dashboards', r'(_dashboard$|^wt_dashboard_builder)'),
     ('Themes and Branding', r'(^wt_theme_|_theme$|^wt_custom_backend_theme|^wt_debrand)'),
     ('Industry Apps', r'^(wt_salon|wt_enterprise_salon|wt_spa_pos|wt_pos_saloon|wt_gym|wt_school|wt_enterprise_school|wt_hotel|wt_event|wt_legal|wt_laundry|wt_printing_press|wt_solar|wt_fuel|wt_water|wt_coworking|wt_insurance|wt_agriculture|wt_equipment_rental|wt_rental_|wt_travel|wt_helpdesk|wt_shop_floor|wt_plm_|wt_appointment|wt_lims)'),

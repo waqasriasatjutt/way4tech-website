@@ -35,6 +35,73 @@ export interface StoreModule {
 }
 
 export const MODULE_CATALOG: Record<string, StoreModule> = {
+ "theme-w4-aura": {
+  "technical": "theme_w4_aura",
+  "name": "Aura 3D",
+  "summary": "Animated 3D eCommerce theme: live 3D hero, tilt product cards with 360 spin, quick view, side cart, mega menu, 25 shop snippets, 12 colour presets with light and dark mode, 4 industry homes.",
+  "intro": [
+   "3D eCommerce theme, animated shop theme, three.js hero, product quick view, side cart, lookbook, mega menu, dark mode, fashion, electronics, lifestyle, jewellery, home decor store."
+  ],
+  "sections": [
+   {
+    "heading": "Setup in six steps",
+    "bullets": [
+     "Install Aura 3D. Website and eCommerce are installed with it.",
+     "Go to Website > Configuration > Settings > Choose a theme and pick Aura 3D.",
+     "Click Edit. In the Theme tab, the Aura 3D block sets motion, 3D, header, footer, cards, corners, depth, buttons and light/dark mode. The colour presets are in the usual colour picker.",
+     "Drag blocks from the Aura 3D group. For a 360 view, open a product, tab 360 Spin, and upload 8 to 36 photos taken around it.",
+     "Click the home banner and choose its media in Banner media: 3D scene, image, video or slider. Upload your own model, clip or still image there.",
+     "Set your free shipping amount and delivery days in Website > Configuration > Settings > Aura 3D. It drives the side cart bar and the product page note, in your website currency. Set 0 to hide both."
+    ]
+   },
+   {
+    "heading": "Good to know",
+    "bullets": [
+     "Odoo 20, Community and Enterprise.",
+     "Product images in the demo are rendered by us from our own 3D models. No stock photos, no faces, no brand names.",
+     "three.js (MIT) and the Sora and Manrope fonts (SIL Open Font License) are bundled; licences are in the module.",
+     "Ready for add-ons: a product 3D viewer and customiser can plug into the product page slots the theme provides."
+    ]
+   }
+  ],
+  "category": "Theme/eCommerce",
+  "suite": "3D eCommerce and AR",
+  "version": "20.0.1.1.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.1.0",
+  "price": 179.0,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/themes/20.0/theme_w4_aura/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/themes/20.0/theme_w4_aura/"
+  },
+  "published": true
+ },
+ "w4-3d-core": {
+  "technical": "w4_3d_core",
+  "name": "Way4Tech 3D Core (three.js viewer runtime)",
+  "summary": "Shared three.js runtime and product viewer used by the Way4Tech 3D viewer and product customiser.",
+  "intro": [
+   "three.js r171 viewer runtime for Odoo: GLB/glTF loading (Draco, meshopt), studio lighting, orbit controls, part recolouring, snapshots, USDZ export for AR Quick Look. Loaded on demand only."
+  ],
+  "sections": [],
+  "category": "Website/Website",
+  "suite": "3D eCommerce and AR",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": null,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/w4_3d_core/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/w4_3d_core/"
+  },
+  "published": true
+ },
  "w4-direct-print": {
   "technical": "w4_direct_print",
   "name": "Direct Print",
@@ -122,6 +189,52 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "storeUrls": {
    "19.0": "https://apps.odoo.com/apps/modules/19.0/w4_pos_print/",
    "20.0": "https://apps.odoo.com/apps/modules/20.0/w4_pos_print/"
+  },
+  "published": true
+ },
+ "w4-product-3d": {
+  "technical": "w4_product_3d",
+  "name": "3D Product Viewer and AR",
+  "summary": "Show products in 3D on the shop page: rotate, zoom, auto spin, hotspots, and view them in your room with AR on Android and iPhone. GLB and USDZ upload per product and per variant.",
+  "intro": [
+   "3D product viewer, GLB glTF viewer, AR view in your room, augmented reality, USDZ Quick Look, Scene Viewer, 360 product view, three.js, eCommerce 3D, website product 3D model, variant colour 3D."
+  ],
+  "sections": [],
+  "category": "Website/eCommerce",
+  "suite": "3D eCommerce and AR",
+  "version": "20.0.1.0.1",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.1",
+  "price": 89.0,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/w4_product_3d/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/w4_product_3d/"
+  },
+  "published": true
+ },
+ "w4-product-customizer": {
+  "technical": "w4_product_customizer",
+  "name": "Product Customizer for eCommerce (3D and 2D, Engraving, Logo Upload)",
+  "summary": "Let shoppers recolour product parts, add engraving text and upload a logo on the product page, with a live price. The design travels with the order line to the backend and a production sheet.",
+  "intro": [
+   "Product customizer, product configurator, personalised products, engraving, custom text, logo upload, print on demand, 3D customiser, colour picker, custom mug, custom t-shirt, watch engraving, live price, production sheet, eCommerce personalisation."
+  ],
+  "sections": [],
+  "category": "Website/eCommerce",
+  "suite": "3D eCommerce and AR",
+  "version": "20.0.1.1.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.1.0",
+  "price": 139.0,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/w4_product_customizer/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/w4_product_customizer/"
   },
   "published": true
  },
@@ -930,6 +1043,52 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "storeUrl": "https://apps.odoo.com/apps/modules/20.0/w4_retail_website/",
   "storeUrls": {
    "20.0": "https://apps.odoo.com/apps/modules/20.0/w4_retail_website/"
+  },
+  "published": true
+ },
+ "w4-store-3d-suite": {
+  "technical": "w4_store_3d_suite",
+  "name": "3D Store Suite: Aura 3D Theme, 3D Viewer and AR, Customizer, Virtual Try-On",
+  "summary": "The Aura 3D theme with the 3D product viewer and AR, the product customizer and the virtual try-on, in one install.",
+  "intro": [
+   "Bundle: Aura 3D eCommerce theme, 3D product viewer and AR, product customizer with engraving and logo upload, virtual try-on for glasses, hats, jewellery, watches and clothing."
+  ],
+  "sections": [],
+  "category": "Website/eCommerce",
+  "suite": "3D eCommerce and AR",
+  "version": "20.0.1.1.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.1.0",
+  "price": 449.0,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/w4_store_3d_suite/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/w4_store_3d_suite/"
+  },
+  "published": true
+ },
+ "w4-virtual-tryon": {
+  "technical": "w4_virtual_tryon",
+  "name": "Virtual Try-On for eCommerce (Glasses, Hats, Jewellery, Watches, Clothing)",
+  "summary": "A Try it on button on the product page: live camera or photo try-on for glasses, hats, earrings and watches, and a clothing preview on a full body photo. Runs in the browser, pictures are not uploaded.",
+  "intro": [
+   "Virtual try-on, try on glasses, sunglasses try on, hat try on, earrings try on, watch try on, clothing try on, AR try-on, face tracking, hand tracking, body pose, MediaPipe, eCommerce try-on, fashion, eyewear, jewellery."
+  ],
+  "sections": [],
+  "category": "Website/eCommerce",
+  "suite": "3D eCommerce and AR",
+  "version": "20.0.1.1.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.1.0",
+  "price": 169.0,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/w4_virtual_tryon/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/w4_virtual_tryon/"
   },
   "published": true
  },
@@ -2049,11 +2208,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.1.0",
+  "version": "20.0.2.0.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.2.0.0",
   "price": 49.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent/",
@@ -2079,47 +2238,16 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.1.0",
+  "version": "20.0.2.0.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.2.0.0",
   "price": 19.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_account/",
   "storeUrls": {
    "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_account/"
-  },
-  "published": true
- },
- "wt-agent-hr": {
-  "technical": "wt_agent_hr",
-  "name": "Basira HR Skills",
-  "summary": "HR skills for Basira: who is on leave, my leave balance, headcount, birthdays and work anniversaries, leaves waiting for approval, and a leave request drafted for you to confirm.",
-  "intro": [],
-  "sections": [
-   {
-    "heading": "What is included",
-    "bullets": [
-     "Headcount, joiners and leavers",
-     "Birthdays and work anniversaries",
-     "Leaves waiting for my approval",
-     "Leave request (draft, confirm)"
-    ]
-   }
-  ],
-  "category": "Productivity",
-  "suite": "Basira AI Business Agent",
-  "version": "20.0.1.1.0",
-  "versions": [
-   "20.0"
-  ],
-  "latestVersion": "20.0.1.1.0",
-  "price": 19.0,
-  "currency": "USD",
-  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_hr/",
-  "storeUrls": {
-   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_hr/"
   },
   "published": true
  },
@@ -2142,11 +2270,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.1.0",
+  "version": "20.0.2.0.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.2.0.0",
   "price": 19.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_crm/",
@@ -2155,33 +2283,64 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   },
   "published": true
  },
- "wt-agent-pos": {
-  "technical": "wt_agent_pos",
-  "name": "Basira POS Skills",
-  "summary": "Point of Sale skills for Basira: today's POS sales, sales by session and by cashier, and the best-selling items.",
+ "wt-agent-hr": {
+  "technical": "wt_agent_hr",
+  "name": "Basira HR Skills",
+  "summary": "HR skills for Basira: who is on leave, my leave balance, headcount, birthdays and work anniversaries, leaves waiting for approval, and a leave request drafted for you to confirm.",
   "intro": [],
   "sections": [
    {
     "heading": "What is included",
     "bullets": [
-     "POS sales for any day or period, by session",
-     "Sales by cashier",
-     "Top selling items"
+     "Headcount, joiners and leavers",
+     "Birthdays and work anniversaries",
+     "Leaves waiting for my approval",
+     "Leave request (draft, confirm)"
     ]
    }
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.1.0",
+  "version": "20.0.2.0.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.2.0.0",
   "price": 19.0,
   "currency": "USD",
-  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_pos/",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_hr/",
   "storeUrls": {
-   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_pos/"
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_hr/"
+  },
+  "published": true
+ },
+ "wt-agent-lite": {
+  "technical": "wt_agent_lite",
+  "name": "Basira Lite",
+  "summary": "Free: ask 15 everyday questions about sales, money owed, cash, stock and purchases in English or Roman Urdu, answered from your own data. Read-only, no AI service, no setup.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "Depends only on base and web; questions for apps you do not have say so",
+     "Every figure from a database query under the asking user's rights",
+     "Steps aside when the full Basira (wt_agent) is installed, so there is never a second panel"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.2.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.2.0.0",
+  "price": null,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_lite/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_lite/"
   },
   "published": true
  },
@@ -2202,16 +2361,46 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.1.0",
+  "version": "20.0.2.0.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.2.0.0",
   "price": 19.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_mrp/",
   "storeUrls": {
    "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_mrp/"
+  },
+  "published": true
+ },
+ "wt-agent-pos": {
+  "technical": "wt_agent_pos",
+  "name": "Basira POS Skills",
+  "summary": "Point of Sale skills for Basira: today's POS sales, sales by session and by cashier, and the best-selling items.",
+  "intro": [],
+  "sections": [
+   {
+    "heading": "What is included",
+    "bullets": [
+     "POS sales for any day or period, by session",
+     "Sales by cashier",
+     "Top selling items"
+    ]
+   }
+  ],
+  "category": "Productivity",
+  "suite": "Basira AI Business Agent",
+  "version": "20.0.2.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.2.0.0",
+  "price": 19.0,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_pos/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_pos/"
   },
   "published": true
  },
@@ -2233,46 +2422,16 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.1.0",
+  "version": "20.0.2.0.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.2.0.0",
   "price": 19.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_project/",
   "storeUrls": {
    "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_project/"
-  },
-  "published": true
- },
- "wt-agent-lite": {
-  "technical": "wt_agent_lite",
-  "name": "Basira Lite",
-  "summary": "Free: ask 15 everyday questions about sales, money owed, cash, stock and purchases in English or Roman Urdu, answered from your own data. Read-only, no AI service, no setup.",
-  "intro": [],
-  "sections": [
-   {
-    "heading": "What is included",
-    "bullets": [
-     "Depends only on base and web; questions for apps you do not have say so",
-     "Every figure from a database query under the asking user's rights",
-     "Steps aside when the full Basira (wt_agent) is installed, so there is never a second panel"
-    ]
-   }
-  ],
-  "category": "Productivity",
-  "suite": "Basira AI Business Agent",
-  "version": "20.0.1.1.0",
-  "versions": [
-   "20.0"
-  ],
-  "latestVersion": "20.0.1.1.0",
-  "price": null,
-  "currency": "USD",
-  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_lite/",
-  "storeUrls": {
-   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_lite/"
   },
   "published": true
  },
@@ -2292,11 +2451,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.1.0",
+  "version": "20.0.2.0.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.2.0.0",
   "price": 19.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_purchase/",
@@ -2321,11 +2480,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.1.0",
+  "version": "20.0.2.0.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.2.0.0",
   "price": 19.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_sales/",
@@ -2342,11 +2501,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "sections": [],
   "category": "Productivity",
   "suite": "Basira AI Business Agent",
-  "version": "20.0.1.1.0",
+  "version": "20.0.2.0.0",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.0",
+  "latestVersion": "20.0.2.0.0",
   "price": 19.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_stock/",
@@ -2782,7 +2941,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
  },
  "wt-backup-agent-link": {
   "technical": "wt_backup_agent_link",
-  "name": "Local Backup Agent Link",
+  "name": "Local Backup Agent",
   "summary": "Companion of Cloud Backup Pro: pair the free WT Local Backup Agent for Windows and let it download every finished backup to a PC, USB drive or NAS, resumable and SHA-256 verified. No master password leaves the server.",
   "intro": [
    "Your backups are made by Cloud Backup Pro (wt_db_backup_cloud). This module lets the free WT Local Backup Agent for Windows fetch them, so a verified copy lands on a computer or NAS in your office every night."
@@ -2804,12 +2963,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Tools",
   "suite": "Hardware and Desktop Apps",
-  "version": "19.0.1.1.0",
+  "version": "19.0.1.1.1",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.1",
+  "latestVersion": "20.0.1.1.2",
   "price": 49.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_backup_agent_link/",
@@ -3138,13 +3297,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Point of Sale",
   "suite": "Garage and Automotive",
-  "version": "19.0.1.0.1",
+  "version": "19.0.1.0.2",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
-  "price": 199.0,
+  "latestVersion": "20.0.1.0.2",
+  "price": 79.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_car_wash_pos/",
   "storeUrls": {
@@ -3201,13 +3360,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Car Wash",
   "suite": "Garage and Automotive",
-  "version": "19.0.1.0.2",
+  "version": "19.0.1.0.3",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.3",
-  "price": 1299.0,
+  "latestVersion": "20.0.1.0.4",
+  "price": 199.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_carwash_management/",
   "storeUrls": {
@@ -3919,13 +4078,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Point of Sale",
   "suite": "Healthcare",
-  "version": "19.0.1.0.1",
+  "version": "19.0.1.0.2",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
-  "price": 199.0,
+  "latestVersion": "20.0.1.0.2",
+  "price": 79.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_dental_clinic_pos/",
   "storeUrls": {
@@ -3958,13 +4117,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Dental Clinic",
   "suite": "Healthcare",
-  "version": "19.0.1.0.1",
+  "version": "19.0.1.0.2",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.2",
-  "price": 1299.0,
+  "latestVersion": "20.0.1.0.3",
+  "price": 199.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_dental_management/",
   "storeUrls": {
@@ -4262,13 +4421,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Accounting/Accounting",
   "suite": "Accounting and Finance",
-  "version": "19.0.1.1.1",
+  "version": "19.0.1.1.2",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.3",
-  "price": 149.0,
+  "latestVersion": "20.0.1.1.4",
+  "price": 59.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_dynamic_financial_reports/",
   "storeUrls": {
@@ -4307,12 +4466,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Salon",
   "suite": "Industry Apps",
-  "version": "19.0.2.2.1",
+  "version": "19.0.2.2.2",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.2.2",
+  "latestVersion": "20.0.2.2.3",
   "price": 1299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_enterprise_salon/",
@@ -4681,13 +4840,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Field Service",
   "suite": "Facility",
-  "version": "19.0.1.3.2",
+  "version": "19.0.1.3.3",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.3.3",
-  "price": 850.0,
+  "latestVersion": "20.0.1.3.4",
+  "price": 450.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_facility_enterprise/",
   "storeUrls": {
@@ -4755,13 +4914,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Facility",
   "suite": "Facility",
-  "version": "19.0.1.2.0",
+  "version": "19.0.1.2.1",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.2.1",
-  "price": 349.0,
+  "latestVersion": "20.0.1.2.2",
+  "price": 300.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_facility_management/",
   "storeUrls": {
@@ -5012,13 +5171,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Project",
   "suite": "Project and Work Tracker",
-  "version": "19.0.1.0.0",
+  "version": "19.0.1.0.1",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
-  "price": 199.0,
+  "latestVersion": "20.0.1.0.2",
+  "price": 79.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_gantt_view/",
   "storeUrls": {
@@ -5264,12 +5423,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Hospital",
   "suite": "Healthcare",
-  "version": "19.0.1.1.1",
+  "version": "19.0.1.1.2",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.2.0",
+  "latestVersion": "20.0.1.2.1",
   "price": 49.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hospital_management/",
@@ -5302,12 +5461,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Hospital",
   "suite": "Healthcare",
-  "version": "19.0.1.0.3",
+  "version": "19.0.1.0.4",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.3",
+  "latestVersion": "20.0.1.0.4",
   "price": 249.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hospital_management_enterprise/",
@@ -5377,13 +5536,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Hospital",
   "suite": "Healthcare",
-  "version": "19.0.1.1.2",
+  "version": "19.0.1.1.3",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.3",
-  "price": 500.0,
+  "latestVersion": "20.0.1.1.4",
+  "price": 249.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hospital_management_ultimate/",
   "storeUrls": {
@@ -5416,13 +5575,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Hotel",
   "suite": "Industry Apps",
-  "version": "19.0.1.0.0",
+  "version": "19.0.1.0.1",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
-  "price": 2000.0,
+  "latestVersion": "20.0.1.0.2",
+  "price": 299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_hotel_management/",
   "storeUrls": {
@@ -7952,7 +8111,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
  },
  "wt-lims": {
   "technical": "wt_lims",
-  "name": "Laboratory Management (LIMS)",
+  "name": "Laboratory Management LIMS",
   "summary": "Pathology and diagnostic lab management: patients, test catalogue with reference ranges, lab requests, barcode samples, result entry with Low/High/Critical flags, pathologist verification, PDF lab reports with QR verification, analyzer CSV import, patient portal and invoicing.",
   "intro": [
    "A laboratory information management system for pathology and diagnostic labs, built on Odoo 20 Community."
@@ -7985,11 +8144,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Industries",
   "suite": "Industry Apps",
-  "version": "20.0.1.1.1",
+  "version": "20.0.1.1.2",
   "versions": [
    "20.0"
   ],
-  "latestVersion": "20.0.1.1.1",
+  "latestVersion": "20.0.1.1.2",
   "price": 399.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_lims/",
@@ -8167,7 +8326,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
  },
  "wt-migration-base": {
   "technical": "wt_migration_base",
-  "name": "Accounting Data Migration (Engine)",
+  "name": "Data Migration to Odoo",
   "summary": "Move a company into Odoo with a guided wizard: chart of accounts, customers and vendors, products, opening balances, open invoices and bills, then a trial balance check",
   "intro": [
    "The migration engine the Tally and QuickBooks import modules run on. A migration project walks through Upload, Analyse, Map, Dry run, Run and Reconcile."
@@ -8189,12 +8348,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Accounting/Accounting",
   "suite": "Hardware and Desktop Apps",
-  "version": "19.0.1.0.0",
+  "version": "19.0.1.0.1",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 79.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_migration_base/",
@@ -8206,7 +8365,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
  },
  "wt-migration-quickbooks": {
   "technical": "wt_migration_quickbooks",
-  "name": "QuickBooks Desktop to Odoo Migration",
+  "name": "QuickBooks to Odoo Migration",
   "summary": "Import a QuickBooks Desktop company into Odoo from its IIF lists and CSV or Excel reports: accounts, customers, vendors, items, open invoices and bills, and a trial balance check",
   "intro": [
    "Upload what QuickBooks Desktop exports and move the company into Odoo:"
@@ -8228,12 +8387,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Accounting/Accounting",
   "suite": "Hardware and Desktop Apps",
-  "version": "19.0.1.0.0",
+  "version": "19.0.1.0.1",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 100.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_migration_quickbooks/",
@@ -9276,13 +9435,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Point of Sale",
   "suite": "Industry Apps",
-  "version": "19.0.3.0.0",
+  "version": "19.0.3.0.1",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.3.0.1",
-  "price": 949.0,
+  "latestVersion": "20.0.3.0.2",
+  "price": 99.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_pos_saloon/",
   "storeUrls": {
@@ -9596,13 +9755,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Project",
   "suite": "Project and Work Tracker",
-  "version": "19.0.1.18.2",
+  "version": "19.0.1.18.3",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.18.3",
-  "price": 900.0,
+  "latestVersion": "20.0.1.18.4",
+  "price": 249.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_project_pro/",
   "storeUrls": {
@@ -9703,13 +9862,13 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Productivity",
   "suite": "Sales, CRM and Messaging",
-  "version": "19.0.3.0.0",
+  "version": "19.0.3.0.1",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.3.0.1",
-  "price": 500.0,
+  "latestVersion": "20.0.3.0.2",
+  "price": 99.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_pwa_push/",
   "storeUrls": {
@@ -10636,7 +10795,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.13.0.0",
+  "latestVersion": "20.0.13.0.1",
   "price": 4599.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_sale_distributor_enterprise/",
@@ -10646,10 +10805,53 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   },
   "published": true
  },
+ "wt-sale-distributor-payment": {
+  "technical": "wt_sale_distributor_payment",
+  "name": "Van Sales: Pay by Phone",
+  "summary": "Shops pay their invoices from their phone with a payment link or a QR code from the rep, through any Odoo payment provider (JazzCash, Easypaisa, Safepay, PayFast, Stripe and more). Marked paid only when the provider confirms it.",
+  "intro": [
+   "Installs itself when Van Sales Enterprise and Odoo online payments (account_payment) are both present."
+  ],
+  "sections": [
+   {
+    "heading": "What It Does",
+    "bullets": [
+     "Any payment provider: Works with the payment providers you already have in Odoo: JazzCash, Easypaisa, Safepay, PayFast, Stripe, PayPal and others. Nothing extra to code.",
+     "From the van: The rep shows a QR code or sends the link on WhatsApp from the Collect money screen or right after a van sale.",
+     "From the shop app: The shop owner presses Pay now on one invoice or Pay all on the whole balance in the shop app.",
+     "Paid only when the money is in: A link turns to paid only when the payment provider confirms it, never because a phone says so. The payment is posted and matched to the invoices.",
+     "Checks for you: Paid twice, a different amount, a payment after the link ran out and refunds are all flagged for the manager to check.",
+     "Per company: Each company chooses its own providers. A link never uses another company's provider and runs out after the hours you set."
+    ]
+   },
+   {
+    "heading": "How to Use It",
+    "bullets": [
+     "Set up a payment provider in Invoicing, Configuration, Payment Providers (test mode is fine to try it).",
+     "Turn on Pay by phone under Distribution, Configuration, Settings, Payments, and choose where links can be used.",
+     "In the van, open Collect money and press Pay by phone. The shop scans the QR code or opens the link you send.",
+     "In the shop app, the shop presses Pay now on an invoice.",
+     "Check flagged links under Distribution, Operations, Payment Links."
+    ]
+   }
+  ],
+  "category": "Sales/Distribution",
+  "suite": "Distribution and Van Sales",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": null,
+  "currency": "USD",
+  "storeUrl": "",
+  "storeUrls": {},
+  "published": false
+ },
  "wt-sale-distributor-purchase": {
   "technical": "wt_sale_distributor_purchase",
   "name": "Van Sales: Demand to Purchase",
-  "summary": "Reorder plan per depot from sales speed, depot and van stock, vendor lead times and reorder rules, with a reason on every line and draft purchase orders per vendor.",
+  "summary": "Reorder plan per depot from sales speed, depot and van stock, vendor lead times and reorder rules, with a reason on every line and draft purchase orders per vendor. Bought vs sold per principal.",
   "intro": [
    "Installs itself when Van Sales Enterprise and Purchase are both present."
   ],
@@ -10761,6 +10963,40 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   },
   "published": true
  },
+ "wt-sale-distributor-whatsapp": {
+  "technical": "wt_sale_distributor_whatsapp",
+  "name": "Van Sales: WhatsApp Connector Bridge",
+  "summary": "Send the Van Sales WhatsApp notices and the shop menu through a number of the WhatsApp Connector, so one Meta number serves both.",
+  "intro": [
+   "Installs itself when Van Sales Enterprise and the WhatsApp Connector are both present."
+  ],
+  "sections": [
+   {
+    "heading": "What It Does",
+    "bullets": [
+     "Choose where Van Sales WhatsApp messages go out: the Van Sales account in Settings, or a number of the WhatsApp Connector of the same company.",
+     "Order confirmed, out for delivery, delivered, payment received, statements and overdue reminders go out through that number.",
+     "Every message is also listed in the WhatsApp Connector's message list.",
+     "Shop replies on that number reach the Van Sales shop menu: reorder my usual, my balance, talk to my rep.",
+     "The connector's Simulation Mode counts as test mode: nothing is sent."
+    ]
+   }
+  ],
+  "category": "Sales/Distribution",
+  "suite": "Distribution and Van Sales",
+  "version": "20.0.1.0.0",
+  "versions": [
+   "20.0"
+  ],
+  "latestVersion": "20.0.1.0.0",
+  "price": null,
+  "currency": "USD",
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_sale_distributor_whatsapp/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_sale_distributor_whatsapp/"
+  },
+  "published": true
+ },
  "wt-sales-commission": {
   "technical": "wt_sales_commission",
   "name": "Sales Commission",
@@ -10866,12 +11102,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Services/Salon",
   "suite": "Industry Apps",
-  "version": "19.0.2.1.1",
+  "version": "19.0.2.1.2",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.2.2.0",
+  "latestVersion": "20.0.2.2.1",
   "price": 59.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_salon_management/",
@@ -11314,12 +11550,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Point of Sale",
   "suite": "Industry Apps",
-  "version": "19.0.3.0.2",
+  "version": "19.0.3.0.3",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.3.0.2",
+  "latestVersion": "20.0.3.0.3",
   "price": 299.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_spa_pos/",
@@ -11381,7 +11617,7 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
  },
  "wt-tally-connector": {
   "technical": "wt_tally_connector",
-  "name": "Odoo to Tally Live Connector",
+  "name": "Tally Integration",
   "summary": "Post invoices, bills, credit notes and payments from Odoo straight into Tally Prime or Tally.ERP 9 as vouchers, with Tally numbers written back and a ledger reconciliation",
   "intro": [
    "Run sales, purchase and stock in Odoo while the accountant keeps Tally. A small free Windows agent on the Tally PC takes every posted document from a queue here and imports it into Tally through Tally's own XML server, then writes the Tally voucher number back on the Odoo document."
@@ -11403,12 +11639,12 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   ],
   "category": "Accounting/Accounting",
   "suite": "Hardware and Desktop Apps",
-  "version": "19.0.1.0.0",
+  "version": "19.0.1.0.1",
   "versions": [
    "19.0",
    "20.0"
   ],
-  "latestVersion": "20.0.1.0.1",
+  "latestVersion": "20.0.1.0.2",
   "price": 199.0,
   "currency": "USD",
   "storeUrl": "https://apps.odoo.com/apps/modules/19.0/wt_tally_connector/",

@@ -2,7 +2,8 @@
 import Base from '~/layouts/Base.astro';
 import Shots from '~/components/suite/Shots.astro';
 import ShotGallery from '~/components/gallery/ShotGallery.astro';
-import { SITE, whatsappHref } from '~/data/site';
+import { SITE, INDUSTRIES, SOLUTIONS, whatsappHref } from '~/data/site';
+import { INDUSTRY_DETAIL } from '~/data/industries-detail';
 import { demoLoginFor } from '~/data/demos';
 import { SUITES } from '~/data/suites';
 import { MODULE_CATALOG } from '~/data/modules-catalog';
@@ -13,6 +14,19 @@ export function getStaticPaths() {
 }
 
 const { suite } = Astro.props;
+/* Industry pages that carry the rollout plan and cost for this suite's
+   sector. The suite owns "odoo <x> software"; the industry page owns
+   "odoo for <x>". Both already linked to the suite, but the suite did not
+   link back, so the pair never read as one topic. /industries/<slug>/ is the
+   canonical twin where it has written detail, else /solutions/<slug>/. */
+const rollout = (Array.isArray(suite.solution) ? suite.solution : suite.solution ? [suite.solution] : [])
+  .map((slug: string) => {
+    const ind = INDUSTRIES.find((i: any) => i.slug === slug);
+    if (ind && INDUSTRY_DETAIL[slug]) return { href: `/industries/${slug}/`, label: `Odoo for ${ind.title}: rollout plan and cost` };
+    const sol = SOLUTIONS.find((x: any) => x.slug === slug);
+    return sol ? { href: `/solutions/${slug}/`, label: `Odoo for ${sol.title}` } : null;
+  })
+  .filter((r): r is { href: string; label: string } => r !== null);
 const pageUrl = `${SITE.url}/suites/${suite.slug}/`;
 /* Hero picture: the first landscape screen from this suite's own tour, so the
    header shows the product instead of empty space. Desktop only. */
@@ -258,6 +272,16 @@ if (ladder.length) {
                     <li><a class="text-sm text-ink-700 hover:text-brand-600" href={g.href}>{g.label}</a></li>
                   ))}
                   {suite.pdf && <li><a class="text-sm font-semibold text-brand-600 hover:text-brand-700" href={suite.pdf.href}>{suite.pdf.label}</a></li>}
+                </ul>
+              </div>
+            )}
+            {rollout.length > 0 && (
+              <div class="rounded-2xl border border-ink-200 p-6">
+                <h2 class="text-sm font-semibold">Rollout by industry</h2>
+                <ul class="mt-4 space-y-2">
+                  {rollout.map(r => (
+                    <li><a class="text-sm text-ink-700 hover:text-brand-600" href={r.href}>{r.label}</a></li>
+                  ))}
                 </ul>
               </div>
             )}

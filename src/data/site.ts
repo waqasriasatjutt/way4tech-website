@@ -31,6 +31,8 @@ export const SITE = {
        page points at it, so the two resolve to one entity instead of two people
        with the same name. Both directions are required; one is not enough. */
     personal: 'https://waqasriasat.com',
+    /* Third-party company profile (checked 200, names way4tech.com, 2026-12-22). */
+    goodfirms: 'https://www.goodfirms.co/company/way4tech',
   },
 };
 
@@ -88,6 +90,18 @@ export const APP_STORE = {
   count: '200+',
   url: 'https://apps.odoo.com/apps/modules/browse?author=Waqas%20Riasat',
 };
+
+/* sameAs of the one Organization node (/#organization), shared by the English,
+   Arabic and Turkish layouts so the entity reads the same everywhere. Each URL
+   was fetched and returned 200 on 2026-12-22. Add a profile here only after it
+   is live and names way4tech.com. */
+export const ORG_SAME_AS: string[] = [
+  'https://www.goodfirms.co/company/way4tech',
+  APP_STORE.url,
+  'https://github.com/waqasriasatjutt',
+  'https://waqasriasat.com',
+  'https://linkedin.com/in/waqasriasatjutt',
+];
 
 /*
  * Live demo systems run by Way4Tech, each checked on 2026-10-23 to answer 200

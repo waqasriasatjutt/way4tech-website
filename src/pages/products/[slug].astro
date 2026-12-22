@@ -8,7 +8,7 @@ import { PRODUCT_EXTRAS } from '~/data/product-extras';
 import Shots from '~/components/suite/Shots.astro';
 import { getLiveGuides, type Guide } from '~/lib/guides';
 import { DEMO_GROUPS, demoUrl, demoLoginFor } from '~/data/demos';
-import { SUITE_LINKS } from '~/data/suites';
+import { SUITE_LINKS, PRODUCT_SUITE } from '~/data/suites';
 import ShotGallery from '~/components/gallery/ShotGallery.astro';
 
 /*
@@ -184,7 +184,17 @@ export function getStaticPaths() {
     const taken = new Set(sameSuite.map(o => o.slug));
     const sameCategory = pages.filter(o => o.slug !== product.slug && !taken.has(o.slug) && o.category === product.category);
     const sameFamily = pages.filter(o => o.slug !== product.slug && !taken.has(o.slug) && o.family === product.family && o.category !== product.category);
-    const related = [...sameSuite, ...sameCategory, ...sameFamily]
+    /* Start the same-suite list just after this module and wrap around, so
+       every module in a suite is linked from its neighbours. Taking the first
+       six for every page linked the same six modules from the whole suite and
+       left the rest with no sibling links at all (r4 crawl: 44 module pages
+       under 5 inlinks). */
+    const suiteAll = product.suite && !['Tools and Utilities', 'Other'].includes(product.suite)
+      ? pages.filter(o => o.suite === product.suite)
+      : [];
+    const at = suiteAll.findIndex(o => o.slug === product.slug);
+    const rotated = at >= 0 ? [...suiteAll.slice(at + 1), ...suiteAll.slice(0, at)] : sameSuite;
+    const related = [...rotated, ...sameCategory, ...sameFamily]
       .slice(0, 6)
       .map(o => ({ slug: o.slug, name: o.name, summary: o.summary, category: o.category }));
     return { params: { slug: product.slug }, props: { product, related } };
@@ -217,7 +227,20 @@ const allDemos = DEMO_GROUPS.flatMap(g => g.items);
 const hubDemo = guideHubs
   .map(h => allDemos.find(d => d.guide === `/odoo-guides/${h.slug}/`))
   .find(Boolean);
-const suitePage = SUITE_LINKS[product.suite] || '';
+/* The catalogue suite name maps to a suite page for 12 suites. Modules filed
+   under a broader catalogue heading (Accounting and Finance, Healthcare, ...)
+   are still sold on a suite page that lists them, so fall back to that. */
+const suiteLink = SUITE_LINKS[product.suite]
+  ? { href: SUITE_LINKS[product.suite], name: product.suite }
+  : PRODUCT_SUITE[product.slug];
+const suitePage = suiteLink?.href || '';
+/* Chapters that document this module directly, beyond the hub. A chapter that
+   only its hub and siblings link to is close to an orphan, and the module
+   page is the natural place to point at it. */
+const guideChapters: Guide[] = product.technical
+  ? liveGuides.filter(g => g.data.series && g.data.modules.some(m => m.technical === product.technical)
+      && !guideHubs.some(h => h.slug === g.slug)).slice(0, 8)
+  : [];
 /* Every AI module points at the Odoo AI hub, which compares them and carries the
    pricing, the demo and the guides in one place. */
 const AI_KEYS = ['wt-ai-assistant', 'wt-whatsapp-connector', 'wt-doc-capture', 'wt-doc-capture-account'];
@@ -414,7 +437,8 @@ function buildProductTitle(name) {
 
   const budget = TITLE_SOFT_LIMIT - TITLE_SUFFIX_LEN;
   let stem = name;
-  for (const sep of [' | ', ' - ', ': ', ' – ']) {
+  // ' (' comes last: drop a parenthetical rather than cut inside it.
+  for (const sep of [' | ', ' - ', ': ', ' – ', ' (']) {
     if (stem.includes(sep)) {
       const head = stem.split(sep)[0];
       if (head.length <= budget) { stem = head; break; }
@@ -569,8 +593,15 @@ const pageTitle = buildProductTitle(product.name);
                     {demoLoginFor(demoUrl(hubDemo)) ? <span> (login <code>{demoLoginFor(demoUrl(hubDemo))}</code>)</span> : <span> (logins on <a href="/demos/" class="text-brand-600 hover:text-brand-700">the demos page</a>)</span>}
                   </li>
                 )}
-                {suitePage && (
-                  <li>Suite: <a href={suitePage} class="font-semibold text-brand-600 hover:text-brand-700">{product.suite}</a></li>
+                {guideChapters.length > 0 && (
+                  <li>
+                    Chapters on this module: {guideChapters.map((g, i) => (
+                      <>{i > 0 && ', '}<a href={`/odoo-guides/${g.slug}/`} class="text-brand-600 hover:text-brand-700">{g.data.title}</a></>
+                    ))}
+                  </li>
+                )}
+                {suiteLink && (
+                  <li>Every module and price: <a href={suiteLink.href} class="font-semibold text-brand-600 hover:text-brand-700">Odoo {/suite$/i.test(suiteLink.name) ? suiteLink.name : `${suiteLink.name} suite`}</a></li>
                 )}
                 {aiHub && (
                   <li>Overview: <a href={aiHub} class="font-semibold text-brand-600 hover:text-brand-700">Odoo AI on Community: Basira, the AI Assistant and how they compare</a></li>

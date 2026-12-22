@@ -3,6 +3,7 @@ import Base from '~/layouts/Base.astro';
 import Crumbs from '~/components/Crumbs.astro';
 import { breadcrumb, collectionPage } from '~/utils/schema';
 import { DEMO_GROUPS, DEMO_USER, DEMO_PASS, demoUrl, type DemoItem } from '~/data/demos';
+import { GUIDE_SUITE } from '~/data/suites';
 
 /*
  * Live demo directory. One shareable page listing every Way4Tech demo with a
@@ -22,6 +23,12 @@ const total = GROUPS.reduce((n, g) => n + g.items.length, 0);
 const tagCounts = new Map<string, number>();
 GROUPS.forEach(g => g.items.forEach(it => tagCounts.set(it.tag, (tagCounts.get(it.tag) || 0) + 1)));
 const TAGS = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+/* Suite page that sells what a demo shows, read off the demo's guide hub.
+   The suite owns the buy-intent keyword, so the demo card points at it. */
+const suiteFor = (it: Item) => {
+  const g = it.guide?.match(/^\/odoo-guides\/([a-z0-9-]+)\/$/)?.[1];
+  return g ? GUIDE_SUITE[g] : undefined;
+};
 const credText = (c: Item['cred']) => (c === 'std' ? `${USER} / ${PASS}` : c === 'open' ? '' : c);
 ---
 <Base
@@ -116,7 +123,10 @@ const credText = (c: Item['cred']) => (c === 'std' ? `${USER} / ${PASS}` : c ===
                 </div>
 
                 {it.guide && (
-                  <a href={it.guide} class="mt-3 text-sm font-semibold text-brand-600 hover:text-brand-700">Read the user guide &#8594;</a>
+                  <a href={it.guide} class="mt-3 text-sm font-semibold text-brand-600 hover:text-brand-700">{it.name} user guide &#8594;</a>
+                )}
+                {suiteFor(it) && (
+                  <a href={suiteFor(it)!.href} class="mt-1 text-sm text-brand-600 hover:text-brand-700">Modules and prices: {suiteFor(it)!.name}</a>
                 )}
                 {it.more && (
                   <a href={it.more.href} class="mt-2 text-sm font-semibold text-brand-600 hover:text-brand-700">{it.more.label} &#8594;</a>

@@ -1,0 +1,446 @@
+---
+import Base from '~/layouts/Base.astro';
+import Crumbs from '~/components/Crumbs.astro';
+import Shots from '~/components/suite/Shots.astro';
+import RelatedGuides from '~/components/guides/RelatedGuides.astro';
+import { SITE, whatsappHref } from '~/data/site';
+import { MODULE_CATALOG } from '~/data/modules-catalog';
+import { DEMO_GROUPS, demoUrl, demoLoginFor } from '~/data/demos';
+import { getLiveGuides, seriesOf } from '~/lib/guides';
+
+/*
+ * /odoo-ai/ - the hub for AI on Odoo.
+ *
+ * Before this page, AI on the site existed only as product pages and the Basira
+ * guide series, so nothing answered the category searches ("odoo ai agent",
+ * "ai for odoo community", "odoo ai without openai"). This page is the overview:
+ * what each of our AI modules does, what it costs, the demo, the guides, and an
+ * honest line on where Odoo's own AI fits.
+ *
+ * Every feature sentence is traced to the Basira guide chapters, the store
+ * listings or the module catalogue. Names, prices and store links are read from
+ * MODULE_CATALOG at build time, so a repricing reaches this page without an edit.
+ * The build stops if a module key disappears, rather than print a stale price.
+ */
+
+const pageUrl = `${SITE.url}/odoo-ai/`;
+
+type Mod = (typeof MODULE_CATALOG)[string];
+const need = (key: string): Mod => {
+  const m = MODULE_CATALOG[key];
+  if (!m) throw new Error(`odoo-ai: ${key} is not in the module catalogue`);
+  return m;
+};
+const money = (p: number | null | undefined) =>
+  typeof p === 'number' && p > 0 ? `USD ${Number.isInteger(p) ? p : p.toFixed(2)}` : 'Free';
+
+const core = need('wt-agent');
+const lite = need('wt-agent-lite');
+const assistant = need('wt-ai-assistant');
+const whatsapp = need('wt-whatsapp-connector');
+
+/* The nine skill packs, in the order the guide lists them. Skill counts and the
+   example questions come from the guide hub and its chapters. */
+const PACKS: { key: string; app: string; skills: number; asks: string }[] = [
+  { key: 'wt-agent-sales', app: 'Sales', skills: 17, asks: 'Sales this month, top customers, sales by salesperson or region, a product price, margin, and drafts to confirm, cancel or invoice an order.' },
+  { key: 'wt-agent-account', app: 'Invoicing and accounting', skills: 22, asks: 'Who owes us, aged receivables and payables, cash, tax due, a customer statement, a cash forecast, and drafts for payments and credit notes. Includes the collections agent.' },
+  { key: 'wt-agent-stock', app: 'Inventory', skills: 8, asks: 'Stock on hand, what will run out, what to buy and how much, deliveries out today, goods coming in, stock value, slow and dead stock, product movement.' },
+  { key: 'wt-agent-purchase', app: 'Purchase', skills: 7, asks: 'Spend this quarter, top suppliers, orders not yet received, suppliers that deliver late, a new purchase order and confirming one. Includes the reorder agent.' },
+  { key: 'wt-agent-hr', app: 'Time Off and Employees', skills: 6, asks: 'Who is on leave, a leave balance, headcount, birthdays, leave to approve, and a leave request.' },
+  { key: 'wt-agent-crm', app: 'CRM', skills: 5, asks: 'Pipeline value, deals won this month, why deals are lost, leads gone cold, plus a new lead and a deal follow-up as drafts.' },
+  { key: 'wt-agent-pos', app: 'Point of Sale', skills: 3, asks: 'Today\'s POS sales, sales by cashier, best sellers. Yesterday\'s POS total goes into the morning brief.' },
+  { key: 'wt-agent-mrp', app: 'Manufacturing', skills: 3, asks: 'Open manufacturing orders, late ones, and components short for production with the orders affected.' },
+  { key: 'wt-agent-project', app: 'Project', skills: 4, asks: 'Overdue tasks by project, my tasks, hours logged this week, and a new task as a draft.' },
+];
+const packs = PACKS.map(p => {
+  const m = need(p.key);
+  return { ...p, name: m.name, price: money(m.price), store: m.published ? m.storeUrl : '' };
+});
+const packPrice = packs[0]?.price || '';
+const totalSkills = 11 + PACKS.reduce((n, p) => n + p.skills, 0);
+
+/* The demo comes from the shared directory, so the login printed here is the
+   same one /demos/ prints. */
+const demo = DEMO_GROUPS.flatMap(g => g.items).find(d => d.host === 'basira-demo.way4tech.com');
+const demoHref = demo ? demoUrl(demo) : '';
+const demoLogin = demoHref ? demoLoginFor(demoHref) : null;
+
+const live = await getLiveGuides();
+const chapters = seriesOf('basira-ai-business-agent-odoo', live);
+const hubGuide = chapters.find(g => (g.data.seriesOrder ?? 0) === 0);
+const otherGuides = ['odoo-ai-assistant-claude', 'odoo-whatsapp-cloud-api-integration', 'odoo-scan-vendor-bills-ocr']
+  .map(s => live.find(g => g.slug === s))
+  .filter((g): g is NonNullable<typeof g> => Boolean(g));
+
+const SHOTS = [
+  { src: '/odoo-guides/basira-ai-business-agent-odoo/chat-en.webp', alt: 'The Basira panel open over the Sales screen answering who are our top customers this year with a table of customers, order totals and links', caption: 'A question in English, answered from confirmed sales orders, with a link to each customer.', w: 1600, h: 1000 },
+  { src: '/odoo-guides/basira-ai-business-agent-odoo/fill.webp', alt: 'The Fill with Basira dialog on a new quotation showing the customer, delivery date and two lines read from a Roman Urdu sentence', caption: 'Fill with Basira: one sentence in Roman Urdu becomes a quotation on screen. Nothing is saved until you press Save.', w: 1600, h: 1000 },
+  { src: '/odoo-guides/odoo-ai-assistant-urdu-arabic-roman-urdu/chat-ur.webp', alt: 'Basira panel with questions in Urdu script about this month\'s sales and late customers, answered in Urdu with right-to-left tables', caption: 'Urdu in its own script, answered right to left.', w: 1600, h: 1000 },
+  { src: '/odoo-guides/odoo-ai-agent-voice-morning-brief-settings/brief.webp', alt: 'Basira morning brief with sections for sales, overdue customers, bills due, low stock and late deliveries', caption: 'The morning brief, built from the skills the user may run.', w: 1600, h: 1000 },
+  { src: '/odoo-guides/odoo-ai-agent-confirm-before-write-audit/audit.webp', alt: 'Basira audit trail list with time, user, question, skill, action and result', caption: 'The audit trail: every question and action, with who asked. Lines cannot be edited or deleted.', w: 1600, h: 1000 },
+];
+
+const FAQS = [
+  { q: 'Can I use AI in Odoo Community, without Enterprise?', a: `Yes. Odoo's own AI app is not in Community. Basira is a set of modules for Odoo 20 Community that answers questions about your data, drafts records you confirm and fills forms from one sentence. The core is ${money(core.price)}, each app pack ${packPrice}, and Basira Lite is free.` },
+  { q: 'Does Basira need OpenAI, ChatGPT or any AI subscription?', a: 'No. Questions are understood by a matcher that runs inside your Odoo in plain Python, and every figure is a database query. Nothing is sent outside your server. A language model is optional and only words answers.' },
+  { q: 'Can I connect a local LLM such as Ollama?', a: 'Yes. In Settings, Basira, choose Local model (Ollama-compatible) and enter the address and model name. You can also choose an OpenAI-compatible, Anthropic or Google Gemini API with your own key, or None. Test connection says plainly what happened.' },
+  { q: 'Which languages does it understand?', a: 'English, Urdu in its own script, Roman Urdu as people type it on WhatsApp, and Arabic. It answers in the language of the question and lays Urdu and Arabic out right to left.' },
+  { q: 'Can the AI change my data?', a: 'Only through its action skills, such as a quotation, an RFQ, a payment or a leave request. Each one shows a draft and writes nothing until the user presses Confirm. It runs under the user\'s own rights, within the amount limit of their role, and is logged in an audit trail nobody can edit.' },
+  { q: 'Does voice send recordings to a server?', a: 'No. Speech is turned into text by Whisper running in the browser. The speech library and model are downloaded once, from addresses an administrator can point at a server of their own.' },
+  { q: 'Which Odoo versions are supported?', a: 'Basira and Basira Lite are built for Odoo 20 Community. The Claude-based AI Assistant is listed for Odoo 19 and 20. On an older version, the first step is usually an upgrade.' },
+  { q: 'Can you build an AI feature we need that is not in the modules?', a: 'Yes. That is our Odoo AI integration service: a new skill or agent on top of Basira, a connection to the model you already use, document capture, or a WhatsApp flow. We scope it in writing first.' },
+];
+
+const schema: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Odoo AI', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Basira AI business agent for Odoo',
+    applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'AI assistant for ERP',
+    operatingSystem: 'Odoo 20',
+    url: pageUrl,
+    description: core.summary,
+    inLanguage: ['en', 'ur', 'ar'],
+    publisher: { '@id': `${SITE.url}/#organization` },
+    offers: [
+      ...(typeof core.price === 'number' && core.published ? [{ '@type': 'Offer', name: core.name, price: core.price.toFixed(2), priceCurrency: 'USD', url: core.storeUrl }] : []),
+      ...(lite.published ? [{ '@type': 'Offer', name: lite.name, price: '0.00', priceCurrency: 'USD', url: lite.storeUrl }] : []),
+      ...packs.filter(p => p.store).map(p => ({ '@type': 'Offer', name: p.name, price: Number(need(p.key).price).toFixed(2), priceCurrency: 'USD', url: p.store })),
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base
+  title="Odoo AI for Community: Agent, No OpenAI Needed"
+  description="AI for Odoo 20 Community: exact answers from your own data in English, Urdu and Arabic, voice, forms filled from one sentence. No OpenAI needed. Free Lite."
+  structuredData={schema}
+>
+  <section class="bg-odoo-gradient text-white">
+    <div class="container-site py-16 sm:py-24">
+      <Crumbs trail={[{ name: 'Odoo AI' }]} tone="gradient" />
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <div class="flex flex-wrap gap-2">
+            <span class="chip !bg-white/10 !text-white">Odoo 20 Community</span>
+            <span class="chip !bg-white/10 !text-white">No AI subscription</span>
+            <span class="chip !bg-white/10 !text-white">English, Urdu, Arabic</span>
+          </div>
+          <h1 class="h1 mt-6">Odoo AI for Community: ask your business, get the exact number</h1>
+          <p class="lede mt-6 text-brand-100">
+            Basira is an AI business agent for Odoo. Ask "who owes us money?" or "is mahine kitni sale hui?" by typing or
+            by voice, and get the figure from your own database with links to the records behind it. It runs inside your
+            Odoo. No OpenAI account, no credits, no data leaving your server.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            {demoHref && <a href={demoHref} target="_blank" rel="noopener" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Try the live demo &#8599;</a>}
+            {lite.published && <a href={lite.storeUrl} target="_blank" rel="noopener" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Get Basira Lite free &#8599;</a>}
+            <a href="/contact/?product=odoo-ai&source=odoo-ai" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Talk to us</a>
+          </div>
+          {demoLogin && <p class="mt-3 text-sm text-brand-100">Demo login: <code class="text-white">{demoLogin}</code>. A sample trading company, every name invented.</p>}
+        </div>
+        <figure class="hidden lg:col-span-6 lg:block">
+          <div class="overflow-hidden rounded-xl bg-white shadow-2xl shadow-black/40 ring-1 ring-white/20">
+            <img src={SHOTS[0].src} width={SHOTS[0].w} height={SHOTS[0].h} alt={SHOTS[0].alt} decoding="async" class="block h-auto w-full" />
+          </div>
+          <figcaption class="mt-3 text-sm text-brand-100">{SHOTS[0].caption}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="grid gap-14 lg:grid-cols-3">
+        <div class="lg:col-span-2">
+          <p class="mb-5 text-lg text-ink-700">
+            Most owners and managers do not want another report. They want to ask a question in the words they already
+            use and see the answer, with the invoices or orders behind it one click away. That is what AI in an ERP
+            should do first, and it does not need a large language model in the cloud to do it well.
+          </p>
+          <p class="mb-5 text-lg text-ink-700">
+            Odoo's own AI features are part of Odoo Enterprise. Odoo Community, the open-source edition many small and
+            mid-size businesses run, has no AI app at all. We build and publish modules that close that gap, and this
+            page explains what each one does, what it costs and where it stops.
+          </p>
+          <p class="mb-5 text-lg text-ink-700">
+            Basira works in a different way from a chat window on top of ChatGPT. The understanding layer is a matcher
+            written in plain Python that runs inside Odoo. Each question maps to a tested skill, and each skill is a
+            database query that runs as the user who asked. A salesperson who can see only their own orders gets totals
+            of their own orders, and the answer says so. The numbers are exact because they are counted, not generated.
+          </p>
+
+          <h2 class="h3 mt-12">What Basira does</h2>
+          <div class="mt-6 grid gap-4 sm:grid-cols-2">
+            <div class="card">
+              <h3 class="font-semibold">Answers from your own data</h3>
+              <p class="mt-2 text-sm text-ink-600">Sales, money owed, cash, stock, purchases, leave and more: {totalSkills} skills across the core and nine app packs. Each answer is a short sentence, a table, a small chart where it helps, and links that open the exact records.</p>
+            </div>
+            <div class="card">
+              <h3 class="font-semibold">Fill with Basira</h3>
+              <p class="mt-2 text-sm text-ink-600">On a quotation, purchase order, customer invoice, vendor bill, lead or contact, type or say what goes on it. Basira reads the partner, lines, quantities, prices and date, asks only about words it is unsure of, and fills the form. You check and press Save.</p>
+            </div>
+            <div class="card">
+              <h3 class="font-semibold">Actions that wait for you</h3>
+              <p class="mt-2 text-sm text-ink-600">Nineteen skills can change data: a quotation, an RFQ, a payment, a credit note, a leave request, a lead, a task and more. Each shows a draft with Confirm and Cancel. Nothing is written before Confirm.</p>
+            </div>
+            <div class="card">
+              <h3 class="font-semibold">Reports, alerts and insights</h3>
+              <p class="mt-2 text-sm text-ink-600">"Sales by customer by month", Excel and PDF export, "tell me when cement falls below 100", and "anything unusual this week?", which flags jumps, drops, negative stock and bills that look like duplicates.</p>
+            </div>
+            <div class="card">
+              <h3 class="font-semibold">Agents that prepare the work</h3>
+              <p class="mt-2 text-sm text-ink-600">The collections agent lists overdue customers with a reminder tone by days late. The reorder agent groups low stock by supplier and drafts one RFQ each. Both send or create nothing until you confirm.</p>
+            </div>
+            <div class="card">
+              <h3 class="font-semibold">Learning you approve</h3>
+              <p class="mt-2 text-sm text-ink-600">It learns the names your team uses for customers and products, turns repeated questions into one-click chips, and collects missed questions for an administrator. It never retrains a model on your data.</p>
+            </div>
+          </div>
+
+          <h2 class="h3 mt-14">Fill an Odoo form from one sentence</h2>
+          <p class="mt-4 text-ink-700">
+            Data entry is where most of the day goes in a trading business. Press <strong>Fill with Basira</strong> next to
+            the save buttons on a new quotation and type, for example, <em>Ali Traders ka order: 50 cement ki boriyan 1200
+            wali aur 20 sariya 12mm 255 ke hisab se, delivery kal</em>. Basira shows what it read: the customer, two lines
+            with quantities and prices, and tomorrow's date. Where a word could be several of your products, it lists them
+            as choices, best match first. Press Fill form and the quotation is filled on screen with Odoo's own taxes and
+            totals.
+          </p>
+          <p class="mt-4 text-ink-700">
+            The choice you make is remembered for the whole company, so next time <em>sariya 12mm</em> goes straight to
+            your steel bar. This runs on an ordinary server processor. No language model and no graphics card are needed.
+          </p>
+
+          <h2 class="h3 mt-14">Skills by Odoo app</h2>
+          <p class="mt-4 text-ink-700">
+            The core ({money(core.price)}) holds the engine, the panel and chat page, voice, the audit trail, learning, the
+            morning brief, smart reports, alerts, insights, Excel and PDF export and 11 skills of its own, among them
+            contact lookup, adding a contact, your activities, scheduling an activity, help and the brief. Add a pack for each Odoo app you use.
+          </p>
+          <div class="mt-6 overflow-x-auto rounded-2xl border border-ink-200">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-ink-50">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-semibold text-ink-900">Pack</th>
+                  <th scope="col" class="px-4 py-3 font-semibold text-ink-900">Skills</th>
+                  <th scope="col" class="px-4 py-3 font-semibold text-ink-900">What you can ask</th>
+                  <th scope="col" class="px-4 py-3 font-semibold text-ink-900">Price</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-ink-100">
+                {packs.map(p => (
+                  <tr>
+                    <th scope="row" class="px-4 py-3 align-top font-semibold text-ink-900"><a href={`/products/${p.key}/`} class="text-brand-700 hover:text-brand-800">{p.app}</a></th>
+                    <td class="px-4 py-3 align-top text-ink-700">{p.skills}</td>
+                    <td class="px-4 py-3 align-top text-ink-700">{p.asks}</td>
+                    <td class="px-4 py-3 align-top whitespace-nowrap text-ink-700">{p.price}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-sm text-ink-500">One-off Odoo Apps Store prices in US dollars. Each pack needs the core and the Odoo app it reads.</p>
+
+          <h2 class="h3 mt-14">Four languages, as people actually type them</h2>
+          <p class="mt-4 text-ink-700">
+            Basira understands English, Urdu in its own script, Roman Urdu as people type it on WhatsApp, and Arabic. It
+            answers in the language of the question and lays Urdu and Arabic out right to left. Words like <em>udhaar</em>,
+            which can mean money customers owe you or money you owe suppliers, get a short question with two buttons
+            instead of a guess. Dates such as <em>kal</em>, <em>pichle hafte</em> and "last quarter" are read the way they
+            are meant.
+          </p>
+          <p class="mt-4 text-ink-700">
+            We have not found an ERP AI from a major vendor that documents Urdu or Roman Urdu support. For a team in
+            Pakistan, the Gulf or anywhere that mixes languages in one message, this is often the difference between a
+            tool people use and one they ignore.
+          </p>
+
+          <h2 class="h3 mt-14">Voice and the morning brief</h2>
+          <p class="mt-4 text-ink-700">
+            Click the microphone, speak, and click again. Speech is turned into text by Whisper running inside the
+            browser, so the recording never leaves the computer. The first time, the browser downloads the speech model;
+            after that it is cached. The microphone needs an https page and the browser's permission.
+          </p>
+          <p class="mt-4 text-ink-700">
+            Each user can switch on the morning brief: a short summary in the panel every morning, and by email if they
+            want, built from the skills their packs and rights allow. Sales yesterday, overdue customers, bills due, cash,
+            low stock, late deliveries, their activities, and the top findings from the unusual-activity check.
+          </p>
+
+          <h2 class="h3 mt-14">Safe by design: confirm before write, your rights, an audit log</h2>
+          <ul class="mt-4 space-y-3 text-ink-700">
+            <li><strong>Drafts first.</strong> Every action is a draft with Confirm and Cancel. A draft left alone expires after 24 hours.</li>
+            <li><strong>Your own rights.</strong> Questions and actions run as the user, never as a superuser. Nobody can do through Basira what their Odoo rights would not let them do by hand.</li>
+            <li><strong>Role rules.</strong> An administrator can switch any skill off, or allow it per group with an amount limit, for example quotations up to a set amount for salespeople.</li>
+            <li><strong>An audit trail nobody can edit.</strong> One line per question: time, user, language, skill, the values it read, what it answered or drafted, and the records it touched.</li>
+            <li><strong>Record text is data.</strong> A customer name or an email that contains instructions is only ever displayed. It can never start an action.</li>
+          </ul>
+
+          <h2 class="h3 mt-14">The brain is your choice, including none</h2>
+          <p class="mt-4 text-ink-700">
+            Out of the box Basira uses no language model at all. If you want worded replies to open questions, Settings,
+            Basira offers five options:
+          </p>
+          <ul class="mt-4 list-disc space-y-2 pl-6 text-ink-700">
+            <li><strong>None</strong>: skills only. This is the default.</li>
+            <li><strong>Local model (Ollama-compatible)</strong>: a model on your own machine. Nothing leaves your network.</li>
+            <li><strong>OpenAI-compatible API</strong>, <strong>Anthropic API</strong> or <strong>Google Gemini API</strong>, with your own key, billed to you by that provider.</li>
+          </ul>
+          <p class="mt-4 text-ink-700">
+            Whichever you choose, the model only words answers from figures the skills already computed. It never
+            calculates a number and never acts, and a worded answer says which model wrote it. This is why Odoo AI without
+            OpenAI is a real option here and not a cut-down mode.
+          </p>
+
+          <h2 class="h3 mt-14">On screen</h2>
+          <div class="mt-6"><Shots shots={SHOTS.slice(1)} /></div>
+          <p class="mt-4 text-sm text-ink-500">Screenshots from the public demo company. Every name and figure is invented.</p>
+
+          <h2 class="h3 mt-14">Other AI modules from Way4Tech</h2>
+          <div class="mt-6 space-y-4">
+            <a href="/products/wt-agent-lite/" class="card group flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between !p-5">
+              <div>
+                <h3 class="font-semibold text-ink-900">{lite.name}</h3>
+                <p class="mt-1 text-sm text-ink-600">{lite.summary}</p>
+                <span class="mt-2 inline-block text-xs text-ink-500">Odoo 20</span>
+              </div>
+              <span class="flex-none text-sm font-semibold text-ink-900">Free</span>
+            </a>
+            <a href="/products/wt-ai-assistant/" class="card group flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between !p-5">
+              <div>
+                <h3 class="font-semibold text-ink-900">{assistant.name}</h3>
+                <p class="mt-1 text-sm text-ink-600">An Ask Claude button on leads, quotations, products and contacts: summarise a record, draft a reply, write product copy, score a lead, translate. Uses your own Anthropic key, every call logged, answers reviewed before they are written.</p>
+                <span class="mt-2 inline-block text-xs text-ink-500">Odoo 19 and 20</span>
+              </div>
+              <span class="flex-none text-sm font-semibold text-ink-900">{money(assistant.price)}</span>
+            </a>
+            <a href="/products/wt-whatsapp-connector/" class="card group flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between !p-5">
+              <div>
+                <h3 class="font-semibold text-ink-900">{whatsapp.name}</h3>
+                <p class="mt-1 text-sm text-ink-600">The official Meta WhatsApp Cloud API on Community: templates mapped to Odoo fields, a two-way inbox and overdue-invoice reminders. The channel we build WhatsApp assistants on.</p>
+                <span class="mt-2 inline-block text-xs text-ink-500">Odoo 19 and 20</span>
+              </div>
+              <span class="flex-none text-sm font-semibold text-ink-900">{money(whatsapp.price)}</span>
+            </a>
+          </div>
+          <p class="mt-4 text-ink-700">
+            Our van sales app has its own AI options too: voice orders that need no AI, and ask-your-data and photo orders
+            with your own key or a local model. They are covered on the <a href="/van-sales-software/" class="font-semibold text-brand-600 hover:text-brand-700">van sales software page</a>.
+          </p>
+
+          <h2 class="h3 mt-14">Basira or Odoo's own AI?</h2>
+          <p class="mt-4 text-ink-700">
+            Odoo's AI app is part of Odoo Enterprise and, in Odoo 20, runs on cloud models paid for with IAP credits. It
+            does things Basira does not attempt, such as AI fields and an MCP server for outside agents. Basira is the
+            answer when you run Community, want exact figures with record links, need Urdu or Roman Urdu, or cannot send
+            business data to a cloud model. The full side by side is on <a href="/compare/odoo-ai-community-vs-enterprise/" class="font-semibold text-brand-600 hover:text-brand-700">Odoo AI on Community vs Odoo Enterprise AI</a>.
+          </p>
+
+          <h2 class="h3 mt-14">What Basira does not do</h2>
+          <p class="mt-4 text-ink-700">
+            Basira answers the questions its skills cover. An open question outside them goes to the missed-questions
+            list, or, if you connect a language model, gets a worded reply clearly marked as not coming from a skill. It
+            does not file returns, post journal entries on its own or change a record without a confirmed draft. It is
+            built for Odoo 20; for Odoo 19 the AI module we sell is the Claude-based AI Assistant.
+          </p>
+
+          {chapters.length > 0 && (
+            <>
+              <h2 class="h3 mt-14">The Basira user guide, chapter by chapter</h2>
+              <ol class="mt-6 space-y-3">
+                {chapters.map(g => (
+                  <li>
+                    <a href={`/odoo-guides/${g.slug}/`} class="group block rounded-xl border border-ink-200 p-4 hover:border-brand-300">
+                      <span class="block font-semibold text-ink-900 group-hover:text-brand-700">{g.data.metaTitle || g.data.title}</span>
+                      <span class="mt-1 block text-sm text-ink-600">{g.data.description}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              {hubGuide?.data.pdf && <p class="mt-4 text-sm text-ink-600">The whole guide as a <a href={hubGuide.data.pdf.url} class="font-semibold text-brand-600 hover:text-brand-700">{hubGuide.data.pdf.pages}-page PDF</a>, free, no sign-up.</p>}
+            </>
+          )}
+
+          <h2 class="h3 mt-14">Odoo AI: questions we get asked</h2>
+          <div class="mt-6 space-y-6">
+            {FAQS.map(f => (
+              <div class="rounded-2xl bg-ink-50 p-6">
+                <h3 class="font-semibold text-ink-900">{f.q}</h3>
+                <p class="mt-2 text-ink-700">{f.a}</p>
+              </div>
+            ))}
+          </div>
+
+          <div class="mt-14 rounded-2xl border border-brand-200 bg-brand-50 p-6 sm:p-8">
+            <h2 class="h3">Next step</h2>
+            <p class="mt-2 text-ink-700">
+              Open the demo and ask it something in your own words. Install Lite for free on your own Odoo 20, buy the core
+              and the packs you need on the Odoo Apps Store, or tell us what you want AI to do in your Odoo and we will say
+              whether a module already covers it.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-3">
+              {demoHref && <a href={demoHref} target="_blank" rel="noopener" class="btn-primary">Try the demo &#8599;</a>}
+              {core.published && <a href={core.storeUrl} target="_blank" rel="noopener" class="btn-secondary">Buy {core.name} on the Odoo Apps Store &#8599;</a>}
+              <a href="/services/odoo-ai-integration/" class="btn-secondary">Odoo AI integration service</a>
+              <a href={whatsappHref(Astro.url.pathname, 'AI for Odoo')} target="_blank" rel="noopener" class="btn-secondary">WhatsApp</a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="lg:col-span-1">
+          <div class="sticky top-24 space-y-6">
+            <div class="rounded-2xl bg-odoo-gradient p-6 text-white">
+              <h2 class="text-lg font-semibold">Live demo</h2>
+              {demoHref ? (
+                <>
+                  <p class="mt-2 text-sm text-brand-100">{demo?.line}</p>
+                  {demoLogin && <p class="mt-3 text-sm">Login <code class="rounded bg-white/10 px-1.5 py-0.5">{demoLogin}</code></p>}
+                  <a href={demoHref} target="_blank" rel="noopener" class="btn-secondary mt-5 w-full !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">Open the Basira demo &#8599;</a>
+                </>
+              ) : (
+                <a href="/contact/?product=odoo-ai&source=odoo-ai" class="btn-secondary mt-5 w-full !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">Ask for a walkthrough</a>
+              )}
+            </div>
+            <div class="rounded-2xl border border-ink-200 p-6">
+              <h2 class="text-sm font-semibold">Prices</h2>
+              <ul class="mt-4 space-y-2 text-sm text-ink-700">
+                <li class="flex justify-between gap-3"><span>{core.name} core</span><span class="font-semibold">{money(core.price)}</span></li>
+                <li class="flex justify-between gap-3"><span>Each app pack (9)</span><span class="font-semibold">{packPrice}</span></li>
+                <li class="flex justify-between gap-3"><span>{lite.name}</span><span class="font-semibold">Free</span></li>
+              </ul>
+              <p class="mt-3 text-xs text-ink-500">One-off, on the Odoo Apps Store. No per-question or monthly AI fee from us.</p>
+              <a href="/products/?suite=basira-ai-business-agent" class="mt-4 inline-block text-sm font-semibold text-brand-600 hover:text-brand-700">All Basira modules &rarr;</a>
+            </div>
+            <div class="rounded-2xl bg-ink-50 p-6">
+              <h2 class="text-sm font-semibold">Read next</h2>
+              <ul class="mt-4 space-y-2">
+                {hubGuide && <li><a class="text-sm text-ink-700 hover:text-brand-600" href={`/odoo-guides/${hubGuide.slug}/`}>Basira user guide</a></li>}
+                <li><a class="text-sm text-ink-700 hover:text-brand-600" href="/compare/odoo-ai-community-vs-enterprise/">Odoo AI: Community vs Enterprise</a></li>
+                <li><a class="text-sm text-ink-700 hover:text-brand-600" href="/services/odoo-ai-integration/">Odoo AI integration service</a></li>
+                {otherGuides.map(g => <li><a class="text-sm text-ink-700 hover:text-brand-600" href={`/odoo-guides/${g.slug}/`}>{g.data.metaTitle || g.data.title}</a></li>)}
+                <li><a class="text-sm text-ink-700 hover:text-brand-600" href="/odoo-community/">Odoo Community or Enterprise</a></li>
+                <li><a class="text-sm text-ink-700 hover:text-brand-600" href="/demos/">All live demos</a></li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <RelatedGuides />
+</Base>

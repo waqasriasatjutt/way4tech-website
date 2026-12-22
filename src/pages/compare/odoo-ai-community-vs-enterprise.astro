@@ -1,0 +1,249 @@
+---
+import Base from '~/layouts/Base.astro';
+import Crumbs from '~/components/Crumbs.astro';
+import { SITE, whatsappHref } from '~/data/site';
+
+/*
+ * /compare/odoo-ai-community-vs-enterprise/
+ *
+ * The one comparison that is not "Odoo vs another ERP", so it does not fit the
+ * COMPARISONS data shape (whose template prints "Odoo vs X" and a migration
+ * section). It keeps the same rules as that file:
+ *   - no prices for anyone, licensing model only;
+ *   - every statement about Odoo's AI is what Odoo itself publishes, cited at
+ *     the foot of the page (release notes and documentation, read 2026-12);
+ *   - the page says plainly where Odoo's own AI is the better choice.
+ * Basira facts come from the Basira guide chapters and the store listing.
+ */
+
+const pageUrl = `${SITE.url}/compare/odoo-ai-community-vs-enterprise/`;
+
+const ROWS: { dimension: string; basira: string; odoo: string }[] = [
+  { dimension: 'Edition', basira: 'Odoo 20 Community. Our modules on the Odoo Apps Store.', odoo: 'Odoo Enterprise. The Community source has no AI app.' },
+  { dimension: 'Licensing model', basira: 'One-off module purchase, plus a free Lite module. No per-question fee from us.', odoo: 'Part of the Enterprise subscription; Odoo lists AI under its Custom plan. In Odoo 20, AI features use credits bought through IAP.' },
+  { dimension: 'Where the model runs', basira: 'No model needed. Optional: a local model through Ollama, or a cloud API with your own key.', odoo: 'Cloud models. Odoo 19 documents OpenAI and Gemini; Odoo 20 describes Odoo\'s built-in AI services.' },
+  { dimension: 'How figures are produced', basira: 'Tested database queries under the asking user\'s rights, with links to the records. A model, if connected, only words the result.', odoo: 'An AI agent queries your records and answers; Odoo 20 adds finance insights based on your accounting data.' },
+  { dimension: 'Changing data', basira: 'Nineteen action skills. Each shows a draft; nothing is written until the user presses Confirm. Role limits per action.', odoo: 'Odoo 20 agents can create and update records, and ask permission through buttons.' },
+  { dimension: 'Forms from one sentence', basira: 'Fill with Basira on quotations, purchase orders, invoices, bills, leads and contacts. No model needed.', odoo: 'AI fields and agents that create records from a request or an uploaded file.' },
+  { dimension: 'Languages', basira: 'English, Urdu script, Roman Urdu and Arabic, answered in the same language, right to left where needed.', odoo: 'Not listed in Odoo\'s AI documentation; in practice it depends on the cloud model.' },
+  { dimension: 'Voice', basira: 'Whisper inside the browser. The recording does not leave the computer.', odoo: 'Voice requests to agents, and transcription in the AI features.' },
+  { dimension: 'Audit', basira: 'One line per question and action, which nobody can edit or delete.', odoo: 'Agent conversations, with permission prompts for actions.' },
+  { dimension: 'Outside AI clients', basira: 'Not offered in Basira.', odoo: 'An MCP server lets external agents connect to the database.' },
+  { dimension: 'Breadth', basira: 'Sales, accounting, stock, purchase, HR, CRM, POS, manufacturing and project packs.', odoo: 'AI across many apps: accounting, helpdesk, website, eCommerce, marketing and more.' },
+];
+
+const PICK_BASIRA = [
+  'You run Odoo Community and do not plan to move to Enterprise for AI alone.',
+  'You need exact figures with links to the records, not generated text you have to check.',
+  'Your team types in Urdu, Roman Urdu or Arabic, often mixed with English.',
+  'Business data must stay on your own server, or you want no AI provider at all.',
+  'You want each user\'s actions capped by role and confirmed by a person, every time.',
+];
+const PICK_ODOO = [
+  'You are already on Odoo Enterprise on the plan that includes AI.',
+  'You want AI fields, website and helpdesk AI, or an MCP server for outside agents.',
+  'Your questions are open-ended and English-first, and a cloud model is acceptable.',
+  'You prefer one vendor for the ERP and its AI, with no third-party modules.',
+];
+
+const FAQS = [
+  { q: 'Does Odoo Community include AI?', a: 'No. Odoo\'s AI app is part of Odoo Enterprise and the Community source has no AI app. AI on Community comes from third-party modules such as Basira.' },
+  { q: 'Is Odoo 20 AI free with Enterprise?', a: 'Odoo\'s Odoo 20 release notes say all AI features now need credits, which are bought through IAP. Odoo lists AI under its Custom pricing plan. Check current terms with Odoo.' },
+  { q: 'Can I use AI in Odoo without OpenAI?', a: 'With Basira, yes: it needs no model at all, and if you want one it can be a local model through Ollama. Odoo\'s own AI runs on cloud models.' },
+  { q: 'Can I run both?', a: 'Basira is built for Community. On Enterprise with Odoo\'s AI already paid for, we would first check whether Odoo\'s agents cover the need before adding anything.' },
+  { q: 'Which is more accurate for numbers like sales or money owed?', a: 'Basira counts figures with database queries under the user\'s rights, so the number matches Odoo\'s own reports and links to the records. A model-based answer should be checked against a report until you trust it.' },
+];
+
+const SOURCES = [
+  { label: 'Odoo 20 release notes', url: 'https://www.odoo.com/odoo-20-release-notes' },
+  { label: 'Odoo 19 release notes', url: 'https://www.odoo.com/odoo-19-release-notes' },
+  { label: 'Odoo 20 documentation: AI', url: 'https://www.odoo.com/documentation/20.0/applications/productivity/ai.html' },
+  { label: 'Odoo 19 documentation: AI API keys', url: 'https://www.odoo.com/documentation/19.0/applications/productivity/ai/apikeys.html' },
+  { label: 'Odoo pricing plans', url: 'https://www.odoo.com/pricing-plan' },
+  { label: 'Odoo Community source (addons)', url: 'https://github.com/odoo/odoo/tree/19.0/addons' },
+];
+
+const schema: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE.url}/compare/` },
+      { '@type': 'ListItem', position: 3, name: 'Odoo AI: Community vs Enterprise', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base
+  title="Odoo AI: Community Agent vs Enterprise AI"
+  description="Odoo AI on Community with Basira against Odoo Enterprise AI in Odoo 19 and 20: edition, model, languages, actions and audit. What Odoo states, no prices."
+  structuredData={schema}
+>
+  <section class="bg-ink-900 text-white">
+    <div class="container-site py-16 sm:py-24">
+      <Crumbs trail={[{ name: 'Compare', href: '/compare/' }, { name: 'Odoo AI: Community vs Enterprise' }]} tone="dark" />
+      <div class="max-w-3xl">
+        <div class="eyebrow text-brand-300">Compare</div>
+        <h1 class="h1 mt-4">Odoo AI on Community vs Odoo Enterprise AI</h1>
+        <p class="lede mt-6 text-ink-300">
+          Odoo 19 and 20 added AI to Enterprise. Community got none. This page sets what Odoo publishes about its own AI
+          beside Basira, the AI agent we build for Odoo 20 Community, and says where each one is the better choice.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="max-w-3xl space-y-5 text-lg text-ink-700">
+        <p>
+          The question behind most searches for "Odoo AI" is simple: can my team ask Odoo questions in plain words and
+          get help with data entry, and what does it take? The answer depends first on the edition you run.
+        </p>
+        <p>
+          Odoo's own AI is an Enterprise feature. In Odoo 19 it arrived as an AI app with Ask AI, agents, AI fields and
+          AI server actions, using OpenAI or Gemini; Odoo's documentation says API keys are required for Odoo.sh and
+          on-premise databases. In Odoo 20, Odoo's release notes say agents can create and update records, respond
+          through permission buttons and take voice requests, that a database can be reached over MCP, and that all AI
+          features now need credits bought through IAP. The Community source contains no AI app.
+        </p>
+        <p>
+          Basira takes a different route. It is a set of modules for Odoo 20 Community whose core is a skills engine:
+          questions are matched inside Odoo and answered by tested database queries under the user's own rights. It
+          needs no AI provider. A language model is optional, can be a local one through Ollama, and only words answers
+          from figures already computed.
+        </p>
+        <p class="text-base text-ink-600">
+          As on every comparison on this site, there are no prices here. Odoo prices by plan, region and contract, and
+          its AI credits by use. Our module prices are on the <a href="/odoo-ai/" class="font-semibold text-brand-600 hover:text-brand-700">Odoo AI page</a>.
+        </p>
+      </div>
+
+      <h2 class="h3 mt-14">Side by side</h2>
+      <div class="mt-6 overflow-x-auto rounded-2xl border border-ink-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-ink-50">
+            <tr>
+              <th scope="col" class="w-1/5 px-5 py-4 font-semibold text-ink-900">Dimension</th>
+              <th scope="col" class="w-2/5 px-5 py-4 font-semibold text-brand-700">Basira on Odoo Community</th>
+              <th scope="col" class="w-2/5 px-5 py-4 font-semibold text-ink-900">Odoo Enterprise AI (as Odoo states it)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-ink-100">
+            {ROWS.map(r => (
+              <tr>
+                <th scope="row" class="px-5 py-4 text-left align-top font-semibold text-ink-900">{r.dimension}</th>
+                <td class="px-5 py-4 align-top text-ink-700">{r.basira}</td>
+                <td class="px-5 py-4 align-top text-ink-700">{r.odoo}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-14 max-w-3xl space-y-5 text-ink-700">
+        <h2 class="h3">Where the two really differ</h2>
+        <p>
+          <strong>Counted against generated.</strong> When Basira says sales this month were a given figure, that figure
+          is a query over confirmed orders the user may see, with a link to them. A model-based assistant composes an
+          answer from what it retrieves. Both can be useful; only one can be checked line by line against Odoo's own
+          reports without effort.
+        </p>
+        <p>
+          <strong>Where data goes.</strong> With Basira on its default setting, no question or record leaves your
+          server. Odoo's AI uses cloud models. For businesses with data rules, or simply a slow or costly connection,
+          that difference decides the matter on its own.
+        </p>
+        <p>
+          <strong>Language.</strong> Teams in Pakistan and the Gulf type in Urdu script, Roman Urdu and Arabic, often in
+          one sentence with English product names. Basira was built and tested on those phrasings. Odoo does not list
+          supported languages for its AI.
+        </p>
+        <p>
+          <strong>Breadth.</strong> Odoo's AI reaches into apps Basira does not cover, such as website, helpdesk and
+          marketing, and offers AI fields and an MCP server. If those are what you need and you are on Enterprise,
+          Odoo's own AI is the natural choice.
+        </p>
+      </div>
+
+      <div class="mt-14 grid gap-6 md:grid-cols-2">
+        <div class="rounded-2xl border border-ink-200 p-6">
+          <h2 class="font-semibold text-ink-900">Pick Basira when</h2>
+          <ul class="mt-4 space-y-3">
+            {PICK_BASIRA.map(p => (
+              <li class="flex gap-3 text-sm text-ink-700">
+                <span class="mt-0.5 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">✓</span>
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="rounded-2xl border border-ink-200 p-6">
+          <h2 class="font-semibold text-ink-900">Pick Odoo's own AI when</h2>
+          <ul class="mt-4 space-y-3">
+            {PICK_ODOO.map(p => (
+              <li class="flex gap-3 text-sm text-ink-700">
+                <span class="mt-0.5 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-accent-100 text-xs font-bold text-accent-700">✓</span>
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-10 max-w-3xl rounded-2xl border border-accent-200 bg-accent-50 p-6">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-accent-600">Where we would tell you not to buy Basira</h2>
+        <p class="mt-3 text-ink-700">
+          If you already pay for Odoo Enterprise on the plan that includes AI, and your team works in English, try
+          Odoo's agents on your own questions first. Adding a second assistant on top is only worth it if those answers
+          are not exact enough, or if language or data location rules them out.
+        </p>
+      </div>
+
+      <div class="mt-14 max-w-3xl">
+        <h2 class="h3">Odoo AI, Community vs Enterprise: common questions</h2>
+        <div class="mt-6 space-y-6">
+          {FAQS.map(f => (
+            <div class="rounded-2xl bg-ink-50 p-6">
+              <h3 class="font-semibold text-ink-900">{f.q}</h3>
+              <p class="mt-2 text-ink-700">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-14 max-w-3xl">
+        <h2 class="h3">Sources</h2>
+        <p class="mt-3 text-sm text-ink-600">Statements about Odoo's AI are from Odoo's own pages, read in December 2026. Odoo changes these features with each release, so check the current version of each page.</p>
+        <ul class="mt-4 list-disc space-y-1 pl-6 text-sm">
+          {SOURCES.map(s => <li><a href={s.url} target="_blank" rel="noopener" class="text-brand-600 hover:text-brand-700">{s.label}</a></li>)}
+        </ul>
+        <p class="mt-6 text-sm text-ink-600">
+          Basira details: the <a href="/odoo-guides/basira-ai-business-agent-odoo/" class="font-semibold text-brand-600 hover:text-brand-700">Basira user guide</a>
+          and its chapters. Deciding the edition itself? See <a href="/odoo-community/" class="font-semibold text-brand-600 hover:text-brand-700">Odoo Community or Enterprise</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-ink-50 border-t border-ink-100">
+    <div class="container-site text-center">
+      <h2 class="h2">Ask it something in your own words</h2>
+      <p class="lede mx-auto mt-4 max-w-2xl">
+        The Basira demo is a sample trading company with a year of data. Ask it in English, Urdu, Roman Urdu or Arabic,
+        or tell us what you want AI to do in your Odoo.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="/odoo-ai/" class="btn-primary">Odoo AI: features, prices, demo</a>
+        <a href="/services/odoo-ai-integration/" class="btn-secondary">Odoo AI integration service</a>
+        <a href={whatsappHref(Astro.url.pathname, 'AI for Odoo')} target="_blank" rel="noopener" class="btn-secondary">WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</Base>

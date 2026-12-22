@@ -528,6 +528,7 @@ export const SUITES: Suite[] = [
       { label: 'HRMS add-ons guide (PDF, 59 pages)', href: '/downloads/guides/odoo-hrms-add-ons.pdf' },
       { label: 'Odoo HRMS overview', href: '/odoo-guides/odoo-hrms/' },
       { label: 'Run payroll on Odoo Community', href: '/odoo-guides/run-payroll-odoo-community/' },
+      { label: 'Ask Odoo who is on leave: Basira AI agent', href: '/odoo-ai/' },
     ],
     faqs: [
       { q: 'Do I need Odoo Enterprise for payroll?', a: 'No. The payroll engine, payroll accounting and the bank files run on Odoo Community. Enterprise works too.' },
@@ -644,6 +645,7 @@ export const SUITES: Suite[] = [
       { label: 'Distribution management guide', href: '/odoo-guides/odoo-distribution-management/' },
       { label: 'Van sales and route sales', href: '/odoo-guides/odoo-van-sales/' },
       { label: 'Retail online ordering', href: '/suites/retail/' },
+      { label: 'Odoo AI agent for sales, stock and money owed', href: '/odoo-ai/' },
     ],
     faqs: [
       { q: 'Which module do I start with?', a: 'On Odoo 20 most distributors take Van Sales Enterprise: one module, one price, with the base app and Van Sales included. If you only need order taking and delivery, the base app works on its own, and Van Sales adds stock on the van.' },
@@ -1531,6 +1533,7 @@ export const SUITES: Suite[] = [
       { label: 'Odoo 19 Community accounting tools', href: '/odoo-guides/odoo-community-accounting-tools/' },
       { label: 'Odoo Community edition: what it covers', href: '/odoo-community/' },
       { label: 'HR and payroll suite', href: '/suites/hr-payroll/' },
+      { label: 'Ask your books in plain words: Odoo AI agent', href: '/odoo-ai/' },
     ],
     faqs: [
       { q: 'Does Accounting Pro need Odoo Enterprise?', a: 'No. Every module is built on the Community accounting module (Invoicing) of Odoo 20 and needs no Enterprise code and no external Python library. It also installs on Enterprise.' },
@@ -1584,6 +1587,7 @@ export const SUITES: Suite[] = [
       { label: 'All integrations we build', href: '/integrations/' },
       { label: 'Shopify connector setup guide', href: '/odoo-guides/odoo-shopify-connector/' },
       { label: 'n8n and Odoo automation', href: '/odoo-guides/n8n-odoo-automation/' },
+      { label: 'Odoo AI integration service', href: '/services/odoo-ai-integration/' },
     ],
     faqs: [
       { q: 'What does the Shopify connector need?', a: 'Sales, Inventory, Accounting, CRM and Delivery, on Odoo 19 or Odoo 20, Community or Enterprise.' },

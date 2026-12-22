@@ -2056,9 +2056,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.1.0",
   "price": 49.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent/"
+  },
+  "published": true
  },
  "wt-agent-account": {
   "technical": "wt_agent_account",
@@ -2084,9 +2086,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.1.0",
   "price": 19.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_account/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_account/"
+  },
+  "published": true
  },
  "wt-agent-hr": {
   "technical": "wt_agent_hr",
@@ -2113,9 +2117,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.1.0",
   "price": 19.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_hr/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_hr/"
+  },
+  "published": true
  },
  "wt-agent-crm": {
   "technical": "wt_agent_crm",
@@ -2143,9 +2149,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.1.0",
   "price": 19.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_crm/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_crm/"
+  },
+  "published": true
  },
  "wt-agent-pos": {
   "technical": "wt_agent_pos",
@@ -2171,9 +2179,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.1.0",
   "price": 19.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_pos/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_pos/"
+  },
+  "published": true
  },
  "wt-agent-mrp": {
   "technical": "wt_agent_mrp",
@@ -2199,9 +2209,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.1.0",
   "price": 19.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_mrp/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_mrp/"
+  },
+  "published": true
  },
  "wt-agent-project": {
   "technical": "wt_agent_project",
@@ -2228,9 +2240,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.1.0",
   "price": 19.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_project/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_project/"
+  },
+  "published": true
  },
  "wt-agent-lite": {
   "technical": "wt_agent_lite",
@@ -2256,9 +2270,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.1.0",
   "price": null,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_lite/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_lite/"
+  },
+  "published": true
  },
  "wt-agent-purchase": {
   "technical": "wt_agent_purchase",
@@ -2283,9 +2299,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.1.0",
   "price": 19.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_purchase/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_purchase/"
+  },
+  "published": true
  },
  "wt-agent-sales": {
   "technical": "wt_agent_sales",
@@ -2310,9 +2328,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.1.0",
   "price": 19.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_sales/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_sales/"
+  },
+  "published": true
  },
  "wt-agent-stock": {
   "technical": "wt_agent_stock",
@@ -2329,9 +2349,11 @@ export const MODULE_CATALOG: Record<string, StoreModule> = {
   "latestVersion": "20.0.1.1.0",
   "price": 19.0,
   "currency": "USD",
-  "storeUrl": "",
-  "storeUrls": {},
-  "published": false
+  "storeUrl": "https://apps.odoo.com/apps/modules/20.0/wt_agent_stock/",
+  "storeUrls": {
+   "20.0": "https://apps.odoo.com/apps/modules/20.0/wt_agent_stock/"
+  },
+  "published": true
  },
  "wt-agriculture-farm": {
   "technical": "wt_agriculture_farm",

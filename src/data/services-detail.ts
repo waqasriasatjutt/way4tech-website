@@ -2275,4 +2275,128 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     countryNote: "Payment methods, carriers and buyer expectations differ by market. The country pages carry what applies where you sell.",
     related: ["odoo-integration", "odoo-implementation", "odoo-customization", "odoo-support", "odoo-pos-deployment"],
   },
+
+  /* ───────────── AI ───────────── */
+  "odoo-ai-integration": {
+    metaTitle: "Odoo AI Integration: Agents, Your LLM or Ollama",
+    h1: "Odoo AI integration services",
+    metaDescription: "AI on Odoo Community or Enterprise: custom agents and skills, your own LLM or a local Ollama, document capture and WhatsApp assistants. Scoped in writing.",
+    lede: "AI in Odoo is useful when it answers from your own records, under each user's rights, and changes nothing without a person pressing Confirm. That is how we build it.",
+    intro: [
+      "Most requests we get start the same way: a team wants to ask Odoo questions in plain words, or wants a form filled from a WhatsApp message, or a pile of scanned bills turned into drafts. The model is the smallest part of that work. The hard part is deciding which records the AI may read, what it may draft, who confirms it and how you will know afterwards what it did.",
+      "We start from what we already ship. Basira, our AI business agent for Odoo 20 Community, is a published set of modules with a skills engine, confirm-before-write drafts, role limits and an audit trail nobody can edit. Most custom AI work is a new skill, a new agent or a new channel on top of that base, so you pay for the part that is specific to your business and not for a framework built from nothing.",
+      "Where a language model helps, you choose where it runs. None at all is a real option. A local model through Ollama keeps every word on your own network. A cloud API with your own key, from OpenAI, Anthropic, Google or a compatible provider, is billed to you directly by that provider and never resold by us.",
+    ],
+    phases: [
+      {
+        name: "Use cases and data boundaries",
+        goal: "Agree what the AI is for, and what it must never touch.",
+        work: [
+          "List the questions people ask today and who answers them, with real examples in the languages your team uses",
+          "Mark which of those need an exact figure from Odoo and which need a worded reply",
+          "Decide which models and fields the AI may read, per role",
+          "Decide which actions it may draft, the amount limit per role, and who confirms",
+          "Choose the brain: none, a local model, or a cloud API with your key",
+        ],
+        deliverable: "A written list of skills and actions with the rights and limits for each, and the brain decision.",
+      },
+      {
+        name: "Build on a copy of your database",
+        goal: "Working skills and agents against your own data, on staging.",
+        work: [
+          "Install Basira and the packs that already cover part of the list",
+          "Write the new skills and actions as Odoo modules, each with its test questions",
+          "Teach the matcher your product names, customer nicknames and the phrasings from the first phase",
+          "Connect the model you chose and run the connection test from Odoo",
+          "Connect the channel where it applies: WhatsApp, a scanner or hot folder, or email",
+        ],
+        deliverable: "A staging database where your team can ask the agreed questions and see the agreed drafts.",
+      },
+      {
+        name: "Acceptance with your team",
+        goal: "Prove it answers correctly before anyone relies on it.",
+        work: [
+          "Run the agreed questions as users with different roles and compare the answers with Odoo's own reports",
+          "Try the refusals: a question outside a role, an amount above a limit, an instruction hidden in a record",
+          "Review the missed-questions list and decide which become new skills",
+          "Check the audit trail shows every question and every confirmed action",
+        ],
+        deliverable: "A signed list of questions with expected and actual answers, and the open items.",
+      },
+      {
+        name: "Go-live and tuning",
+        goal: "Live use, with the misses turned into skills.",
+        work: [
+          "Install on production with the role rules agreed",
+          "Short training per role: how to ask, how to confirm, where the audit trail is",
+          "Two to four weeks of reviewing missed questions and approving new names and shortcuts",
+        ],
+        deliverable: "The modules in your git history, a skills list per role, and the admin trained to approve learning.",
+      },
+    ],
+    clientProvides: [
+      "Real questions from real users, in the words and languages they use, with the answer they would expect",
+      "A copy of the production database for staging, or a test company that resembles it",
+      "A decision on the brain and, for a cloud model, an API key on your own account",
+      "For a local model, a machine with a graphics card or Apple silicon: a model on a plain processor is too slow for daily use",
+      "For WhatsApp, a Meta Business account and a WhatsApp Cloud API number; for scanning, the PC and scanner or the copier's scan folder",
+      "One person who owns the skill list and approves what the agent learns",
+    ],
+    decisions: [
+      { title: "Skills first, or a model first", body: "A skill answers one kind of question exactly and fast, on any server. A model answers open questions but can be wrong and costs per call or needs hardware. We put the frequent questions into skills and leave the model for the long tail, if you want one at all." },
+      { title: "Local model or cloud API", body: "A local model through Ollama keeps data on your network and has no per-call fee, but needs a machine with a graphics card. A cloud API needs no hardware and is billed per use by the provider. The settings are the same either way, so this can change later without rebuilding anything." },
+      { title: "What the agent may draft", body: "Every action is a draft a person confirms. The decision is which actions exist at all, and the amount limit per role. Starting with fewer actions and adding them after a month of use is almost always the better order." },
+      { title: "Community or Enterprise", body: "Basira and our custom skills are built for Odoo 20 Community, where Odoo ships no AI app. If you are already on Enterprise with Odoo's own AI app, we look at whether it covers the need before building anything." },
+    ],
+    failureModes: [
+      { title: "Numbers that are generated, not counted", body: "A model asked for last month's sales will give a confident figure that may be wrong. In our builds every figure comes from a database query under the user's rights, and a model, if connected, only words the result." },
+      { title: "An AI that acts on its own", body: "An agent that writes records without review is how bad data and wrong emails get out. Every action we build is a draft with Confirm and Cancel, within role limits, and logged." },
+      { title: "Instructions hidden in records", body: "A customer name or an email can contain text that looks like a command. Record text is treated as data and never starts an action; only what the user types in the panel can." },
+      { title: "Hardware that cannot run the model", body: "A local model on an ordinary server processor can take minutes per answer. We say so at the start and size the machine, or recommend skills only or a cloud API." },
+      { title: "Nobody looks after it after go-live", body: "Missed questions pile up and the agent stops getting better. One named owner reviewing the queue weekly for the first month fixes most of this." },
+    ],
+    outOfScope: [
+      "Training or fine-tuning a model on your data. Basira learns names and shortcuts you approve; it never retrains a model.",
+      "Reselling AI usage. Cloud model costs are between you and the provider, on your own key.",
+      "An agent that posts journal entries, files tax returns or sends money without a person confirming each action",
+      "Handwriting recognition we cannot test on your own samples first",
+      "Hosting a GPU server for the model, unless agreed separately under hosting",
+    ],
+    pricingNote: "The published modules are one-off Odoo Apps Store prices, shown on the Odoo AI page. Custom skills, agents and channels are quoted per item after the first phase, usually fixed-price. Ongoing tuning after go-live fits in a support agreement.",
+    faqs: [
+      { q: "Can you add AI to Odoo Community?", a: "Yes. Odoo's own AI app is part of Enterprise. We use Basira, our published agent for Odoo 20 Community, as the base and add the skills, agents and channels your business needs." },
+      { q: "Can Odoo use our own LLM or a local Ollama model?", a: "Yes. Basira's settings take a local model through an Ollama-compatible address, or an OpenAI-compatible, Anthropic or Google Gemini API with your own key. The model only words answers from figures computed in Odoo." },
+      { q: "Do we need an OpenAI or ChatGPT subscription?", a: "No. The skills engine needs no AI service. A model is optional, and if you want one it can run on your own machine." },
+      { q: "Can AI read our scanned vendor bills?", a: "Our WT Document Capture module and its free Windows agent read scans with local OCR in English and Arabic, find the vendor by VAT number and create a draft vendor bill with the reference, date, total and PDF. It does not need a cloud AI." },
+      { q: "Can customers talk to Odoo on WhatsApp?", a: "Our WhatsApp Integration connects Odoo to the official Meta WhatsApp Cloud API with a two-way inbox. On top of it we can build flows that answer from Odoo or draft orders for a person to confirm." },
+      { q: "Which Odoo versions do you work on?", a: "Basira is for Odoo 20. The Claude-based AI Assistant is listed for Odoo 19 and 20. For older versions we look at an upgrade first, because AI work on a version near end of support is money spent twice." },
+    ],
+    modules: [
+      { slug: "wt-agent", why: "The base for most AI work: skills engine, chat panel, drafts you confirm, role limits, audit trail, voice and the optional model settings." },
+      { slug: "wt-agent-lite", why: "Free and read-only, for a team that wants to try asking Odoo questions before anything is bought." },
+      { slug: "wt-ai-assistant", why: "For record-level writing help on Odoo 19 or 20 with Claude: summaries, replies, product copy and lead scores, on your own key." },
+      { slug: "wt-doc-capture", why: "Paper into Odoo: scanners and hot folders with local OCR, so scanned bills and delivery notes reach the right record." },
+      { slug: "wt-whatsapp-connector", why: "The channel for WhatsApp assistants: the official Cloud API with a two-way inbox, on Community." },
+    ],
+    countries: ["pakistan", "saudi-arabia", "uae", "qatar", "egypt", "united-kingdom", "united-states"],
+    countryNote: "Languages and data rules differ by market. Urdu, Roman Urdu and Arabic are supported in Basira out of the box.",
+    related: ["odoo-customization", "odoo-integration", "odoo-development", "odoo-support", "odoo-consultancy"],
+    sections: [
+      {
+        title: "What we build",
+        body: ["Four kinds of AI work come up most, and each is built on modules we already publish, so the custom part stays small."],
+        items: [
+          "Custom skills and agents on Basira: questions specific to your business, answered from your own models, and actions such as a collections run or a reorder that a person confirms",
+          "Your own LLM connected to Odoo: a local Ollama model on your network, or a cloud API with your key, for worded replies to open questions",
+          "Document capture: scanned bills and delivery notes read with local OCR and filed to the right record, with vendor bill drafts",
+          "WhatsApp assistants: answers and draft orders over the official WhatsApp Cloud API, with a person confirming anything that writes",
+        ],
+        links: [
+          { href: "/odoo-ai/", label: "Odoo AI: what Basira does, prices and demo" },
+          { href: "/compare/odoo-ai-community-vs-enterprise/", label: "Odoo AI on Community vs Enterprise" },
+          { href: "/odoo-guides/basira-ai-business-agent-odoo/", label: "Basira user guide" },
+        ],
+      },
+    ],
+  },
 };

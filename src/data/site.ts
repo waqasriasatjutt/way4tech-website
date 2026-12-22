@@ -136,7 +136,7 @@ export const HIGHLIGHTS = [
 ];
 
 /* ─────────────────────────────────────────────────────────────
- * SERVICES (17) - every major Odoo service you can sell
+ * SERVICES (18) - every major Odoo service you can sell
  * ───────────────────────────────────────────────────────────── */
 export const SERVICES = [
   { slug: 'odoo-implementation', title: 'Odoo Implementation', tagline: 'End-to-end Odoo deployment, from discovery to go-live.', icon: '🚀', category: 'Core',
@@ -157,6 +157,9 @@ export const SERVICES = [
   { slug: 'odoo-integration', title: 'Odoo Integration', tagline: 'Connect Odoo with your stack and third-party APIs.', icon: '🔗', category: 'Core',
     short: 'Integrate Odoo with payment gateways, shipping carriers, e-commerce platforms, banking APIs, WhatsApp, and any custom REST/GraphQL service.',
     details: ['Payment gateways (Stripe, HyperPay, PayTabs, Mada, Razorpay)','Shipping carriers (Aramex, DHL, FedEx, local couriers)','E-commerce (Shopify, WooCommerce, Magento, Amazon)','WhatsApp Business API','Banking, ERP-to-ERP, EDI','Power BI / Metabase / Tableau connectors','Real-time webhook pipelines','Retry, idempotency, and audit logging'] },
+  { slug: 'odoo-ai-integration', title: 'Odoo AI Integration', tagline: 'AI agents, your own LLM or local Ollama, on Community.', icon: '💬', category: 'Core',
+    short: 'AI on Odoo Community or Enterprise: custom skills and agents on Basira, your own LLM or a local Ollama model, document capture and WhatsApp assistants, every action confirmed by a person.',
+    details: ['Custom skills and agents on Basira','Your own LLM: Ollama, OpenAI-compatible, Anthropic or Gemini','Questions in English, Urdu, Roman Urdu and Arabic','Drafts a person confirms, within role limits','Audit trail of every question and action','Scanned bills to draft vendor bills with local OCR','WhatsApp assistants on the official Cloud API','Tuning from missed questions after go-live'] },
   { slug: 'odoo-migration', title: 'Odoo Migration & Upgrade', tagline: 'Upgrade safely from older Odoo versions.', icon: '🔄', category: 'Core',
     short: 'Safe database + code migration from Odoo 10 through 18 to the latest version, including custom modules, historical transactions, and user-uploaded attachments.',
     details: ['Database migration with zero data loss','Custom module code migration','Historical transaction validation','Test environment for sign-off','Cutover plan with rollback','User retraining on new version','Post-upgrade patch support','Community → Enterprise migration'] },

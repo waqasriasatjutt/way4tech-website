@@ -54,6 +54,9 @@ const ladder = suite.modules.map(m => {
 /* The first module in the ladder with a live store listing: the closing call to
    action links the buyer straight to it. */
 const buyFirst = ladder.find(m => m.store);
+const quoteHref = `/contact/?product=${suite.slug}&source=suites/${suite.slug}`;
+/* The guide the hero points at: the suite's first guide, else its PDF. */
+const heroGuide = suite.guides[0] || suite.pdf || null;
 const others = SUITES.filter(s => s.slug !== suite.slug);
 /* The section headings carry the phrase the page answers ("garage management")
    instead of four generic labels every suite shared. */
@@ -110,17 +113,28 @@ if (ladder.length) {
         </div>
         <h1 class="h1 mt-6">{suite.h1}</h1>
         <p class="lede mt-6 text-brand-100">{suite.lede}</p>
+        {/* Above the fold, every suite offers the same three ways in: the
+            demo, the guide, and buying the modules (or a quote). */}
         <div class="mt-8 flex flex-wrap gap-3">
-          {suite.demos[0] && <a href={suite.demos[0].url} target="_blank" rel="noopener" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Try the demo &#8599;</a>}
-          <a href={`/contact/?product=${suite.slug}&source=suites/${suite.slug}`} class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Talk to us</a>
-          <a href={whatsappHref(Astro.url.pathname, `the ${suite.name} suite`)} target="_blank" rel="noopener" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">WhatsApp</a>
+          {suite.demos[0]
+            ? <a href={suite.demos[0].url} target="_blank" rel="noopener" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Try the demo &#8599;</a>
+            : <a href={quoteHref} class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Ask for a walkthrough</a>}
+          {heroGuide && <a href={heroGuide.href} class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Read the guide</a>}
+          {buyFirst
+            ? <a href={buyFirst.store} target="_blank" rel="noopener" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Buy on Odoo Apps &#8599;</a>
+            : <a href={quoteHref} class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Ask for a quote</a>}
         </div>
-        {suite.demos[0] && (() => {
-          const login = demoLoginFor(suite.demos[0].url);
-          return login === null ? null : login
-            ? <p class="mt-3 text-sm text-brand-100">Demo login: <code class="text-white">{login}</code></p>
-            : <p class="mt-3 text-sm text-brand-100">The demo is open, no login needed.</p>;
-        })()}
+        <p class="mt-4 text-sm text-brand-100">
+          {suite.demos[0] && (() => {
+            const login = demoLoginFor(suite.demos[0].url);
+            return login === null ? null : login
+              ? <>Demo login: <code class="text-white">{login}</code>. </>
+              : <>The demo is open, no login needed. </>;
+          })()}
+          {buyFirst
+            ? <>Setting it up for your business? <a href={quoteHref} class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Ask for a quote</a> or <a href={whatsappHref(Astro.url.pathname, `the ${suite.name} suite`)} target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">WhatsApp us</a>.</>
+            : <>Prefer chat? <a href={whatsappHref(Astro.url.pathname, `the ${suite.name} suite`)} target="_blank" rel="noopener" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">WhatsApp us</a>.</>}
+        </p>
       </div>
       {heroShot && (
         <figure class="hidden lg:col-span-6 lg:block">

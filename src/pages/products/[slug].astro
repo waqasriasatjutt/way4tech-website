@@ -254,6 +254,10 @@ const heroImg = media?.banner || media?.shots?.[0]?.src || '';
 // there rather than from the banner.
 const heroW = media?.banner ? media?.bannerW : media?.shots?.[0]?.w;
 const heroH = media?.banner ? media?.bannerH : media?.shots?.[0]?.h;
+/* Only a landscape picture goes beside the hero heading on desktop; a tall
+   screenshot there would stretch the band. It is then left out of the body on
+   desktop so it does not show twice. */
+const heroWide = Boolean(heroImg && heroW && heroH && heroW / heroH >= 1.2);
 
 const pageUrl = `${SITE.url}/products/${product.slug}/`;
 /* Older hand-written entries that a catalogue module has replaced. The URL
@@ -290,6 +294,8 @@ const priceText = formatPrice(product.price, product.currency);
    does not land on an Odoo sign-in page with no idea what to type. */
 const heroDemoUrl = extra?.demo?.url || (hubDemo ? demoUrl(hubDemo) : '');
 const heroDemoLogin = heroDemoUrl ? demoLoginFor(heroDemoUrl) : null;
+/* The guide hub that covers this module, for the hero's Read the guide button. */
+const heroGuide = guideHubs[0] ? `/odoo-guides/${guideHubs[0].slug}/` : '';
 
 /* '19.0.1.0.6' gives an Odoo series of '19.0'. The tail is the module's own
    release number and is shown separately. */
@@ -312,6 +318,7 @@ const specs: Spec[] = [];
 if (product.category) specs.push({ label: 'Category', value: product.category });
 if (odooSeries) specs.push({ label: 'Odoo version', value: `Odoo ${odooSeries}` });
 if (priceText) specs.push({ label: 'Price', value: priceText });
+else if (product.onStore) specs.push({ label: 'Price', value: 'Free' });
 specs.push({ label: 'Odoo Apps Store', value: product.onStore ? 'Listed' : 'Not listed' });
 
 /*
@@ -475,7 +482,8 @@ const pageTitle = buildProductTitle(product.name);
           This module is now <a href={`/products/${superseded.slug}/`} class="font-semibold underline">{superseded.name}</a>, with trips, drivers, fuel, maintenance and per trip profit for Odoo 19 and 20.
         </p>
       )}
-      <div class="mt-6 max-w-3xl">
+      <div class="mt-6 grid items-center gap-12 lg:grid-cols-12">
+      <div class={heroWide ? 'max-w-3xl lg:col-span-7' : 'max-w-3xl lg:col-span-8'}>
         <div class="flex flex-wrap items-center gap-2">
           <span class="chip !bg-white/10 !text-white">{product.category}</span>
           {odooSeries && <span class="chip !bg-white/10 !text-white">Odoo {odooSeries}</span>}
@@ -490,24 +498,34 @@ const pageTitle = buildProductTitle(product.name);
           <h1 class="h1">{product.name}</h1>
         </div>
         {product.summary && <p class="lede mt-6 text-brand-100">{product.summary}</p>}
+        {/* The three ways in, in the order a buyer uses them: buy or ask,
+            open the demo, read the guide. Every product page offers the same
+            set above the fold, so a visitor never has to scroll for the next step. */}
         <div class="mt-8 flex flex-wrap items-center gap-3">
           {product.onStore && product.storeUrl ? (
-            <>
-              <a href={product.storeUrl} target="_blank" rel="noopener" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">{priceText ? 'Buy on Odoo Apps' : 'Get it free on Odoo Apps'} &#8599;</a>
-              <a href={contactHref} class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Ask a question</a>
-            </>
+            <a href={product.storeUrl} target="_blank" rel="noopener" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">{priceText ? `Buy on Odoo Apps, ${priceText}` : 'Get it free on Odoo Apps'} &#8599;</a>
           ) : (
-            <>
-              <a href={contactHref} class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Request this module</a>
-              <a href="/products/" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">All modules</a>
-            </>
+            <a href={contactHref} class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Ask for a quote</a>
           )}
           {heroDemoUrl && <a href={heroDemoUrl} target="_blank" rel="noopener" class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Try the demo &#8599;</a>}
-          {priceText && <span class="text-sm font-semibold text-brand-100">{priceText}{product.onStore ? ' one-time, on Odoo Apps' : ''}</span>}
+          {heroGuide && <a href={heroGuide} class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">Read the guide</a>}
         </div>
-        {heroDemoUrl && heroDemoLogin !== null && (
-          <p class="mt-3 text-sm text-brand-100">{heroDemoLogin ? <>Demo login: <code class="text-white">{heroDemoLogin}</code></> : 'The demo is open, no login needed.'}</p>
-        )}
+        <p class="mt-4 text-sm text-brand-100">
+          {heroDemoUrl && heroDemoLogin !== null && (heroDemoLogin ? <>Demo login: <code class="text-white">{heroDemoLogin}</code>. </> : <>The demo is open, no login needed. </>)}
+          {product.onStore && priceText && <>One-time price on Odoo Apps, no subscription. </>}
+          {product.onStore
+            ? <>Need a change? <a href={contactHref} class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Ask for a quote</a>.</>
+            : <>Not listed on the Odoo Apps Store yet. Ask us for the licence and the installation.</>}
+        </p>
+      </div>
+      {heroWide && (
+        <figure class="hidden lg:col-span-5 lg:block">
+          <div class="overflow-hidden rounded-xl bg-white shadow-2xl shadow-black/40 ring-1 ring-white/20">
+            <img src={heroImg} alt={`${product.name} in Odoo`} width={heroW} height={heroH}
+                 loading="lazy" decoding="async" class="block h-auto w-full" />
+          </div>
+        </figure>
+      )}
       </div>
     </div>
   </section>
@@ -618,7 +636,7 @@ const pageTitle = buildProductTitle(product.name);
           )}
 
           {heroImg && (
-            <figure class="mt-10">
+            <figure class={heroWide ? 'mt-10 lg:hidden' : 'mt-10'}>
               <img src={heroImg} alt={`${product.name} in Odoo`} loading="lazy" decoding="async"
                    width={heroW} height={heroH}
                    class="h-auto w-full rounded-2xl border border-ink-200 shadow-sm" />
@@ -706,15 +724,19 @@ const pageTitle = buildProductTitle(product.name);
               <h2 class="text-lg font-semibold">{product.name}</h2>
               {priceText ? (
                 <p class="mt-2 text-2xl font-bold">{priceText}</p>
+              ) : product.onStore ? (
+                <p class="mt-2 text-2xl font-bold">Free</p>
               ) : (
                 <p class="mt-2 text-sm text-brand-100">Pricing on request.</p>
               )}
               {product.onStore && product.storeUrl ? (
                 <a href={product.storeUrl} target="_blank" rel="noopener" class="btn-primary w-full mt-5 bg-white !text-brand-700 hover:bg-brand-50">View on Odoo Apps</a>
               ) : (
-                <a href={contactHref} class="btn-primary w-full mt-5 bg-white !text-brand-700 hover:bg-brand-50">Request this module</a>
+                <a href={contactHref} class="btn-primary w-full mt-5 bg-white !text-brand-700 hover:bg-brand-50">Ask for a quote</a>
               )}
-              <a href={contactHref} class="btn-secondary w-full mt-3 !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">Book a demo</a>
+              {heroDemoUrl
+                ? <a href={heroDemoUrl} target="_blank" rel="noopener" class="btn-secondary w-full mt-3 !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">Try the demo &#8599;</a>
+                : <a href={contactHref} class="btn-secondary w-full mt-3 !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">Book a demo</a>}
               <a href={whatsappHref(Astro.url.pathname)} target="_blank" rel="noopener" class="btn-secondary w-full mt-3 !bg-white/10 !border-white/30 !text-white hover:!bg-white/20">WhatsApp</a>
             </div>
 

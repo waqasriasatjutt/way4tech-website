@@ -52,6 +52,17 @@ const moduleLinks = (m: { technical: string; version: string }) => {
   return { page, store };
 };
 
+/* Hero shortcuts: the demo (this chapter's, else its hub's) and the page of
+   the first module the guide covers, so a reader can try or buy without
+   scrolling past the whole chapter. */
+const heroDemo = d.demo || hub?.data.demo || null;
+const heroModule = (() => {
+  const m = d.modules[0] || hub?.data.modules?.[0];
+  if (!m) return null;
+  const { page, store } = moduleLinks(m);
+  return page ? { page, store } : null;
+})();
+
 /* The first screenshot in the guide is its image in search results. The
    share card stays the section's JPEG: the screenshots are WebP, which not
    every link preview (LinkedIn, older WhatsApp) will render. */
@@ -146,6 +157,13 @@ const breadcrumbSchema = {
           {' · '}
           Updated <time datetime={d.updated.toISOString()}>{fmt(d.updated)}</time>
         </p>
+        {(heroDemo || heroModule) && (
+          <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
+            {heroDemo && <a href={heroDemo.url} target="_blank" rel="noopener" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Try the live demo &#8599;</a>}
+            {heroModule && <a href={heroModule.page} class="btn-secondary !bg-white/5 !border-white/20 !text-white hover:!bg-white/10">{heroModule.store ? 'Get the module' : 'Ask about the module'}</a>}
+            {heroDemo && demoLoginFor(heroDemo.url) && <span class="text-brand-100">Demo login: <code class="text-white">{demoLoginFor(heroDemo.url)}</code></span>}
+          </div>
+        )}
       </div>
     </div>
   </section>

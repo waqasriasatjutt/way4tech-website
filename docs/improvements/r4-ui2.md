@@ -44,3 +44,27 @@ section belong to the ai team and were not touched.
 - Footer and breadcrumb links are 17-20px tall. They pass target-size by spacing, so left alone.
 - Basira product page has no banner or screenshots in module-media, so its hero right half stays empty.
 - Product "What you get" list (source code, installation, one-hour walkthrough, 90 days support) is printed for every module, including USD 19 store packs. Waqas should confirm that applies to store purchases.
+
+## Lighthouse mobile, live, before (349da6f's parent) and after (349da6f)
+
+Perf / A11y / Best practices / SEO. Run from the same laptop; TBT swings by hundreds
+of ms between runs on this machine, so read the performance score as a range.
+
+| Template | Before | After |
+|----------|--------|-------|
+| Home `/` | 70/100/100/92 (TBT 2,850 ms) | 86/100/100/92 (TBT 520 ms) |
+| Service `/services/odoo-customization/` | 83/100/100/92 | 96/100/100/92 |
+| Suite `/suites/accounting-pro/` | 72/100/100/92 | 97/100/100/92 |
+| Product `/products/wt-agent/` | 96/100/100/92 | 94/100/100/92 |
+| Guide `/odoo-guides/basira-ai-business-agent-odoo/` | 97/100/100/92 | 96/100/100/92 |
+| Pricing `/pricing/` | 96/100/100/92 | 96/100/100/92 |
+
+LCP 1.4 to 2.4 s and CLS 0 on all six, before and after. SEO 92 is the Cloudflare
+robots.txt Content-Signal line on every page (see above).
+
+## After (live re-shoot)
+
+`ui2/after-*` in the session scratchpad: no overflow and no console errors on any of the
+27 pages; every product and suite page now shows demo, guide and buy/quote in the first
+screen at 390px and 1440px; 404 CLS 0. Home desktop shows CLS 0.026 after the ai team's
+new home band (not changed here).

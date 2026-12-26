@@ -1,0 +1,359 @@
+---
+import Base from '~/layouts/Base.astro';
+import Crumbs from '~/components/Crumbs.astro';
+import { SITE, whatsappHref } from '~/data/site';
+import { MODULE_CATALOG } from '~/data/modules-catalog';
+
+/*
+ * /odoo-versions/ - which Odoo version to run, and what each upgrade costs in code.
+ *
+ * Owns: "odoo versions", "odoo 19 features", "odoo 17 vs 18 vs 19 vs 20",
+ * "which odoo version", "odoo version support". The Odoo 20 detail is owned by
+ * the guide /odoo-guides/odoo-20-whats-new-migration/ and the 18 -> 19 decision
+ * by the blog post; this page links both and does not repeat them.
+ *
+ * Sources: Odoo's own 19 and 20 release notes (read 2026-12-27), and our own
+ * porting record: the 19 -> 20 checklist written while moving the store modules
+ * (odoostore repo, PORTING_19_TO_20.md) and the 17/18 -> 19 traps hit while
+ * building the 19.0 branch. Module counts are read from the catalogue at build
+ * time, so they move with every regeneration. No Odoo prices, as on every page.
+ */
+
+const pageUrl = `${SITE.url}/odoo-versions/`;
+
+const mods = Object.values(MODULE_CATALOG);
+const on19 = mods.filter(m => Array.isArray(m.versions) && m.versions.includes('19.0')).length;
+const on20 = mods.filter(m => Array.isArray(m.versions) && m.versions.includes('20.0')).length;
+const onBoth = mods.filter(m => Array.isArray(m.versions) && m.versions.includes('19.0') && m.versions.includes('20.0')).length;
+const only20 = mods.filter(m => Array.isArray(m.versions) && m.versions.length === 1 && m.versions[0] === '20.0').length;
+
+const VERSIONS = [
+  {
+    v: 'Odoo 17',
+    year: '2023',
+    status: 'Leaving standard support. Odoo supports the three newest major versions, so 17 dropped out when 20 shipped.',
+    change: 'A redesigned interface, and the version many older custom modules were written against.',
+    ours: 'Not built for. We upgrade 17 databases rather than develop on them.',
+  },
+  {
+    v: 'Odoo 18',
+    year: '2024',
+    status: 'Supported, the oldest of the three.',
+    change: 'A stable base for many live businesses. Moving off it is a planning decision, not an emergency.',
+    ours: 'Upgrades from 18 to 19 or 20, and porting of custom modules.',
+  },
+  {
+    v: 'Odoo 19',
+    year: 'September 2025',
+    status: 'Supported. Many of our client databases run it today.',
+    change: 'AI app with agents in Enterprise, a new reconciliation screen, employees and contracts merged, Pay Runs, product units and packagings merged.',
+    ours: `${on19} of our modules have a 19.0 build.`,
+  },
+  {
+    v: 'Odoo 20',
+    year: 'September 2026',
+    status: 'Supported, the newest. All our new modules and demos are built on it.',
+    change: 'AI credits through IAP, parent accounts instead of account groups, access rules merged into one model, Owl 3, offline mobile.',
+    ours: `${on20} of our modules have a 20.0 build, ${only20} of them only on 20.`,
+  },
+];
+
+const ODOO19 = [
+  { app: 'AI (Enterprise)', items: ['Agents that learn from your documents and perform actions', 'Ask AI, which turns a plain question into an Odoo search', 'Your own Gemini account as the AI provider', 'Meeting transcription and summaries'] },
+  { app: 'Accounting', items: ['Draft entries can be reconciled', 'A tax return feature with filing deadlines and validation checks', 'Purchase and sales receipts merged into invoices and bills', 'Two warning levels for duplicate invoices and bills', 'An Annual Statements report that combines balance sheet, profit and loss and trial balance'] },
+  { app: 'Sales and Point of Sale', items: ['Partial payment of invoices from the customer portal', 'Mark a quotation as sent without emailing it', 'Catalog sections on orders', 'A minimal rights profile for checkout staff', 'Courses and allergens in restaurant self-ordering'] },
+  { app: 'Inventory and Manufacturing', items: ['Simplified valuation with a closing screen and backdated transfers', 'A horizon on reordering rules, 365 days by default', 'Units and packagings merged into one model', 'A Gantt view for manufacturing orders', 'Several lots or serials from one manufacturing order'] },
+  { app: 'HR and Payroll', items: ['Employees and contracts merged, with versions', 'Payslip batches renamed Pay Runs', 'Net salary split across several bank accounts', 'Appraisal campaigns', 'An Attendance Officer access level'] },
+  { app: 'Website, Project, new apps', items: ['Cash on delivery with every delivery method', 'Google Merchant Center product sync', 'Project and task templates', 'New Equity and ESG apps; Membership replaced by Partnership'] },
+];
+
+const TRAPS19 = [
+  { t: 'Security groups were rebuilt', b: 'res.groups lost category_id. Groups now hang off a res.groups.privilege record through privilege_id, and members are user_ids. A 17 or 18 security file fails the install with "Invalid field".' },
+  { t: 'Scheduled actions lost two fields', b: 'ir.cron no longer has numbercall or doall. A cron data file that still sets them stops the whole module installing.' },
+  { t: 'Invoice line type is now truthy', b: 'Real invoice lines carry display_type "product". The old guard that skipped any line with a display_type now skips every line, so totals compute as zero and nothing raises an error. Sale order lines did not change, which makes it easy to miss.' },
+  { t: 'Stricter view validation', b: 'Attributes Odoo used to ignore, such as decoration-secondary or a search group with expand and string, are now parse errors that block installation.' },
+  { t: 'Demo data is off by default', b: 'A command-line install loads no demo data unless --with-demo is passed. Teams that test against demo data see empty screens and think the module is broken.' },
+  { t: 'Errors inside computed fields hide', b: 'An access error raised in a compute no longer shows a dialog. Odoo drops the action and sends the user to their home app, with one warning in the server log.' },
+];
+
+const TRAPS20 = [
+  { t: 'Access rights and record rules merged', b: 'ir.model.access and ir.rule became one model, ir.access. Every security file is rewritten, and a careless conversion can turn a restricted rule into full access without any error.' },
+  { t: 'Owl 3 in the browser', b: 'Templates refer to this, static props throws, and the old reactive helpers are gone. Every custom screen and widget needs a manual pass.' },
+  { t: 'Font Awesome removed', b: 'Icons are Material Symbols. Custom menus, buttons and website snippets show blank squares until their icons are converted.' },
+  { t: 'Typed settings and binaries', b: 'get_param and set_param became typed getters and setters, binary fields hold a value object, and ir.attachment.datas is gone.' },
+  { t: 'Version string decides installability', b: 'A module still numbered 19.0 is silently marked not installable. The install command exits cleanly and installs nothing.' },
+  { t: 'Tracking values removed', b: 'Odoo 20 generates tracking messages on the fly. Anything that read stored tracking values, such as stage duration reports, has to be rebuilt.' },
+];
+
+const PICK = [
+  { when: 'You are starting fresh this year', what: 'Odoo 20, unless a third-party module you cannot do without exists only on 19. It gives you the longest run before the next forced upgrade.' },
+  { when: 'You run 19 and it works', what: 'Stay, and plan 20 for a quiet quarter. 19 is supported until two more major versions ship. Upgrade when a 20 feature pays for the porting, not because a number changed.' },
+  { when: 'You run 18', what: 'Plan the move within the next year. Going straight to 20 is often cheaper than two hops, because the custom code is ported once.' },
+  { when: 'You run 17 or older', what: 'Upgrade now. You are outside Odoo\'s standard support window, and each skipped version adds porting work to every custom module.' },
+  { when: 'You depend on a country localization', what: 'Check that the e-invoicing or payroll pieces you need exist on the target before choosing it. Odoo 20 moved some integrations, for example Nilvera in Turkey, to Enterprise only.' },
+];
+
+const FAQS = [
+  { q: 'What is the latest version of Odoo?', a: 'Odoo 20, released in September 2026. Odoo publishes one major version a year, usually around its September conference.' },
+  { q: 'How long is an Odoo version supported?', a: 'Odoo supports the three most recent major versions. With 20 out, that is 18, 19 and 20. Older versions get no bug or security fixes from Odoo.' },
+  { q: 'What is new in Odoo 19?', a: 'In Odoo\'s own release notes: an AI app with agents in Enterprise, a reworked bank reconciliation, a tax return feature, employees and contracts merged with Pay Runs in payroll, units and packagings merged in inventory, and new Equity and ESG apps.' },
+  { q: 'Should I go from Odoo 18 straight to 20?', a: 'Usually yes. The database still passes through each version in the upgrade tooling, but your custom modules are ported once, to the version you will live on. That is where most of the cost sits.' },
+  { q: 'Do Odoo Community and Enterprise upgrade the same way?', a: 'No. Enterprise and Odoo.sh databases use Odoo\'s own upgrade service. Community databases are converted with the OCA OpenUpgrade scripts or a custom route. Custom modules have to be ported by hand in both cases.' },
+  { q: 'Are your modules available for my version?', a: `Each module page lists the versions it runs on. Today ${on20} of our modules have a 20.0 build and ${on19} a 19.0 build; ${onBoth} have both.` },
+];
+
+const SOURCES = [
+  { label: 'Odoo 19 release notes', url: 'https://www.odoo.com/odoo-19-release-notes' },
+  { label: 'Odoo 20 release notes', url: 'https://www.odoo.com/odoo-20-release-notes' },
+  { label: 'Odoo documentation: supported versions', url: 'https://www.odoo.com/documentation/19.0/administration/supported_versions.html' },
+  { label: 'Odoo upgrade service', url: 'https://upgrade.odoo.com/' },
+  { label: 'OCA OpenUpgrade on GitHub', url: 'https://github.com/OCA/OpenUpgrade' },
+];
+
+const schema: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Odoo versions', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+
+const link = 'font-semibold text-brand-600 hover:text-brand-700';
+---
+<Base
+  title="Odoo Versions 17, 18, 19 and 20: Which to Run"
+  description="Odoo 17, 18, 19 and 20 compared: support window, Odoo 19 features, what breaks in custom code at each upgrade, and which version a business should run."
+  structuredData={schema}
+>
+  <section class="bg-ink-900 text-white">
+    <div class="container-site py-16 sm:py-24">
+      <Crumbs trail={[{ name: 'Odoo versions' }]} tone="dark" />
+      <div class="max-w-3xl">
+        <div class="eyebrow text-brand-300">Versions</div>
+        <h1 class="h1 mt-4">Odoo versions: which one to run, and what each upgrade breaks</h1>
+        <p class="lede mt-6 text-ink-300">
+          Odoo ships one major version a year and supports three at a time. This page sets out where 17, 18, 19 and 20
+          stand, what Odoo 19 changed, what we hit in custom code moving {onBoth} modules across versions, and how to
+          pick the version your business should be on.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="max-w-3xl space-y-5 text-lg text-ink-700">
+        <p>
+          Most people searching for an Odoo version want one of three answers: what the newest version adds, whether
+          the version they run is still safe, and what an upgrade will cost them. The release notes answer the first.
+          The other two depend on something release notes never cover, which is the custom code and third-party
+          modules sitting on top of standard Odoo.
+        </p>
+        <p>
+          We build and sell Odoo modules on the Odoo Apps Store, so every new version reaches us as a porting job
+          before it reaches a client. {on19} of our modules have a 19.0 build and {on20} have a 20.0 build. The
+          traps listed below are the ones we hit doing that work, not a summary of somebody else's changelog.
+        </p>
+        <p class="text-base text-ink-600">
+          There are no Odoo prices on this page. Subscription prices move by plan, region and contract; check them with
+          Odoo. Our own project and module prices are on the <a href="/pricing/" class={link}>pricing page</a>.
+        </p>
+      </div>
+
+      <h2 class="h3 mt-14">Odoo 17, 18, 19 and 20 side by side</h2>
+      <p class="mt-3 max-w-3xl text-sm text-ink-600">Status as of December 2026.</p>
+      <div class="mt-6 overflow-x-auto rounded-2xl border border-ink-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-ink-50">
+            <tr>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink-900">Version</th>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink-900">Released</th>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink-900">Support</th>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink-900">What it changed most</th>
+              <th scope="col" class="px-5 py-4 font-semibold text-brand-700">Our modules and work</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-ink-100">
+            {VERSIONS.map(r => (
+              <tr>
+                <th scope="row" class="px-5 py-4 text-left align-top font-semibold text-ink-900 whitespace-nowrap">{r.v}</th>
+                <td class="px-5 py-4 align-top text-ink-700 whitespace-nowrap">{r.year}</td>
+                <td class="px-5 py-4 align-top text-ink-700">{r.status}</td>
+                <td class="px-5 py-4 align-top text-ink-700">{r.change}</td>
+                <td class="px-5 py-4 align-top text-ink-700">{r.ours}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-14 max-w-3xl space-y-5 text-ink-700">
+        <h2 class="h3">How the release cycle works</h2>
+        <p>
+          A major version comes out each autumn, usually at Odoo's conference in Belgium. Between majors, Odoo Online
+          customers receive intermediate releases, numbered 19.1, 19.2 and so on, which fold into the next major.
+          That is why the Odoo 20 notes say of many features that they were "available from" an earlier point
+          release: an Online database may already have them, while an on-premise or Odoo.sh database on 19.0 does not.
+        </p>
+        <p>
+          Support follows the three newest majors. When 20 arrived in September 2026, 17 left the window, and 18 now
+          has about a year left. Running an unsupported version is not illegal or instantly dangerous, but it means no
+          security fixes from Odoo, fewer third-party modules being maintained for it, and a bigger jump when you
+          finally move.
+        </p>
+      </div>
+
+      <div class="mt-14">
+        <h2 class="h3">What is new in Odoo 19</h2>
+        <p class="mt-3 max-w-3xl text-ink-700">
+          From Odoo's own Odoo 19 release notes, grouped by app. Features marked Enterprise in the notes, most
+          visibly the AI app, are not in Odoo Community.
+        </p>
+        <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {ODOO19.map(g => (
+            <div class="rounded-2xl border border-ink-200 p-6">
+              <h3 class="font-semibold text-ink-900">{g.app}</h3>
+              <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-700">
+                {g.items.map(i => <li>{i}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p class="mt-6 max-w-3xl text-sm text-ink-600">
+          Weighing 18 against 19 for a live database? <a href="/blog/odoo-18-vs-odoo-19-upgrade-now-or-wait/" class={link}>Odoo 18 vs Odoo 19: upgrade now or wait</a> walks through that decision.
+        </p>
+      </div>
+
+      <div class="mt-14 max-w-3xl space-y-5 text-ink-700">
+        <h2 class="h3">What is new in Odoo 20, in short</h2>
+        <p>
+          Odoo 20's release notes lead with AI: agents can be triggered by automated and scheduled actions, take
+          dictated requests and update their own setup, and every AI feature now uses credits bought through IAP. In
+          accounting, parent accounts replace account groups, asset models become depreciation models, payment
+          statuses are renamed, and bank entries must come from bank transactions. The mobile app gains an offline mode,
+          attendance gains photo check-in and direct eSSL and Mantra device support, and Point of Sale in Pakistan gets
+          real-time FBR integration.
+        </p>
+        <p>
+          The full list, with the framework changes and the upgrade routes, is in our
+          <a href="/odoo-guides/odoo-20-whats-new-migration/" class={link}>Odoo 20 features and migration guide</a>.
+          For AI specifically, <a href="/compare/odoo-ai-community-vs-enterprise/" class={link}>Odoo AI on Community vs Enterprise</a>
+          compares Odoo's agents with Basira, our agent for Odoo 20 Community.
+        </p>
+      </div>
+
+      <div class="mt-14">
+        <h2 class="h3">What breaks moving custom code from 17 or 18 to 19</h2>
+        <p class="mt-3 max-w-3xl text-ink-700">
+          Each of these stopped one of our modules installing, or made it compute wrong numbers without an error,
+          while we built the 19.0 branch. Several more are in <a href="/blog/odoo-19-traps-that-break-a-module-silently/" class={link}>Odoo 19 traps that break a module silently</a>.
+        </p>
+        <div class="mt-8 grid gap-5 md:grid-cols-2">
+          {TRAPS19.map(x => (
+            <div class="rounded-2xl bg-ink-50 p-6">
+              <h3 class="font-semibold text-ink-900">{x.t}</h3>
+              <p class="mt-2 text-sm text-ink-700">{x.b}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-14">
+        <h2 class="h3">What breaks moving custom code from 19 to 20</h2>
+        <p class="mt-3 max-w-3xl text-ink-700">
+          From the checklist we wrote while porting our modules to 20.0, item by item. Odoo 20 ships code upgrade
+          scripts that handle part of this; on our modules they were a useful first pass and never the whole job.
+        </p>
+        <div class="mt-8 grid gap-5 md:grid-cols-2">
+          {TRAPS20.map(x => (
+            <div class="rounded-2xl bg-ink-50 p-6">
+              <h3 class="font-semibold text-ink-900">{x.t}</h3>
+              <p class="mt-2 text-sm text-ink-700">{x.b}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-14 max-w-3xl">
+        <h2 class="h3">Which Odoo version should you run?</h2>
+        <div class="mt-6 space-y-4">
+          {PICK.map(p => (
+            <div class="rounded-2xl border border-ink-200 p-6">
+              <h3 class="font-semibold text-ink-900">{p.when}</h3>
+              <p class="mt-2 text-ink-700">{p.what}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-14 max-w-3xl space-y-5 text-ink-700">
+        <h2 class="h3">How an Odoo upgrade actually runs</h2>
+        <p>
+          <strong>The database.</strong> On Odoo Enterprise and Odoo.sh, Odoo's upgrade service converts the database
+          and gives you a test copy first. On Odoo Community there is no official service; the OCA OpenUpgrade project
+          publishes conversion scripts per version, and gaps are filled by hand. Either way the first conversion is a
+          test, never the one you go live on.
+        </p>
+        <p>
+          <strong>The custom modules.</strong> Nobody converts these for you. Each one is read, ported to the target
+          version, and tested against your real processes. Modules that extend standard Odoo port quickly. Modules that
+          replace standard behaviour cost money at every version, and an upgrade is the cheapest moment to retire
+          them where the new version now does the job.
+        </p>
+        <p>
+          <strong>Third-party modules.</strong> Check that each one exists on the target version before you pick it.
+          A module with no successor is either replaced, rewritten, or a reason to choose a different target.
+        </p>
+        <p>
+          Our <a href="/services/odoo-migration/" class={link}>Odoo migration and upgrade service</a> runs this as
+          assessment, test conversions, validation by your team, a timed rehearsal and a cutover with a rollback point.
+          Moving off another system instead? See the <a href="/migrator/" class={link}>migration tool</a> and the
+          <a href="/compare/" class={link}>Odoo comparisons</a>.
+        </p>
+      </div>
+
+      <div class="mt-14 max-w-3xl">
+        <h2 class="h3">Odoo versions: common questions</h2>
+        <div class="mt-6 space-y-6">
+          {FAQS.map(f => (
+            <div class="rounded-2xl bg-ink-50 p-6">
+              <h3 class="font-semibold text-ink-900">{f.q}</h3>
+              <p class="mt-2 text-ink-700">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-14 max-w-3xl">
+        <h2 class="h3">Sources</h2>
+        <p class="mt-3 text-sm text-ink-600">Feature lists are from Odoo's release notes, read in December 2026. Code changes are from our own porting record. Odoo updates these pages, so check the current versions.</p>
+        <ul class="mt-4 list-disc space-y-1 pl-6 text-sm">
+          {SOURCES.map(s => <li><a href={s.url} target="_blank" rel="noopener" class="text-brand-600 hover:text-brand-700">{s.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-ink-50 border-t border-ink-100">
+    <div class="container-site text-center">
+      <h2 class="h2">Find out what your upgrade involves</h2>
+      <p class="lede mx-auto mt-4 max-w-2xl">
+        Send us the list of installed modules and the version you run. We grade each custom module for porting
+        effort and tell you which target version makes sense, before any quote.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="/contact/?source=odoo-versions" class="btn-primary">Ask for an upgrade assessment</a>
+        <a href="/services/odoo-migration/" class="btn-secondary">Odoo migration service</a>
+        <a href={whatsappHref(Astro.url.pathname, 'an Odoo upgrade')} target="_blank" rel="noopener" class="btn-secondary">WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</Base>

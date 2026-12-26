@@ -756,6 +756,19 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     ],
     countries: ["saudi-arabia", "uae", "pakistan", "united-kingdom", "united-states", "canada", "germany", "australia"],
     countryNote: "Overlap hours drive who can be offered. The country pages show where we already run delivery teams.",
+    sections: [
+      {
+        title: "Freelancer, company, partner or in-house",
+        body: [
+          "A dedicated developer from us is one of four ways to buy Odoo work. A freelancer suits a small, well specified task you can review yourself. An official Odoo partner suits a standard Enterprise rollout with the subscriptions on the same contract. An in-house hire suits a steady backlog after go-live. We are an independent Odoo company, not an Odoo partner, and we do not resell Enterprise subscriptions.",
+          "Whichever you choose, the same checks apply: code you can read, the Odoo versions they have shipped on, a paid trial task, your own repository from the first commit, and a written answer to who supports you after go-live.",
+        ],
+        links: [
+          { href: "/compare/odoo-freelancer-vs-agency/", label: "Odoo freelancer vs agency vs partner" },
+          { href: "/odoo-versions/", label: "Odoo versions 17 to 20 compared" },
+        ],
+      },
+    ],
     related: ["odoo-development", "odoo-customization", "odoo-support", "odoo-implementation", "odoo-integration"],
   },
 
@@ -998,6 +1011,25 @@ export const SERVICE_DETAIL: Record<string, ServiceDetail> = {
     ],
     countries: ["saudi-arabia", "uae", "pakistan", "india", "united-kingdom", "germany", "united-states", "canada"],
     countryNote: "Accounting and payroll setup has to be re-validated after any version change. The country pages set out what applies in your market.",
+    sections: [
+      {
+        title: "Upgrade paths we run most",
+        body: [
+          "Odoo supports the three newest major versions. With Odoo 20 out since September 2026, that is 18, 19 and 20, and anything on 17 or older is outside the window. These are the moves we are asked for most, and what decides the effort on each.",
+        ],
+        items: [
+          "Odoo 17 or 18 to 19: the security groups model, scheduled actions, invoice line types and view validation all changed. Custom modules fail to install or compute zero without an error until they are ported.",
+          "Odoo 19 to 20: access rights and record rules merge into one model, the browser client moves to Owl 3 and Font Awesome icons are gone. Every custom screen needs a manual pass.",
+          "Odoo 16 or older to 19 or 20: the database passes through each version in the conversion tooling, but custom modules are ported once, straight to the target. That is why skipping versions is usually cheaper than stepping.",
+          "Community upgrades: no official Odoo service, so the conversion runs on OCA OpenUpgrade scripts with the gaps filled by hand. Enterprise and Odoo.sh use Odoo's own upgrade service for the database.",
+        ],
+        links: [
+          { href: "/odoo-versions/", label: "Odoo versions 17 to 20 compared" },
+          { href: "/odoo-guides/odoo-20-whats-new-migration/", label: "Odoo 20 features and migration guide" },
+          { href: "/blog/odoo-18-vs-odoo-19-upgrade-now-or-wait/", label: "Odoo 18 vs 19: upgrade now or wait" },
+        ],
+      },
+    ],
     related: ["odoo-audit", "odoo-implementation", "odoo-customization", "odoo-support", "odoo-server-management"],
   },
 

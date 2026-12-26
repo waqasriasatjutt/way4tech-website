@@ -12,15 +12,36 @@ const paid = listed.filter(m => typeof m.price === 'number' && m.price > 0).map(
 const freeCount = listed.length - paid.length;
 const usd = (n: number) => `USD ${n.toLocaleString('en-US')}`;
 const median = paid.length ? paid[Math.floor(paid.length / 2)] : 0;
+
+/* The other budget lines. No Odoo licence figures: they move by plan and region. */
+const COST_LINES = [
+  { line: 'Odoo licence', to: 'Odoo (Enterprise only)', why: 'Community: none. Enterprise: per user subscription, by plan and region, paid to Odoo directly.' },
+  { line: 'Hosting', to: 'Odoo, a cloud provider, or us', why: 'Odoo Online and Odoo.sh are priced by Odoo. A self-hosted server is a monthly server bill plus someone to run backups and updates.' },
+  { line: 'Implementation', to: 'Your implementer', why: 'The number of apps, users, companies and countries, and how far your processes are from standard Odoo. Our tiers are above.' },
+  { line: 'Ready-made modules', to: 'The module author, once', why: `One-off store prices. Ours run ${paid.length ? `${usd(paid[0])} to ${usd(paid[paid.length - 1])}` : 'from free'}, median ${usd(median)}.` },
+  { line: 'Custom development', to: 'Your implementer', why: 'Only where no setting or module does the job. Quoted per module after a written scope.' },
+  { line: 'Data migration', to: 'Your implementer', why: 'Open balances and masters are cheap. Years of transaction history, and data from several old systems, are not.' },
+  { line: 'Integrations', to: 'Your implementer, plus the other system', why: 'A store connector is a module and a setup. A custom API link to a bank, courier or government portal is development.' },
+  { line: 'Training', to: 'Your implementer', why: 'Per role, on your own data. Cheapest when your own key users train the rest.' },
+  { line: 'Support after go-live', to: 'Your implementer', why: 'Monthly, by response time and hours. Hosting, backups and version upgrades are separate lines.' },
+];
+const COST_UP = [
+  'Processes that are replaced in code rather than configured in Odoo',
+  'More than one company, currency or country from day one',
+  'Years of history to migrate instead of opening balances',
+  'Integrations to systems without a documented API',
+  'Country e-invoicing or payroll that Odoo does not ship for your market',
+  'A scope that keeps moving after the quote, which is why we quote fixed only on a written scope',
+];
 ---
 <Base
-  structuredData={breadcrumb([{ name: 'Pricing', path: '/pricing/' }])} title="Pricing - Transparent Odoo project pricing" description="Transparent Odoo implementation pricing. Starter from $4,900, Growth from $14,900, Enterprise custom. Fixed-price or T&M.">
+  structuredData={breadcrumb([{ name: 'Pricing', path: '/pricing/' }])} title="Odoo Implementation Cost and Pricing in USD" description="Odoo implementation cost in USD: Starter from $4,900, Growth from $14,900, one-off module prices, and the line items that decide what a project costs.">
   <section class="bg-ink-900 text-white">
     <div class="container-site py-16 sm:py-24 text-center">
       <Crumbs trail={[{ name: 'Pricing' }]} tone="dark" />
       <div class="max-w-3xl mx-auto">
         <div class="eyebrow text-brand-300">Pricing</div>
-        <h1 class="h1 mt-4">Odoo project and module pricing, in US dollars</h1>
+        <h1 class="h1 mt-4">Odoo implementation cost and module pricing, in US dollars</h1>
         <p class="lede mt-6 text-ink-300">A fixed price when the scope is clear, time and materials when it is still moving. Ready-made modules have a one-off store price. Every project starts with a 30-minute call and a written scope.</p>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
           <a href="/contact/?source=pricing" class="btn-primary bg-white !text-brand-700 hover:bg-brand-50">Get a written quote</a>
@@ -83,6 +104,46 @@ const median = paid.length ? paid[Math.floor(paid.length / 2)] : 0;
         <a href="/products/" class="btn-secondary">All modules with prices</a>
         <a href="/demos/" class="btn-secondary">Try a live demo</a>
       </div>
+    </div>
+  </section>
+
+  <section class="section border-t border-ink-100">
+    <div class="container-site max-w-4xl">
+      <h2 id="cost-breakdown" class="h2 text-center">What an Odoo implementation costs, line by line</h2>
+      <p class="lede mx-auto mt-4 max-w-3xl text-center text-ink-600">The project price above is one line of the budget. These are the others, who you pay for each, and what moves them.</p>
+      <div class="mt-10 overflow-x-auto rounded-2xl border border-ink-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-ink-50">
+            <tr>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink-900">Line</th>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink-900">Paid to</th>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink-900">What decides it</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-ink-100">
+            {COST_LINES.map(r => (
+              <tr>
+                <th scope="row" class="px-5 py-4 text-left align-top font-semibold text-ink-900">{r.line}</th>
+                <td class="px-5 py-4 align-top text-ink-700">{r.to}</td>
+                <td class="px-5 py-4 align-top text-ink-700">{r.why}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-12 grid gap-6 md:grid-cols-2">
+        <div class="rounded-2xl border border-ink-200 p-6">
+          <h3 class="font-semibold text-ink-900">Odoo Community vs Enterprise: the price difference</h3>
+          <p class="mt-3 text-sm text-ink-700">Community has no licence fee at all. Enterprise is a subscription paid to Odoo, priced per user per month or year, by plan and by region; we do not print Odoo's figures because they change and differ by country. The implementation work is similar on both. What Community saves in licences it can spend on modules for features Enterprise includes, such as payroll or full accounting reports. <a href="/odoo-community/" class="font-semibold text-brand-600 hover:text-brand-700">Odoo Community or Enterprise</a> goes through that trade, app by app.</p>
+        </div>
+        <div class="rounded-2xl border border-ink-200 p-6">
+          <h3 class="font-semibold text-ink-900">What pushes the cost up</h3>
+          <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-700">
+            {COST_UP.map(x => <li>{x}</li>)}
+          </ul>
+        </div>
+      </div>
+      <p class="mt-10 text-center text-ink-700">A worked example with real numbers is in <a href="/blog/what-an-odoo-implementation-actually-costs/" class="font-semibold text-brand-600 hover:text-brand-700">what an Odoo implementation actually costs</a>. Upgrading instead? The cost sits in the custom modules; see <a href="/odoo-versions/" class="font-semibold text-brand-600 hover:text-brand-700">Odoo versions</a>. Choosing who to hire? See <a href="/compare/odoo-freelancer-vs-agency/" class="font-semibold text-brand-600 hover:text-brand-700">freelancer vs agency vs partner</a>.</p>
     </div>
   </section>
 

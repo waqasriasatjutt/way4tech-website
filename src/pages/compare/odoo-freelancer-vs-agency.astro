@@ -1,0 +1,298 @@
+---
+import Base from '~/layouts/Base.astro';
+import Crumbs from '~/components/Crumbs.astro';
+import { SITE, whatsappHref } from '~/data/site';
+import { MODULE_CATALOG } from '~/data/modules-catalog';
+
+/*
+ * /compare/odoo-freelancer-vs-agency/
+ *
+ * Owns: "odoo freelancer", "odoo freelancer vs partner", "odoo agency",
+ * "odoo partner vs freelancer vs in-house", "who to hire for odoo".
+ * Supports (and links to): /services/hire-odoo-developer/ (hire intent),
+ * /services/odoo-consultancy/ (consultant intent).
+ *
+ * Rules kept: Way4Tech is NOT an Odoo partner and the page says so plainly. No
+ * rates for anyone (they vary too much by market to print honestly), no
+ * invented statistics. What Odoo says about its partner programme links to
+ * Odoo's own pages. Module count is read from the catalogue at build time.
+ */
+
+const pageUrl = `${SITE.url}/compare/odoo-freelancer-vs-agency/`;
+const published = Object.values(MODULE_CATALOG).filter(m => m.published).length;
+
+const OPTIONS = [
+  {
+    name: 'Freelancer',
+    what: 'One person, hired by the hour or by the task, usually through a marketplace or a referral.',
+    good: 'Small, clearly specified jobs: a report, a field, a fix, a single integration. Fast to start and cheap to stop.',
+    risk: 'Everything depends on one person: holidays, illness and other clients. Review, testing and documentation are only as good as their own habits.',
+  },
+  {
+    name: 'Independent Odoo company',
+    what: 'A small team that builds and implements Odoo without being in Odoo\'s partner programme. This is what Way4Tech is.',
+    good: 'Custom development, industry modules, upgrades and ongoing work, with a second engineer reviewing code and someone to cover absence.',
+    risk: 'Cannot resell Odoo Enterprise subscriptions; you buy those from Odoo directly. Quality varies as much as it does among partners, so the vetting below applies.',
+  },
+  {
+    name: 'Official Odoo partner',
+    what: 'A company in Odoo\'s partner programme, listed in the partner directory and ranked by Odoo.',
+    good: 'Enterprise subscriptions bought through one supplier, a functional team used to Odoo\'s own implementation method, and Odoo as an escalation route.',
+    risk: 'The programme ranks partners on the Enterprise business they bring Odoo, so the advice may lean to Enterprise.',
+  },
+  {
+    name: 'In-house developer',
+    what: 'Someone on your payroll who looks after Odoo full time.',
+    good: 'A large, steady backlog after go-live, with someone on your side who already owns the system.',
+    risk: 'Hard to hire, and one person rarely covers functional setup, Python, the browser client and server work. Rarely right before the first go-live.',
+  },
+];
+
+const ROWS: { d: string; f: string; i: string; p: string; h: string }[] = [
+  { d: 'Best first job', f: 'A fix or one feature', i: 'Custom modules, upgrades, full rollouts for small and mid-sized firms', p: 'Full rollout with Enterprise subscriptions', h: 'Maintenance after go-live' },
+  { d: 'Continuity if one person leaves', f: 'None', i: 'Another engineer picks it up', p: 'Another consultant picks it up', h: 'None until you rehire' },
+  { d: 'Code review', f: 'Depends on the person', i: 'Should be standard; ask to see it', p: 'Should be standard; ask to see it', h: 'Only if you hire two' },
+  { d: 'Resells Enterprise subscriptions', f: 'No', i: 'No', p: 'Yes', h: 'No' },
+  { d: 'Starting time', f: 'Days', i: 'One to two weeks', p: 'Weeks', h: 'Months' },
+  { d: 'Who owns the code', f: 'Agree in writing', i: 'Agree in writing', p: 'Agree in writing', h: 'You' },
+  { d: 'Proof you can check', f: 'Marketplace history, GitHub', i: 'Published modules, GitHub, live demos', p: 'Partner directory entry, references', h: 'Your own interview and trial' },
+];
+
+const VET = [
+  { t: 'Ask for code you can read', b: 'Published Odoo Apps Store modules, a public GitHub, or a sample module. Look for tests, a clean manifest, access rights defined for every model, and a version number that matches the Odoo series.' },
+  { t: 'Ask which versions they have shipped on', b: 'Odoo 19 and 20 both changed the security model and the browser framework. Someone who has only built on 16 or 17 will learn on your project.' },
+  { t: 'Pay for a small trial', b: 'One real backlog item, paid, reviewed by your own developer if you have one. It tells you more than any interview, for both sides.' },
+  { t: 'Agree who owns the code and the repository', b: 'The code for your custom modules should live in a repository you control, from day one. If a supplier refuses, that is your answer.' },
+  { t: 'Get the scope in writing before the price', b: 'A fixed price on an unwritten scope is a dispute waiting to happen. A written scope with a list of what is not included protects both parties.' },
+  { t: 'Ask what happens after go-live', b: 'Who answers when an invoice will not post at month end? Through which channel, and how fast? Freelancers in particular should say this before you start.' },
+];
+
+const RED = [
+  'Edits to Odoo\'s own source files instead of a separate module. Every future upgrade breaks.',
+  'No staging copy: changes go straight to the live database.',
+  'A claim to be an Odoo Gold partner that does not show in Odoo\'s partner directory. Check it yourself in a minute.',
+  'Quotes for a full implementation after a single call, with no written scope.',
+  'Refusal to give repository access, or code delivered only as a zip file at the end.',
+];
+
+const FAQS = [
+  { q: 'Is it safe to hire an Odoo freelancer?', a: 'For a small, well specified task, yes, if you can read or have someone review the code, the work happens on a staging copy, and the code goes into your own repository. For a full rollout that the business depends on, one person is a single point of failure.' },
+  { q: 'Do I need an official Odoo partner?', a: 'Only if you want to buy Odoo Enterprise subscriptions through the same company that implements them, or you value Odoo\'s escalation route. Odoo Community, Odoo.sh and custom development do not require a partner, and you can buy Enterprise from Odoo directly.' },
+  { q: 'Is Way4Tech an Odoo partner?', a: 'No. Way4Tech is an independent Odoo development and implementation company in Lahore, Pakistan. We are not in Odoo\'s partner programme and do not resell Enterprise subscriptions. We publish our own modules on the Odoo Apps Store under the author name Waqas Riasat.' },
+  { q: 'What is the difference between an Odoo consultant and an Odoo developer?', a: 'A functional consultant maps your processes onto Odoo\'s standard apps and settings. A developer writes the modules where standard Odoo stops. Most projects need both, and they are rarely the same person.' },
+  { q: 'Should I hire in-house instead?', a: 'Usually after go-live, not before. An outside team gets you live and documents the system; an in-house person then owns the steady backlog, with the outside team on call for upgrades.' },
+];
+
+const SOURCES = [
+  { label: 'Odoo partner directory', url: 'https://www.odoo.com/partners' },
+  { label: 'Odoo partnership programme', url: 'https://www.odoo.com/become-a-partner' },
+  { label: 'Odoo Apps Store', url: 'https://apps.odoo.com/apps' },
+];
+
+const schema: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE.url}/compare/` },
+      { '@type': 'ListItem', position: 3, name: 'Odoo freelancer vs agency vs partner', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+
+const link = 'font-semibold text-brand-600 hover:text-brand-700';
+---
+<Base
+  title="Odoo Freelancer vs Agency vs Partner: Who to Hire"
+  description="Odoo freelancer, independent Odoo company, official partner or in-house developer: what each is good for, how to vet them, and the red flags."
+  structuredData={schema}
+>
+  <section class="bg-ink-900 text-white">
+    <div class="container-site py-16 sm:py-24">
+      <Crumbs trail={[{ name: 'Compare', href: '/compare/' }, { name: 'Freelancer vs agency vs partner' }]} tone="dark" />
+      <div class="max-w-3xl">
+        <div class="eyebrow text-brand-300">Compare</div>
+        <h1 class="h1 mt-4">Odoo freelancer, agency or partner: who should do your Odoo work?</h1>
+        <p class="lede mt-6 text-ink-300">
+          Four kinds of supplier do Odoo work, and each is right for a different job. This page says what each one is
+          good for, where each one fails, and how to check any of them before you sign. We are one of the four, so we
+          say which, and where we are the wrong choice.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <div class="max-w-3xl space-y-5 text-lg text-ink-700">
+        <p>
+          Most articles on this question are written by Odoo partners, and they conclude that you should hire a
+          partner. Most marketplace profiles are written by freelancers, and they conclude the opposite. The real
+          answer depends on the size of the job, how much of your business will run on it, and whether anyone on
+          your side can read the code.
+        </p>
+        <p>
+          Way4Tech is an independent Odoo company in Lahore. We are not an Odoo partner and we do not resell Odoo
+          Enterprise subscriptions. We build Odoo modules, {published} of which are published on the Odoo Apps
+          Store, and we implement, customise, upgrade and host Odoo for clients. That puts us in the second column
+          below, and it is the lens we write from.
+        </p>
+        <p class="text-base text-ink-600">
+          There are no rates here. Hourly rates for Odoo work vary several times over between countries and between
+          a junior and a senior developer in the same city, so any figure would mislead most readers. Our own prices
+          are on the <a href="/pricing/" class={link}>pricing page</a>.
+        </p>
+      </div>
+
+      <h2 class="h3 mt-14">The four options</h2>
+      <div class="mt-6 grid gap-5 md:grid-cols-2">
+        {OPTIONS.map(o => (
+          <div class="rounded-2xl border border-ink-200 p-6">
+            <h3 class="text-lg font-semibold text-ink-900">{o.name}</h3>
+            <p class="mt-2 text-sm text-ink-700">{o.what}</p>
+            <p class="mt-4 text-sm text-ink-700"><strong class="text-brand-700">Good for:</strong> {o.good}</p>
+            <p class="mt-2 text-sm text-ink-700"><strong class="text-ink-900">Watch for:</strong> {o.risk}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2 class="h3 mt-14">Side by side</h2>
+      <div class="mt-6 overflow-x-auto rounded-2xl border border-ink-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-ink-50">
+            <tr>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink-900">Question</th>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink-900">Freelancer</th>
+              <th scope="col" class="px-5 py-4 font-semibold text-brand-700">Independent company</th>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink-900">Odoo partner</th>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink-900">In-house</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-ink-100">
+            {ROWS.map(r => (
+              <tr>
+                <th scope="row" class="px-5 py-4 text-left align-top font-semibold text-ink-900">{r.d}</th>
+                <td class="px-5 py-4 align-top text-ink-700">{r.f}</td>
+                <td class="px-5 py-4 align-top text-ink-700">{r.i}</td>
+                <td class="px-5 py-4 align-top text-ink-700">{r.p}</td>
+                <td class="px-5 py-4 align-top text-ink-700">{r.h}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-14 max-w-3xl space-y-5 text-ink-700">
+        <h2 class="h3">What "Odoo partner" does and does not tell you</h2>
+        <p>
+          Odoo runs a partner programme and lists its partners in a public directory, with levels such as Ready,
+          Silver and Gold. The levels reflect the Odoo Enterprise business a partner brings in and the number of
+          certified people it employs. They are a fair signal that a company does a lot of Odoo work and knows Odoo's
+          standard apps.
+        </p>
+        <p>
+          They are not a measure of code quality, and they say nothing about custom development, which is where most
+          projects go wrong. A partner level is also easy to check: if a supplier claims one, look it up in the
+          directory. Many capable Odoo developers, including many module authors on the Apps Store, are not partners
+          at all, because they do not sell Enterprise subscriptions.
+        </p>
+        <p>
+          If what you need is mostly standard Odoo Enterprise, configured well, with subscriptions on one invoice, a
+          partner is a natural fit. If what you need is industry modules, an upgrade with heavy custom code, Odoo
+          Community, or work your partner has quoted slowly, an independent company or a good freelancer may serve
+          you better.
+        </p>
+      </div>
+
+      <div class="mt-14">
+        <h2 class="h3">How to vet anyone before you sign</h2>
+        <div class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {VET.map(v => (
+            <div class="rounded-2xl bg-ink-50 p-6">
+              <h3 class="font-semibold text-ink-900">{v.t}</h3>
+              <p class="mt-2 text-sm text-ink-700">{v.b}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-14 max-w-3xl rounded-2xl border border-accent-200 bg-accent-50 p-6">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-accent-600">Red flags, whoever you hire</h2>
+        <ul class="mt-4 list-disc space-y-2 pl-6 text-ink-700">
+          {RED.map(r => <li>{r}</li>)}
+        </ul>
+      </div>
+
+      <div class="mt-14 max-w-3xl space-y-5 text-ink-700">
+        <h2 class="h3">The mix that usually works</h2>
+        <p>
+          Few businesses need one supplier for everything. A common pattern: an outside team scopes the project,
+          configures the standard apps, builds the custom modules and gets you live. The same team, or a dedicated
+          developer from it, then works through the backlog for the first months. Once the system is stable, an
+          in-house person or a trusted freelancer takes the small changes, with the outside team kept for upgrades and
+          the occasional larger build.
+        </p>
+        <p>
+          What makes that work is not who is on each step but what is handed over: code in your repository, a staging
+          copy, written setup notes and a list of the custom modules with what each one does. Ask for those from
+          whoever you hire, and changing supplier later stops being a crisis.
+        </p>
+      </div>
+
+      <div class="mt-10 max-w-3xl rounded-2xl border border-brand-200 bg-brand-50 p-6">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-brand-700">Where we would tell you not to hire us</h2>
+        <p class="mt-3 text-ink-700">
+          If you want Odoo Enterprise subscriptions and the implementation on one contract, or your board requires an
+          official Odoo partner, use a partner from Odoo's directory. If the job is a single small fix and you can
+          review the code yourself, a freelancer will usually be quicker to start.
+        </p>
+      </div>
+
+      <div class="mt-14 max-w-3xl">
+        <h2 class="h3">Hiring for Odoo: common questions</h2>
+        <div class="mt-6 space-y-6">
+          {FAQS.map(f => (
+            <div class="rounded-2xl bg-ink-50 p-6">
+              <h3 class="font-semibold text-ink-900">{f.q}</h3>
+              <p class="mt-2 text-ink-700">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-14 max-w-3xl">
+        <h2 class="h3">Sources</h2>
+        <ul class="mt-4 list-disc space-y-1 pl-6 text-sm">
+          {SOURCES.map(s => <li><a href={s.url} target="_blank" rel="noopener" class="text-brand-600 hover:text-brand-700">{s.label}</a></li>)}
+        </ul>
+        <p class="mt-6 text-sm text-ink-600">
+          Ready to hire? <a href="/services/hire-odoo-developer/" class={link}>Hire an Odoo developer</a> explains how
+          a dedicated engagement runs, and <a href="/services/odoo-consultancy/" class={link}>Odoo consultant</a> covers
+          scoping and architecture. Still choosing the software? See <a href="/odoo-versions/" class={link}>Odoo versions</a>
+          and <a href="/odoo-community/" class={link}>Odoo Community or Enterprise</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-ink-50 border-t border-ink-100">
+    <div class="container-site text-center">
+      <h2 class="h2">Talk to the people who write the code</h2>
+      <p class="lede mx-auto mt-4 max-w-2xl">
+        Tell us what you need built or fixed. You get a written scope, the developer who would do it on the call, and
+        a paid trial task if you want one.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="/contact/?source=freelancer-vs-agency" class="btn-primary">Ask for a written scope</a>
+        <a href="/services/hire-odoo-developer/" class="btn-secondary">Hire an Odoo developer</a>
+        <a href={whatsappHref(Astro.url.pathname, 'hiring for Odoo work')} target="_blank" rel="noopener" class="btn-secondary">WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</Base>

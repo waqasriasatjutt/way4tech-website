@@ -1,0 +1,355 @@
+---
+import Base from '~/layouts/Base.astro';
+import Crumbs from '~/components/Crumbs.astro';
+import { breadcrumb } from '~/utils/schema';
+import { SITE, PRICING, whatsappHref } from '~/data/site';
+import { MODULE_CATALOG } from '~/data/modules-catalog';
+import { COUNTRY_LOCAL } from '~/data/country-local';
+
+/*
+ * /odoo-lahore/ - the one location page the site carries, because it is the
+ * one city where Way4Tech has an office. Round 5 rule: no page per city or
+ * capital elsewhere; those are sections inside the country hubs.
+ *
+ * Name, phone and locality come from SITE so the page, the Organization node in
+ * Base.astro and the Google Business Profile say the same thing. The street is
+ * deliberately not printed: SITE.address.street is empty until Waqas confirms
+ * the exact line on the Business Profile, and the schema below emits it only
+ * when it is filled.
+ *
+ * Every module named here is read from MODULE_CATALOG (name and price from the
+ * manifest). A key that disappears drops its line instead of printing a stale
+ * price. The FBR Digital Invoicing module is deliberately not sold here: the
+ * page links the guide, which explains the options, rather than the module.
+ */
+
+const pagePath = '/odoo-lahore/';
+const pageUrl = `${SITE.url}${pagePath}`;
+const orgId = `${SITE.url}/#organization`;
+
+type Mod = { key: string; name: string; price: number | null };
+const mod = (key: string): Mod | null => {
+  const m = (MODULE_CATALOG as Record<string, { name: string; price: number | null; published: boolean }>)[key];
+  return m && m.published ? { key, name: m.name, price: m.price } : null;
+};
+const priceOf = (m: Mod) => (m.price ? `USD ${m.price}` : 'free');
+
+const localModules = [
+  { m: mod('wt-hrms-payroll-pk'), why: 'Income tax slab tables dated per Finance Act, EOBI employee and employer shares, provincial social security with a wage ceiling, provident fund and a ready Pakistan salary structure.' },
+  { m: mod('w4-resto-tax-compliance'), why: 'Restaurant fiscal invoicing for Odoo POS: FBR POS (IMS) and the PRA family of provincial reporting, with the fiscal number and QR on the receipt and a retry queue when the connection drops.' },
+  { m: mod('wt-payment-jazzcash'), why: 'JazzCash wallet, card and shop voucher payments on the Odoo 20 website and on invoice links, with status checks and refunds.' },
+  { m: mod('wt-payment-easypaisa'), why: 'Easypaisa as an Odoo 20 payment provider on the same standard payment framework.' },
+  { m: mod('wt-payment-safepay'), why: 'Safepay card checkout for Pakistani merchants.' },
+  { m: mod('wt-payment-payfast-pk'), why: 'PayFast (GoPayFast) checkout for Pakistani merchants.' },
+  { m: mod('w4-resto-payments'), why: 'JazzCash, Easypaisa, SadaPay, NayaPay and bank transfers recorded properly at the counter: the transaction reference is required, printed on the receipt and checked in a report.' },
+  { m: mod('wt-delivery-pk-couriers'), why: 'PostEx, Trax, BlueEx, M&P and Call Courier booking from the delivery order, labels, tracking and the COD settlement that clears invoices.' },
+  { m: mod('wt-delivery-carrier-connector'), why: 'Leopards Courier and TCS, alongside Aramex, SMSA and Naqel, with rates on the sale order and waybills from the transfer.' },
+  { m: mod('wt-cod-order-verification'), why: 'Holds every cash on delivery order until the customer confirms, including orders taken by phone or from social media, with a call queue and a risk score.' },
+  { m: mod('wt-queue-system'), why: 'Token queue for clinics, labs, banks and service counters: touch kiosk, TV display with voice calls and printed tokens.' },
+].filter((x): x is { m: Mod; why: string } => Boolean(x.m));
+
+const pk = COUNTRY_LOCAL['pakistan'];
+const otherPkCities = (pk?.cities || []).filter(c => c.name !== 'Lahore');
+
+const faqs = [
+  {
+    q: 'Do you have an office in Lahore?',
+    a: `Yes. ${SITE.name} is based in Lahore, Punjab. Meetings at the office are by appointment, and for discovery, training and go-live we come to your premises anywhere in Lahore.`,
+  },
+  {
+    q: 'Are you an official Odoo partner?',
+    a: 'No. We are independent Odoo developers. If you want an Odoo Enterprise subscription you buy it from Odoo S.A., and we do the implementation, custom modules and support around it. Most Lahore projects we see run on Odoo Community, which has no licence fee.',
+  },
+  {
+    q: 'Can Odoo handle PRA sales tax on services and FBR sales tax in the same company?',
+    a: 'Yes. Odoo keeps separate tax records and fiscal positions, so goods taxed under FBR and services taxed under PRA sit on the same invoice with the right tax line each. If you also sell services in Sindh or Khyber Pakhtunkhwa, SRB and KPRA become their own taxes in the same setup.',
+  },
+  {
+    q: 'Do you train staff in Urdu?',
+    a: 'Yes. Screens, invoices and documentation stay in English, which is normal for Pakistani businesses, and the training sessions run in Urdu or English, whichever your team prefers.',
+  },
+  {
+    q: 'What does an Odoo project cost in Lahore?',
+    a: `Our published starting prices are ${PRICING[0].price} for a ${PRICING[0].name} scope and ${PRICING[1].price} for a ${PRICING[1].name} rollout. Many Lahore businesses start smaller than that with a single published module and a few days of setup, which we quote separately after a call.`,
+  },
+  {
+    q: 'Can you take over an Odoo system another company set up?',
+    a: 'Yes. We start with an audit of the custom modules, the data and the version, write down what is broken and what is risky, and then quote the fixes. An audit is also the right first step before an upgrade to Odoo 19 or 20.',
+  },
+];
+
+const schema = [
+  breadcrumb([{ name: 'Countries', path: '/countries/' }, { name: 'Pakistan', path: '/countries/pakistan/' }, { name: 'Lahore', path: pagePath }]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    '@id': `${pageUrl}#business`,
+    name: SITE.name,
+    url: pageUrl,
+    image: new URL('/logo-w4t.png', SITE.url).toString(),
+    logo: new URL('/logo-w4t.png', SITE.url).toString(),
+    description: 'Independent Odoo development company in Lahore: Odoo implementation, custom modules, Pakistan payroll and tax setup, payment and courier integrations, hosting and support.',
+    telephone: SITE.phone,
+    email: SITE.email,
+    address: {
+      '@type': 'PostalAddress',
+      ...(SITE.address.street ? { streetAddress: SITE.address.street } : {}),
+      addressLocality: SITE.address.locality,
+      addressRegion: SITE.address.region,
+      addressCountry: SITE.address.country,
+    },
+    areaServed: [
+      { '@type': 'City', name: 'Lahore', containedInPlace: { '@type': 'AdministrativeArea', name: 'Punjab' } },
+      { '@type': 'AdministrativeArea', name: 'Punjab' },
+      { '@type': 'Country', name: 'Pakistan' },
+    ],
+    knowsAbout: ['Odoo', 'Odoo implementation', 'Odoo module development', 'Pakistan payroll', 'FBR sales tax', 'PRA sales tax on services', 'JazzCash', 'Easypaisa'],
+    availableLanguage: ['English', 'Urdu'],
+    parentOrganization: { '@id': orgId },
+    sameAs: [SITE.social.linkedin, SITE.social.github],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+
+const waHref = whatsappHref(pagePath, 'Odoo in Lahore');
+const contactHref = `/contact/?country=Pakistan&source=odoo-lahore`;
+---
+<Base
+  title="Odoo Developers and Consultants in Lahore"
+  description="Independent Odoo developers in Lahore: implementation, custom modules, FBR and PRA tax, Pakistan payroll, JazzCash and courier integrations."
+  canonical={pageUrl}
+  structuredData={schema}
+>
+  <section class="bg-ink-900 text-white">
+    <div class="container-site py-16 sm:py-20">
+      <Crumbs trail={[{ name: 'Countries', href: '/countries/' }, { name: 'Pakistan', href: '/countries/pakistan/' }, { name: 'Lahore' }]} tone="dark" />
+      <div class="max-w-3xl">
+        <div class="eyebrow text-brand-300">Lahore, Punjab</div>
+        <h1 class="h1 mt-4">Odoo developers in Lahore</h1>
+        <p class="lede mt-6 text-ink-300">
+          {SITE.name} is an independent Odoo development company based in Lahore, founded by Odoo developer
+          Waqas Riasat. We implement Odoo, write custom modules and publish our own apps on the Odoo App Store,
+          including the Pakistan payroll, payment and courier modules a Lahore business needs. We are not an Odoo
+          partner, and the people who scope your project write its code.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={waHref} class="btn-primary bg-white !text-brand-700 hover:bg-brand-50" rel="noopener">WhatsApp {SITE.phone}</a>
+          <a href={contactHref} class="btn-secondary !border-white/40 !bg-transparent !text-white hover:!bg-white/10 hover:!border-white/60">Book a meeting</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-b border-ink-200 bg-ink-50 py-8">
+    <div class="container-site">
+      <dl class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Business</dt>
+          <dd class="mt-1 font-semibold text-ink-900">{SITE.name}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Location</dt>
+          <dd class="mt-1 font-semibold text-ink-900">{SITE.address.locality}, {SITE.address.region}, Pakistan</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Phone and WhatsApp</dt>
+          <dd class="mt-1 font-semibold text-ink-900"><a href={`tel:${SITE.phone.replace(/\s+/g, '')}`} class="hover:text-brand-700">{SITE.phone}</a></dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Email</dt>
+          <dd class="mt-1 font-semibold text-ink-900"><a href={`mailto:${SITE.email}`} class="hover:text-brand-700">{SITE.email}</a></dd>
+        </div>
+      </dl>
+      <p class="mt-4 text-sm text-ink-600">Meetings at the office are by appointment. For discovery, training and go-live we come to you anywhere in Lahore.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site max-w-4xl">
+      <h2 class="h3">What an Odoo build in Lahore has to get right</h2>
+      <p class="mt-4 text-ink-700">
+        A Lahore company answers to two tax offices. Sales tax on goods and income tax are federal and go to FBR.
+        Sales tax on services is provincial, and in Punjab that is the Punjab Revenue Authority (PRA). A trader that
+        also charges for installation or delivery, a restaurant, a clinic or a software house can easily have both on
+        the same invoice. In Odoo that is two taxes and a fiscal position per customer type, set up once, rather than a
+        spreadsheet someone corrects every month.
+      </p>
+      <p class="mt-4 text-ink-700">
+        Payroll has its own Punjab detail. Income tax is withheld on the salary slabs of the current Finance Act,
+        EOBI is charged on the minimum wage rather than on the salary, and provincial social security goes to PESSI
+        with a wage ceiling. A company with staff in Lahore and in Karachi runs PESSI for one group and SESSI for the
+        other in the same payroll. Our guide on
+        {' '}<a href="/odoo-guides/eobi-pessi-contributions-odoo/" class="font-semibold text-brand-600 hover:text-brand-700">EOBI, PESSI and SESSI in Odoo payroll</a>{' '}
+        explains who pays which share and how each becomes a payroll rule and a journal line, and
+        {' '}<a href="/odoo-guides/odoo-payroll-pakistan/" class="font-semibold text-brand-600 hover:text-brand-700">Odoo payroll for Pakistan</a>{' '}
+        covers the slabs, allowances, provident fund and the bank salary file.
+      </p>
+      <p class="mt-4 text-ink-700">
+        Sales tax registered businesses that must issue FBR digital invoices need the PRAL API, a clean product master
+        with the right codes and customers with NTN or CNIC on file. Restaurants in Punjab report each order to PRA
+        through the point of sale. The
+        {' '}<a href="/odoo-guides/fbr-digital-invoicing-odoo/" class="font-semibold text-brand-600 hover:text-brand-700">FBR digital invoicing guide</a>{' '}
+        and the
+        {' '}<a href="/odoo-guides/fbr-pos-integration-odoo/" class="font-semibold text-brand-600 hover:text-brand-700">FBR and PRA POS integration guide</a>{' '}
+        set out what each scheme asks for and how to connect without making the cashier wait.
+      </p>
+      <p class="mt-4 text-ink-700">
+        Then there is how Lahore customers pay and receive goods. Online buyers expect JazzCash, Easypaisa or a card,
+        and a large share still pay cash on delivery. Parcels go out with PostEx, Trax, Leopards, TCS, M&amp;P, BlueEx or
+        Call Courier, and the courier pays the collected cash back later, net of its charges. Standard Odoo ships
+        none of those providers. These are the parts we have already built and published as modules.
+      </p>
+
+      <h2 class="h3 mt-14">Pakistan modules we publish</h2>
+      <p class="mt-4 text-ink-700">
+        Each one is on the Odoo App Store under our name, with a user guide on this site. Prices are the App Store
+        prices, one time per database.
+      </p>
+      <ul class="mt-6 space-y-4">
+        {localModules.map(({ m, why }) => (
+          <li class="rounded-2xl border border-ink-200 p-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <a href={`/products/${m.key}/`} class="font-semibold text-ink-900 hover:text-brand-700">{m.name}</a>
+              <span class="text-sm font-semibold text-ink-600">{priceOf(m)}</span>
+            </div>
+            <p class="mt-2 text-sm text-ink-700">{why}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-4 text-sm text-ink-600">
+        Payment provider overview: <a href="/odoo-guides/odoo-pakistan-payment-gateways/" class="font-semibold text-brand-600 hover:text-brand-700">JazzCash, Easypaisa, Safepay and PayFast in Odoo 20</a>.
+        Courier setup: <a href="/odoo-guides/odoo-pakistan-courier-integration/" class="font-semibold text-brand-600 hover:text-brand-700">PostEx, Trax, BlueEx, M&amp;P and Call Courier in Odoo</a>.
+      </p>
+
+      <h2 class="h3 mt-14">Odoo for the businesses Lahore runs on</h2>
+      <div class="mt-6 space-y-6">
+        <div>
+          <h3 class="text-lg font-semibold text-ink-900">Textiles, garments and manufacturing</h3>
+          <p class="mt-2 text-ink-700">
+            Spinning, weaving, dyeing and stitching units around Lahore and along the road to Faisalabad run multi-step
+            production: yarn to fabric to finished garment, with waste and by-products at each step. Odoo Manufacturing
+            handles that with routes, work centres and bills of materials. There is no textile-specific Odoo app, ours
+            or anyone else's that we would recommend, so the industry steps are configured on standard Manufacturing and
+            customised where a mill works differently. Start from our
+            {' '}<a href="/suites/manufacturing/" class="font-semibold text-brand-600 hover:text-brand-700">manufacturing suite</a>.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-ink-900">Retail, wholesale and online sellers</h3>
+          <p class="mt-2 text-ink-700">
+            Shops in the city's markets, wholesalers supplying the rest of Punjab, and brands selling through a website
+            and social media. The usual build is Odoo POS with barcodes and several branches, one stock across shop and
+            warehouse, wallet payments recorded with their reference, and cash on delivery orders confirmed before a
+            courier is booked. See the
+            {' '}<a href="/suites/retail/" class="font-semibold text-brand-600 hover:text-brand-700">retail suite</a>{' '}
+            and the
+            {' '}<a href="/odoo-guides/odoo-cod-order-verification/" class="font-semibold text-brand-600 hover:text-brand-700">COD order verification guide</a>.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-ink-900">Restaurants and food</h3>
+          <p class="mt-2 text-ink-700">
+            Dine-in, takeaway and delivery from one POS, a kitchen display, online ordering and PRA reporting for each
+            order. Our restaurant suite has a public ordering demo you can try before a call:
+            {' '}<a href="/suites/restaurant/" class="font-semibold text-brand-600 hover:text-brand-700">restaurant suite and demo</a>.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-ink-900">Pharma, FMCG and distribution</h3>
+          <p class="mt-2 text-ink-700">
+            Distributors need batch and expiry tracking, credit limits per dealer, order booking by salesmen on the road
+            and van sales with cash collection. Our
+            {' '}<a href="/suites/distribution/" class="font-semibold text-brand-600 hover:text-brand-700">distribution suite</a>{' '}
+            covers those on Odoo 20, with a live demo.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-ink-900">Clinics, labs and service counters</h3>
+          <p class="mt-2 text-ink-700">
+            Patients and customers waiting at a counter are a queue problem before they are an ERP problem. The queue
+            module puts a touch kiosk, a TV that calls numbers by voice and printed tokens on ordinary Windows PCs, linked
+            to Odoo contacts. Labs and hospitals can start from the
+            {' '}<a href="/suites/laboratory/" class="font-semibold text-brand-600 hover:text-brand-700">laboratory suite</a>{' '}
+            or the
+            {' '}<a href="/suites/hospital/" class="font-semibold text-brand-600 hover:text-brand-700">hospital suite</a>.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-ink-900">Software houses and service firms</h3>
+          <p class="mt-2 text-ink-700">
+            Lahore's software and services companies bill foreign clients in dollars and pay staff in rupees. Odoo
+            Projects, Timesheets and multi-currency invoicing cover the billing; the Pakistan payroll module covers the
+            salaries; PRA services tax applies where the client is local.
+          </p>
+        </div>
+      </div>
+
+      <h2 class="h3 mt-14">How we work with Lahore clients</h2>
+      <ul class="mt-6 space-y-4">
+        <li class="flex gap-3">
+          <span class="mt-1 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-accent-50 text-accent-600 text-xs font-bold">1</span>
+          <span class="text-ink-700"><strong class="text-ink-900">Discovery at your premises.</strong> We see the counter, the warehouse or the factory floor before we write a scope, because that is where the real process is.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="mt-1 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-accent-50 text-accent-600 text-xs font-bold">2</span>
+          <span class="text-ink-700"><strong class="text-ink-900">A written scope and price.</strong> You decide with the document in hand. Published modules are priced at their App Store price; custom work is quoted by the piece.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="mt-1 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-accent-50 text-accent-600 text-xs font-bold">3</span>
+          <span class="text-ink-700"><strong class="text-ink-900">Training in Urdu or English.</strong> On site for the people who will use it every day, with short written steps they can keep at the desk.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="mt-1 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-accent-50 text-accent-600 text-xs font-bold">4</span>
+          <span class="text-ink-700"><strong class="text-ink-900">Go-live in the room, support afterwards.</strong> We are there for go-live week. After that, support runs on WhatsApp and email in the same time zone, with a visit when something needs one.</span>
+        </li>
+      </ul>
+      <p class="mt-6 text-ink-700">
+        Hosting is your choice: Odoo.sh, or Odoo Community or Enterprise on your own server or a cloud server we manage. Odoo Online cannot run custom or third-party modules, so it rules out the modules above.
+        Many Lahore businesses start on Odoo Community, which has no licence fee, and add Enterprise later only if a
+        specific app needs it. Our published starting prices are {PRICING[0].price} ({PRICING[0].name}) and
+        {' '}{PRICING[1].price} ({PRICING[1].name}); smaller starts are quoted after a call. See
+        {' '}<a href="/pricing/" class="font-semibold text-brand-600 hover:text-brand-700">pricing</a>,
+        {' '}<a href="/services/odoo-implementation/" class="font-semibold text-brand-600 hover:text-brand-700">Odoo implementation</a>,
+        {' '}<a href="/services/odoo-customization/" class="font-semibold text-brand-600 hover:text-brand-700">customisation</a>{' '}
+        and
+        {' '}<a href="/services/odoo-support/" class="font-semibold text-brand-600 hover:text-brand-700">support</a>.
+      </p>
+
+      {otherPkCities.length > 0 && (
+        <>
+          <h2 class="h3 mt-14">Beyond Lahore</h2>
+          <p class="mt-4 text-ink-700">
+            We work across Pakistan from Lahore. The province decides the services tax and the social security, so
+            {' '}{otherPkCities.map(c => c.name).join(', ')} each bring their own detail. The
+            {' '}<a href="/countries/pakistan/#cities" class="font-semibold text-brand-600 hover:text-brand-700">Pakistan page</a>{' '}
+            covers each city, and the <a href="/countries/" class="font-semibold text-brand-600 hover:text-brand-700">country guides</a>{' '}
+            cover the Gulf, the UK and the other markets we deliver to remotely.
+          </p>
+        </>
+      )}
+
+      <h2 class="h3 mt-14">Questions Lahore businesses ask</h2>
+      <div class="mt-6 space-y-6">
+        {faqs.map(f => (
+          <div>
+            <h3 class="font-semibold text-ink-900">{f.q}</h3>
+            <p class="mt-2 text-ink-700">{f.a}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-14 rounded-2xl bg-ink-900 p-8 text-white">
+        <h2 class="h3 text-white">Talk to the developer, in person or on WhatsApp</h2>
+        <p class="mt-3 text-ink-300">Tell us what you run today and what you want Odoo to do. You get a written scope and price.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href={waHref} class="btn-primary bg-white !text-brand-700 hover:bg-brand-50" rel="noopener">WhatsApp {SITE.phone}</a>
+          <a href={contactHref} class="btn-secondary !border-white/40 !bg-transparent !text-white hover:!bg-white/10 hover:!border-white/60">Contact form</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

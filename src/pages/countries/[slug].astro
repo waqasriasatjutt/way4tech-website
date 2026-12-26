@@ -9,6 +9,7 @@ import { GUIDE_SUITE } from '~/data/suites';
 import { fetchOdooBlogPosts } from '~/lib/odoo';
 import { SITE, COUNTRIES, SERVICES, SOLUTIONS, CASE_STUDIES, PRICING, whatsappHref } from '~/data/site';
 import { COUNTRY_DETAIL, SUPPORT_LABEL, COUNTRY_DETAIL_REVIEWED } from '~/data/country-detail';
+import { COUNTRY_LOCAL } from '~/data/country-local';
 import type { CountryDetail, CountryFact, CountryProvider, OdooSupport } from '~/data/country-detail';
 /* Name aliases, region grouping, theme sniffing, product scoring and the support
    badge palette all live in ~/utils/country now, because this page was not the only
@@ -184,6 +185,15 @@ const others = COUNTRIES
    reaches the structured data. */
 const detail: CountryDetail | undefined = COUNTRY_DETAIL[country.slug];
 
+/* Capitals and main cities, round 5. One section inside the hub instead of a
+   page per city: see the header of country-local.ts. A market with no entry
+   renders nothing. */
+const local = COUNTRY_LOCAL[country.slug];
+const localHeadCities = local ? local.cities.slice(0, 3).map(c => c.name) : [];
+const localHeading = local
+  ? `Odoo in ${localHeadCities.slice(0, -1).join(', ')}${localHeadCities.length > 1 ? ' and ' : ''}${localHeadCities[localHeadCities.length - 1]}`
+  : '';
+
 /* Six services are also built crossed with every market that has detail, at
    /services/<service>/<country>/. Those pages answer "who does Odoo migration
    in Turkey", which is the phrase with budget behind it, and until now nothing
@@ -287,6 +297,7 @@ const jumpLinks = detail
       { href: '#payments', label: 'Payments', show: providerSections.some(s => s.id === 'payments') },
       { href: '#shipping', label: 'Shipping', show: providerSections.some(s => s.id === 'shipping') },
       { href: '#odoo-coverage', label: 'What Odoo covers', show: hasCoverage },
+      { href: '#cities', label: 'Cities', show: Boolean(local) },
     ].filter(x => x.show)
   : [];
 
@@ -425,7 +436,7 @@ const schema = [
     },
     areaServed: [
       { '@type': 'Country', name: plainName },
-      ...country.cities.map((c: string) => ({ '@type': 'City', name: c })),
+      ...country.cities.map((c: string) => ({ '@type': 'City', name: c, containedInPlace: { '@type': 'Country', name: plainName } })),
       ...(country.regions || []).map((r: string) => ({ '@type': 'AdministrativeArea', name: r })),
     ],
     availableChannel: {
@@ -761,6 +772,45 @@ const countryWaHref = whatsappHref(`/countries/${country.slug}/`, `Odoo in ${cou
                   </div>
                 ))}
               </div>
+            </section>
+          )}
+
+          {local && (
+            <section id="cities" class="mt-14 scroll-mt-24">
+              <h2 class="h3">{localHeading}</h2>
+              <p class="mt-4 text-ink-700">{local.intro}</p>
+              <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl border border-ink-200 bg-ink-50 p-4">
+                  <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Capital</dt>
+                  <dd class="mt-1 font-semibold text-ink-900">{local.capital}</dd>
+                </div>
+                <div class="rounded-2xl border border-ink-200 bg-ink-50 p-4">
+                  <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Working week</dt>
+                  <dd class="mt-1 text-sm text-ink-800">{local.workWeek}</dd>
+                </div>
+                <div class="rounded-2xl border border-ink-200 bg-ink-50 p-4">
+                  <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Time difference from Lahore</dt>
+                  <dd class="mt-1 text-sm text-ink-800">{local.time}</dd>
+                </div>
+                <div class="rounded-2xl border border-ink-200 bg-ink-50 p-4">
+                  <dt class="text-xs font-semibold uppercase tracking-wider text-ink-500">Languages and currency</dt>
+                  <dd class="mt-1 text-sm text-ink-800">{local.languages} Books run in {country.currency}.</dd>
+                </div>
+              </dl>
+              <div class="mt-8 space-y-6">
+                {local.cities.map(c => (
+                  <div>
+                    <h3 class="text-lg font-semibold text-ink-900">Odoo in {c.name}{c.name === local.capital ? ' (capital)' : ''}</h3>
+                    <p class="mt-2 text-ink-700">{c.note}</p>
+                    {c.href && <a href={c.href} class="mt-2 inline-block text-sm font-semibold text-brand-600 hover:text-brand-700">{c.linkLabel || 'Read more'} &rarr;</a>}
+                  </div>
+                ))}
+              </div>
+              <p class="mt-6 text-sm text-ink-600">
+                {country.slug === 'pakistan'
+                  ? <>Our office is in Lahore, where meetings are in person by appointment. Elsewhere in Pakistan we deliver remotely and travel for discovery, training and go-live. See <a href="/odoo-lahore/" class="font-semibold text-brand-600 hover:text-brand-700">Odoo developers in Lahore</a>.</>
+                  : <>Delivery is remote from Lahore wherever you are in {plainName}. We travel for discovery, training and go-live when the project needs people in the room, and we do not claim a local branch.</>}
+              </p>
             </section>
           )}
 

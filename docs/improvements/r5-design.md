@@ -62,7 +62,23 @@ Accessibility + best practices, local after, mobile: 100/100 on all 33 templates
 sweep. One non-scored warning (label-content-name-mismatch) on /demos/: the card buttons'
 aria-labels did not start with their visible text; fixed (`src/pages/demos.astro`).
 
-LIVE_AFTER_PLACEHOLDER
+Live, after (97d455f deployed, `?v=` cache-buster so every run hit a fresh copy):
+
+| Template | Before | After | After FCP / LCP / TBT / CLS |
+|----------|--------|-------|-----------------------------|
+| Home `/` | 96/100/100/92 | 97/100/100/92 (97 again on a second run) | 2.1 s / 2.1-2.2 s / 0-10 ms / 0 |
+| Suite | 95/100/100/92 | 97/100/100/92 | 2.1 s / 2.1 s / 0 ms / 0 |
+| Service | 97/100/100/92 | 96/100/100/92 (96 again) | 2.1 s / 2.3 s / 0-30 ms / 0 |
+| Guide | 98/100/100/92 | **100**/100/100/92 | 1.2 s LCP / 0 ms / 0 |
+| Blog post | 95/100/100/92 | **100**/100/100/92 | 1.2 s LCP / 30 ms / 0 |
+| Home desktop | 99, CLS 0.031 | 99, **CLS 0** | |
+
+Live home main thread: style and layout 1,363 ms before, 495 ms after; TBT 170 ms to
+0-10 ms; no render-blocking requests left (was the CSS file and Cloudflare's
+email-decode.min.js). What still keeps home, suite and service at 96-97 is FCP/LCP around
+2.1 s, two thirds of it "render delay" after a ~650 ms simulated TTFB: the 1,400-element
+DOM (most of it the header's mega menu, which the nav owner should trim) and the
+Cloudflare Web Analytics beacon. SEO 92 is the Cloudflare robots.txt line below.
 
 ## Not fixed here, for Waqas (Cloudflare dashboard)
 

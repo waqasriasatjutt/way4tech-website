@@ -365,6 +365,10 @@ export default defineConfig({
   compressHTML: true,
   build: {
     assets: 'assets',
-    inlineStylesheets: 'auto',
+    // 'always' (2026-12-27): the one site stylesheet is ~14 KB gzipped and was
+    // the only render-blocking request left. Inlined, first paint no longer
+    // waits for a second round trip after the HTML, which is most of what a
+    // throttled phone spends before FCP on Cloudflare.
+    inlineStylesheets: 'always',
   },
 });

@@ -319,6 +319,10 @@ const sdArray = [orgSchema, ...(isHome ? [webSiteSchema] : []), ...(Array.isArra
     )}
   </head>
   <body class="min-h-screen bg-white text-ink-900 antialiased">
+    {/* email_off: Cloudflare Email Obfuscation rewrote the footer address to
+        "[email protected]" and added a render-blocking decoder script to every
+        page. The address is public contact info, so the page carries it as is. */}
+    <!--email_off-->
     {/* First tab stop on every page. The header carries about 250 menu links,
         so without this a keyboard user tabbed through all of them to reach
         the page itself. */}
@@ -335,6 +339,7 @@ const sdArray = [orgSchema, ...(isHome ? [webSiteSchema] : []), ...(Array.isArra
       )}
     </main>
     <Footer />
+    <!--/email_off-->
     {showCtaBar && (
       <div id="cta-bar" class="cta-bar lg:hidden" aria-label="Contact Way4Tech" role="region" hidden>
         <a href={barWa} target="_blank" rel="noopener" class="cta-bar-wa">
@@ -378,7 +383,13 @@ const sdArray = [orgSchema, ...(isHome ? [webSiteSchema] : []), ...(Array.isArra
         var m = document.getElementById('main');
         if (m) m.focus({ preventScroll: true });
       });
-      update();
+      /* The first check used to run while the page was still parsing, and
+         reading scrollHeight there forced a full layout of the whole document
+         (215 ms on a throttled phone, Lighthouse "forced reflow"). A fresh
+         load starts at the top, where both controls stay hidden anyway, so
+         the check now waits for load and only matters for a restored scroll. */
+      if (document.readyState === 'complete') requestAnimationFrame(update);
+      else window.addEventListener('load', function () { requestAnimationFrame(update); }, { once: true });
 
       /* "Show all" under a list cut short on phones (products, demos, guides).
          The full list is in the HTML; this only lifts the cut. */
